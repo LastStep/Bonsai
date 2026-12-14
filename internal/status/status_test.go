@@ -465,7 +465,7 @@ func TestStatusFromTheLockAndTheMachine(t *testing.T) {
 	}
 	if got := strings.Join(bugKinds, "\n"); got != `{"kind":"bug","from":"bonsai","path":"work/bugs","id":"^BUG-[0-9]{3,6}$","format":"bonsai.bug",`+
 		`"statuses":["open","fixed","wontfix","watched"],"agent":[["open","fixed"],["open","wontfix"],["open","watched"],["watched","open"],`+
-		`["watched","fixed"],["fixed","open"],["wontfix","open"]],"stamp":{"fixed":"closed","wontfix":"closed"}}`+"\n"+
+		`["watched","fixed"],["fixed","open"],["wontfix","open"]],"stamp":{"fixed":"closed","wontfix":"closed"},"task_field":"task"}`+"\n"+
 		`{"kind":"bugs","from":"bonsai","file":"work/bugs.md","format":"bonsai.bugs"}` {
 		t.Errorf("the bug kinds:\n%s", got)
 	}

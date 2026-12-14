@@ -73,13 +73,13 @@ func TestDocKinds(t *testing.T) {
 	}
 	want := []string{
 		`{"kind":"task","from":"bonsai","path":"work/tasks","id":"^T-[0-9]{4,6}$","format":"bonsai.task","statuses":["todo","plan","approved","running","verify","done","blocked","cut"],"stamp":{"running":"started","done":"finished","cut":"finished"}}`,
-		`{"kind":"run","from":"bonsai","path":"work/runs","id":"^R-[0-9]{4}-[0-9]{2}-[0-9]{2}-T-[0-9]{4,6}","format":"bonsai.run"}`,
+		`{"kind":"run","from":"bonsai","path":"work/runs","id":"^R-[0-9]{4}-[0-9]{2}-[0-9]{2}-T-[0-9]{4,6}","format":"bonsai.run","task_field":"task"}`,
 		`{"kind":"state","from":"bonsai","file":".bonsai/STATE.md","format":"bonsai.state"}`,
 		`{"kind":"answers","from":"bonsai","file":"work/answers.md"}`,
 		`{"kind":"memory","from":"bonsai","path":"work/memory","id":"^M-[a-z0-9][a-z0-9-]*$","format":"bonsai.memory"}`,
 		`{"kind":"tasks","from":"bonsai","file":".bonsai/tasks.md","format":"bonsai.tasks"}`,
 		`{"kind":"sessions","from":"bonsai","file":".bonsai/sessions.md","format":"bonsai.sessions"}`,
-		`{"kind":"bug","from":"bonsai","path":"notes/bugs","id":"^BUG-[0-9]{3,6}$","format":"bonsai.bug","statuses":["open","fixed","wontfix","watched"],"agent":[["open","fixed"],["open","wontfix"],["open","watched"],["watched","open"],["watched","fixed"],["fixed","open"],["wontfix","open"]],"stamp":{"fixed":"closed","wontfix":"closed"}}`,
+		`{"kind":"bug","from":"bonsai","path":"notes/bugs","id":"^BUG-[0-9]{3,6}$","format":"bonsai.bug","statuses":["open","fixed","wontfix","watched"],"agent":[["open","fixed"],["open","wontfix"],["open","watched"],["watched","open"],["watched","fixed"],["fixed","open"],["wontfix","open"]],"stamp":{"fixed":"closed","wontfix":"closed"},"task_field":"task"}`,
 		`{"kind":"bugs","from":"bonsai","file":"notes/bugs.md","format":"bonsai.bugs"}`,
 		`{"kind":"plan","from":"base","path":"work/plans","id":"^P-T-[0-9]{4,6}$","statuses":["draft","done"],"person":[["draft","done"]],"stamp":{"done":"done"},"task_field":"task"}`,
 	}

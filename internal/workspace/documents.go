@@ -40,15 +40,16 @@ type DocKind struct {
 // a fixed file), its format, its id pattern, and for a kind with statuses (task, bug) where they come from, the moves
 // agents make and the stamp.
 type bonsaiKind struct {
-	Kind     string
-	Key      string // bonsai.yaml's documents key naming its place; "" for a fixed file
-	IsFile   bool   // the place is one file (answers, the bugs page), not a folder
-	Fixed    string // its fixed file (STATE and the two tables, contract §3), "" when bonsai.yaml names it
-	Format   string // its format's short name, "" for none (answers holds answers, not a Bonsai format)
-	ID       string // its id pattern (the format's schema's, held equal by TestBonsaiKindsAreTheSchemas)
-	Statuses bool   // its statuses are its format's status enum (its one home), the first where a new one starts
-	Agent    [][]string
-	Stamp    schema.Object
+	Kind      string
+	Key       string // bonsai.yaml's documents key naming its place; "" for a fixed file
+	IsFile    bool   // the place is one file (answers, the bugs page), not a folder
+	Fixed     string // its fixed file (STATE and the two tables, contract §3), "" when bonsai.yaml names it
+	Format    string // its format's short name, "" for none (answers holds answers, not a Bonsai format)
+	ID        string // its id pattern (the format's schema's, held equal by TestBonsaiKindsAreTheSchemas)
+	TaskField string // the field naming the task a document belongs to, "" for none (run, bug)
+	Statuses  bool   // its statuses are its format's status enum (its one home), the first where a new one starts
+	Agent     [][]string
+	Stamp     schema.Object
 }
 
 // The id patterns of Bonsai's kinds that have ids, as their schemas hold them (formats/schemas, their one home): kept
@@ -64,13 +65,13 @@ const (
 // bonsaiKinds are Bonsai's own document kinds, in contract §7.3's order: their one home.
 var bonsaiKinds = []bonsaiKind{
 	{Kind: "task", Key: "task", Format: "task", ID: TaskIDPattern, Statuses: true, Stamp: taskStamp},
-	{Kind: "run", Key: "run", Format: "run", ID: runIDPattern},
+	{Kind: "run", Key: "run", Format: "run", ID: runIDPattern, TaskField: "task"},
 	{Kind: "state", Fixed: StateFile, Format: "state"},
 	{Kind: "answers", Key: "answers", IsFile: true},
 	{Kind: "memory", Key: "memory", Format: "memory", ID: memoryIDPattern},
 	{Kind: "tasks", Fixed: TasksTableFile, Format: "tasks"},
 	{Kind: "sessions", Fixed: SessionsTableFile, Format: "sessions"},
-	{Kind: "bug", Key: "bug", Format: "bug", ID: BugIDPattern, Statuses: true, Agent: bugMoves, Stamp: bugStamp},
+	{Kind: "bug", Key: "bug", Format: "bug", ID: BugIDPattern, Statuses: true, Agent: bugMoves, Stamp: bugStamp, TaskField: "task"},
 	{Kind: "bugs", Key: "bugs", IsFile: true, Format: "bugs"},
 }
 
@@ -168,7 +169,7 @@ func DocKinds(w *format.Workspace, lock *Lock) ([]DocKind, error) {
 		if b.Statuses {
 			k.Statuses = enumOf(b.Format)
 		}
-		k.Agent, k.Stamp = b.Agent, b.Stamp
+		k.Agent, k.Stamp, k.TaskField = b.Agent, b.Stamp, b.TaskField
 		out = append(out, k)
 	}
 	if lock == nil {
