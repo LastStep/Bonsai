@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6034
 title: "Bonsai 1.1.1 prepared: CHANGELOG's [1.1.1] dated, the release notes read, main green, the tag line to the director"
-status: running
+status: done
 lane: light
 done_when:
   - "CHANGELOG.md holds [1.1.1] dated the release day, its lines traced to T-6029, T-6032 and T-6033; [Unreleased] stays an empty heading"
@@ -12,7 +12,7 @@ depends_on: [T-6029, T-6032, T-6033]
 blocked_by: null
 created: 2026-12-14
 started: 2026-12-14
-finished: null
+finished: 2026-12-14
 labels:
   bonsai.ladder: []
   bonsai.allows: []
