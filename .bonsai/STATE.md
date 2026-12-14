@@ -1,13 +1,13 @@
 ---
 format: bonsai.state/1   # fields: bonsai check --schema bonsai.state; how to fill: skill base:state
-updated: 2026-11-24
+updated: 2026-12-14
 updated_by: orchestrator (opus)
 labels: {}
 ---
 
 # Bonsai: where it stands
 
-Rewritten, never appended (`base:state`). Last rewritten 24 Nov 2026 (the director present).
+Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the director present).
 
 ## Now (24 Nov): Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
 
@@ -28,6 +28,10 @@ Rewritten, never appended (`base:state`). Last rewritten 24 Nov 2026 (the direct
     old `bonsai-bonsai-57c7dc9a` still registered: remove it once nothing uses it). `T-6028`: Bonsai's own register
     moved by `base:bug` (157 bug files in `records/bugs/`, the page generated; its intro in the memory note
     `M-bug-register-history`, the folder's first).
+- **14 Dec (`T-6031`, done):** the studio's two ci_marked_tests asks answered, no code change (the director). A marked
+  skip lowering CI's ratchet was BUG-138, fixed in 1.0.3 (`fd8df70c`); the studio's CI ran Bonsai 1.0.0 until its own move
+  to 1.1.0, whose run counts alike. A name pin is by design (a rename is the person's `bonsai update`). BUG-138 closed
+  (its status was lost in T-6028's move). Run report `records/runs/R-2026-12-14-T-6031-bug-138-closed.md`.
 - **Open from it:** BUG-158 fixed 24 Nov (`T-6030`, `7d94c8ee`: base:bug's steps made whole, in base's text; it
   reaches other projects with base 1.1.1, the director's tag; CLAUDE.md's bug row now names records/bugs/). BUG-159 (the guard does not
   judge a shell write onto a bug's status line). The studio's reply on bug rows: sent by the director (the block in
