@@ -21,9 +21,9 @@ Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the direct
   field and line; a syntax refusal still its first only; every other reader unchanged.
 - **Bonsai 1.1.1 released** (`T-6034`, done): tag `v1.1.1` at `1da5b431`, published 14 Dec 10:53 UTC, read back
   (checksums, attestation, `bonsai 1.1.1`), installed on both sides. The way back: `get-bonsai.sh 1.1.0`.
-- **base 1.1.1** (`T-6035`, running): base and the pack template at Bonsai 1.1.1, the install page at 1.1.1 (`d972afcc`,
-  main's CI and CodeQL 19 of 19 green); carries BUG-158's base:bug text. **Waiting on the director:** the tag
-  `base-v1.1.1` at `d972afcc`. Then each project moves its base ref (`bonsai pack set`), theirs.
+- **base 1.1.1** (`T-6035`, done; tagged `base-v1.1.1` 14 Dec): base and the pack template at Bonsai 1.1.1, the install page at 1.1.1 (`d972afcc`,
+  main's CI and CodeQL 19 of 19 green); carries BUG-158's base:bug text. **Waiting on the director:** each project's move
+  of its base ref to `base-v1.1.1` (`bonsai pack set`); Bonsai's own repo on their word.
 
 ## 24 Nov: Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
 
