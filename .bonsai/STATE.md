@@ -9,7 +9,7 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the director present).
 
-## 14 Dec: task_field on the run and bug kinds; Go 1.27.5 (on main, not yet released)
+## 14 Dec: Bonsai 1.1.1 ready to tag: task_field on run and bug, check lists every field finding, Go 1.27.5
 
 - **The studio's asks of 14 Dec** (`T-6032`, done): `bonsai status --json` declares `task_field: "task"` on Bonsai's
   `run` and `bug` kinds (contract 7.3's row says so). Ask 2 (log each task status move with who made it) declined by
@@ -17,7 +17,12 @@ Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the direct
 - **Go 1.27.5** (`T-6033`, done): CI's govulncheck went red on GO-2026-7038 (encoding/json, fixed in go1.27.5); the
   director: "Bump Go first". go.mod's toolchain is go1.27.5; govulncheck v1.8.0 loads it when built with that
   toolchain, as CI does. Both landed as one batch at `c33f1d5f`, CI 9 of 9 green.
-- **Next:** `T-6029` (check lists every field finding), todo. The studio sees task_field once a release carries it.
+- **`bonsai check` lists every field finding** (`T-6029`, done, `98affb1a`): one finding per bad field, each with its
+  field and line; a syntax refusal still its first only; every other reader unchanged.
+- **Bonsai 1.1.1 prepared** (`T-6034`, running): CHANGELOG [1.1.1] at `1da5b431`, main's CI and CodeQL 19 of 19 green.
+  **Waiting on the director:** the tag `v1.1.1` at `1da5b431` and the release run's approval. Then: read the release
+  back, the director installs it on both sides, and base 1.1.1 with the pack template's pins (carrying BUG-158's
+  base:bug text), a task of its own.
 
 ## 24 Nov: Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
 
