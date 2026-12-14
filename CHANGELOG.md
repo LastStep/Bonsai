@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
+> From the studio's asks, and a Go security fix. No format changes: every file written by 1.1.0 reads as before, and
+> `bonsai check --json` keeps its shape.
+
+### Added
+- **`status --json` names the task link of run reports and bugs**: Bonsai's `run` and `bug` kinds under `documents`
+  now carry `task_field: "task"`, as a pack's plan kind does, so a program finds the field linking a document to its
+  task from the status alone, without its own table of Bonsai's formats (T-6032).
+
+### Changed
+- **`bonsai check` lists every bad field in a document**, each with its field and line, where it named only the first
+  (T-6029). A file the reader cannot read at all still reports its first problem only, and every other reader of a
+  document refuses with the same first problem as before.
+
+### Fixed
+- **Built with Go 1.27.5** (T-6033), for GO-2026-7038: excessive memory from unused JSON errors while decoding, in
+  the standard library's `encoding/json`, which Bonsai reached when reading its release and agent records.
+
 ## [1.1.0] - 2026-11-19
 
 > Bugs become Bonsai's own documents: one file each, one command to change them, one generated page. Formats set 14
