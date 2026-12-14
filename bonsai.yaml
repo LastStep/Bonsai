@@ -11,7 +11,7 @@ packs:                                # the packs this repository takes (step 5.
   - id: base                          # Bonsai's own pack: its skills, the walls on secret files, the four labels
     source: "https://github.com/LastStep/Bonsai.git"   # this repository, public
     path: packs/base                  # the pack's folder in it
-    ref: "base-v1.1.0"                # base's release, moved 6 Nov (T-6021) on the director's word; a move: bonsai pack set
+    ref: "base-v1.1.1"                # base's release, moved 6 Nov (T-6021) on the director's word; a move: bonsai pack set
     roles: null                       # base declares no roles
   - id: workflow                      # the six roles, lanes and templates (the director's yes, 16 Oct 09:30)
     source: "https://github.com/LastStep/bonsai-workflow.git"   # its own public repository

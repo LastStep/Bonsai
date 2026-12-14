@@ -1,13 +1,13 @@
 {
   "format": "bonsai.lock/1",
-  "written_by": "1.1.0",
+  "written_by": "1.1.1",
   "packs": [
     {
       "id": "base",
       "source": "https://github.com/LastStep/Bonsai.git",
-      "version": "1.1.0",
-      "commit": "a03dbeff2fa6bed9a0d77cb355809f2f8d24ae01",
-      "sha256": "8291b8488a77ed2f139f1a638a5f521b720fe55763cb56ded0a41f97899a5022",
+      "version": "1.1.1",
+      "commit": "d972afcc0df27ba6fa62551161f9b01b6579c8d7",
+      "sha256": "8e7c9dce36098c59b70aae6203906b5a3f52193654e14da341b950912f49cabe",
       "declares": {
         "labels": {
           "namespace": "bonsai",
@@ -1118,12 +1118,12 @@
     ".claude/settings.json": {
       "kind": "keys",
       "pack": "base",
-      "sha256": "61bde578c9bc3f799b30dcb1a5d5bdc5f5bfff3cec6c992b66d6287b692332c2"
+      "sha256": "db6d2f46aa2037c029efb1e60c5d0e3ebe0509d3b162cce7d064abf5eff1b00f"
     },
     "CLAUDE.md": {
       "kind": "block",
       "pack": "base",
-      "sha256": "ecd11557c21770166b370311d29df02ca4b9a5c1bdbe817d97bc13091717f000"
+      "sha256": "a9f513168fd68e25906469a7331681a449adca9ba60f480f72b76370dba0d381"
     },
     "records/protocols/session-start.md": {
       "kind": "pack",
