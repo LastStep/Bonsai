@@ -9,7 +9,17 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the director present).
 
-## Now (24 Nov): Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
+## 14 Dec: task_field on the run and bug kinds; Go 1.27.5 (on main, not yet released)
+
+- **The studio's asks of 14 Dec** (`T-6032`, done): `bonsai status --json` declares `task_field: "task"` on Bonsai's
+  `run` and `bug` kinds (contract 7.3's row says so). Ask 2 (log each task status move with who made it) declined by
+  the director ("just do ask 1"). Run report `records/runs/R-2026-12-14-T-6032-task-field-run-bug.md`.
+- **Go 1.27.5** (`T-6033`, done): CI's govulncheck went red on GO-2026-7038 (encoding/json, fixed in go1.27.5); the
+  director: "Bump Go first". go.mod's toolchain is go1.27.5; govulncheck v1.8.0 loads it when built with that
+  toolchain, as CI does. Both landed as one batch at `c33f1d5f`, CI 9 of 9 green.
+- **Next:** `T-6029` (check lists every field finding), todo. The studio sees task_field once a release carries it.
+
+## 24 Nov: Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
 
 - **Bugs as Bonsai's own documents** (`T-6023`, done; the studio's ask of 19 Nov for bug rows as JSON). The director
   chose a proper bugs system (`records/options/OPT-0003-bug-rows.md`): one file per bug (`bonsai.bug/1`, in
