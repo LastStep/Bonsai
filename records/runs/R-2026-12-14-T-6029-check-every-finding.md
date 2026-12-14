@@ -7,7 +7,7 @@ model: opus
 started: 2026-12-14 09:06
 finished: 2026-12-14 09:44
 outcome: merged
-commits: [98affb1a]
+commits: ["98affb1a"]
 labels: {}
 ---
 

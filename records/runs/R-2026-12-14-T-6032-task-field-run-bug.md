@@ -7,7 +7,7 @@ model: opus
 started: 2026-12-14 06:56
 finished: 2026-12-14 08:14
 outcome: merged
-commits: [b5f7d9e3, bbd531a5, e8a157cb, c33f1d5f]
+commits: ["b5f7d9e3", "bbd531a5", "e8a157cb", "c33f1d5f"]
 labels: {}
 ---
 
