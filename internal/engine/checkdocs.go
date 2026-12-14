@@ -255,6 +255,12 @@ func (r *CheckResult) checkDocument(short, kind, p string, raw []byte, defs map[
 			next = "read it with a newer Bonsai, or run: git checkout -- " + ShellArg(p)
 		}
 		r.add("document", p, "", p+" does not read as "+formatOf(short, f0)+": "+docError(err), next)
+		// A document with several bad fields: one finding for each, in the order the schema check gives them.
+		if re, ok := err.(*format.ReadError); ok {
+			for _, more := range re.More {
+				r.add("document", p, "", p+" does not read as "+formatOf(short, f0)+": "+docError(more), next)
+			}
+		}
 		return
 	}
 	r.checkLabels(kind, p, labels, defs)

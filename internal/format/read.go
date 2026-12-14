@@ -24,6 +24,11 @@ type ReadError struct {
 	Msg    string // what is wrong
 	Next   string // what to do
 
+	// More holds the findings after the first when a document has several bad fields: each a ReadError of its own,
+	// with its field, line and message, in the order schema.Validate gives them. Error, Field, Line and Msg stay the
+	// first's, so every reader but bonsai check reads one refusal as before. Empty for any other refusal.
+	More []*ReadError
+
 	format0 bool // the file has no format: line (ReadYAML): task, run and state then read it under format 0
 }
 
@@ -171,14 +176,28 @@ func (f *Format) hold(doc schema.Object, m *reader.Map) (schema.Object, error) {
 	if len(msgs) == 0 {
 		return doc, nil
 	}
-	pointer, rest, _ := strings.Cut(msgs[0], ": ")
+	var first *ReadError
+	for _, msg := range msgs {
+		e := f.fieldRefusal(msg, m)
+		if first == nil {
+			first = e
+		} else {
+			first.More = append(first.More, e)
+		}
+	}
+	return nil, first
+}
+
+// fieldRefusal turns one of schema.Validate's messages into a refusal naming its field and, from m, its line.
+func (f *Format) fieldRefusal(msg string, m *reader.Map) *ReadError {
+	pointer, rest, _ := strings.Cut(msg, ": ")
 	pointer = strings.TrimSuffix(pointer, " (its name)")
 	segs := []string{}
 	if p := strings.TrimPrefix(pointer, "#"); p != "" {
 		segs = strings.Split(strings.TrimPrefix(p, "/"), "/")
 	}
 	field := fieldName(segs)
-	return nil, f.refuse(lineOf(m, segs), field, "field %s: %s", field, rest)
+	return f.refuse(lineOf(m, segs), field, "field %s: %s", field, rest)
 }
 
 // dropNull removes, at every depth the schema describes, a known field whose value is null where its schema allows

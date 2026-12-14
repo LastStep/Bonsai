@@ -77,3 +77,52 @@ func TestDocumentFindingsAreChecksOwn(t *testing.T) {
 		})
 	}
 }
+
+// A document with several bad fields gets one finding for each, with its field and line, in the order the schema check
+// gives them; a syntax refusal still gets one (T-6029).
+func TestCheckListsEveryFieldFindingInADocument(t *testing.T) {
+	e := setup(t)
+	root, _ := e.linkBase(t, "every")
+	cfg, err := workspace.LoadConfigFull(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds, _ := workspace.DocKinds(cfg.Full, nil)
+	var run workspace.DocKind
+	for _, k := range kinds {
+		if k.Kind == "run" {
+			run = k
+		}
+	}
+	p := strings.TrimSuffix(run.Path, "/") + "/R-2026-10-21-T-0903.md"
+	two := "---\nformat: bonsai.run/1\nid: R-2026-10-21-T-0903\ntask: T-0903\nrole: builder\nmodel: a-model\n" +
+		"started: 2026-10-21\nfinished: null\noutcome: running\ncommits: 5\nlabels: {}\n---\n\n# Run\n"
+	writeFile(t, root, p, two)
+	r, err := Check(root, e.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, f := range r.Findings {
+		if f.File == p && f.Code == "document" {
+			got = append(got, f.Message)
+		}
+	}
+	if len(got) != 2 || !strings.Contains(got[0], "line 7: field started:") || !strings.Contains(got[1], "line 10: field commits:") {
+		t.Fatalf("want two findings, started (line 7) then commits (line 10), got %q", got)
+	}
+	writeFile(t, root, p, "---\nformat: bonsai.run/1\nid: [unclosed\ncommits: 5\n---\n")
+	r, err = Check(root, e.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, f := range r.Findings {
+		if f.File == p && f.Code == "document" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("a syntax refusal should give one finding, got %d", n)
+	}
+}
