@@ -9,17 +9,21 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 21 Dec 2026 (the director present).
 
-## 21 Dec: bonsai.priority, a fifth label in base; base 1.2.0 ready to tag
+## 21 Dec: bonsai.priority in base 1.2.0; Bonsai 1.2.0 (task moves by command) planned, waiting on approval
 
-- **The studio's ask of 21 Dec** (`T-6037`, done, `51beae88`, CI 9 of 9): a priority on tasks, owned by Bonsai. A label
-  in base, not a task field (no format change): `bonsai.priority`, choice `now`, `next`, `later`, `parked`; a task
-  without it reads as later; `parked` means paused by the person on purpose. Who sets it: agents too (the director: "B").
-  No Bonsai program change; base's labels at version 2, contract 5.6 carries it. Run report
-  `records/runs/R-2026-12-21-T-6037-priority-label.md`.
-- **Waiting on the director:** the tag `base-v1.2.0` at `51beae88`; then each project's move by `bonsai pack set`
-  (Bonsai's own repo on their word); the studio's reply (text in this session's chat).
-- **Small follow-ups:** bonsai.yaml line 11's comment still says "the four labels" (person-only file); base's CHANGELOG
-  entry sits under Unreleased until the tag. `T-6036` (Bonsai's repo on base 1.1.1) closed, CI green on `e9b7d66d`.
+- **bonsai.priority** (`T-6037`, done, `51beae88`, CI 9 of 9): the studio's ask; a label in base (no format change),
+  choice `now`, `next`, `later`, `parked`, none reads as later, agents set it (the director: "B"). **base 1.2.0 tagged**
+  `base-v1.2.0` at `51beae88` by the director; Bonsai's own repo on it (`T-6040`, `68fe037c`, CI 10 of 10). The other
+  projects move by `bonsai pack set` when their agents are told. The old marketplace `bonsai-bonsai-cc9fd1fd` can go.
+- **The studio's asks on task moves** (`T-6038`, done): six verdicts. My T-6037 answer that `status --json` lists
+  label values was wrong (it lists namespaces only); corrected to the director, and part of 1.2.0.
+- **Bonsai 1.2.0** (`T-6039`, full lane, plan): the director chose "A" (`bonsai task move`, Bonsai's, reversing 7 Oct
+  for tasks), with the move rules and label definitions in status --json, seven task checks (old missing dates stay:
+  "B"), `bonsai stop <task>`, and chat moves kept (contract 18.C (b): "A"). Plan `records/plans/P-T-6039.md`: three
+  fresh Opus reviews (FAIL `M-2026-12-21-1579b4af`, FAIL `M-2026-12-21-8938d127`, PASS `M-2026-12-21-77ed3389`).
+  **Waiting on the director's approval**; then stages T-6041 to T-6045, one batch. Run report
+  `records/runs/R-2026-12-21-T-6039-task-moves-1-2-0.md`. Sweep script `~/bonsai-checks/scripts/studio-1221/sweep.py`.
+- **Not this session's:** an untracked design note on pi work in design/.
 
 ## 14 Dec: Bonsai 1.1.1 released: task_field on run and bug, check lists every field finding, Go 1.27.5
 

@@ -5,6 +5,9 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6040 | Bonsai's own repo on base 1.2.0 (bonsai.priority); bonsai.yaml's comment says five labels | done | light | 2026-12-21 | 2026-12-21 |
+| T-6039 | Bonsai 1.2.0: bonsai task move, the move rules and label definitions in status --json, seven task checks, bonsai stop | plan | full | | |
+| T-6038 | The studio's asks of 21 Dec on task moves and the Work board: one verdict per question (1 to 6), for the director | done | light | 2026-12-21 | 2026-12-21 |
 | T-6037 | bonsai.priority: a fifth label in base (now, next, later, parked; agents set it), for base 1.2.0 | done | light | 2026-12-21 | 2026-12-21 |
 | T-6036 | Bonsai's own repo on base 1.1.1 | done | light | 2026-12-14 | 2026-12-21 |
 | T-6035 | base 1.1.1: base and the pack template take Bonsai 1.1.1 (version, pins, install lines); the install page at 1.1.1 | done | light | 2026-12-14 | 2026-12-14 |
