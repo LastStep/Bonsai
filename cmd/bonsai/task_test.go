@@ -79,6 +79,15 @@ func TestTaskMovePreviewYesExpect(t *testing.T) {
 	if prev.Move.By != "agent" || strings.Join(prev.Move.Effects, ",") != "status,started" || len(prev.Changes) != 2 {
 		t.Fatalf("the move: %+v %+v", prev.Move, prev.Changes)
 	}
+	// An agent's move's preview is its caller's to run again (who: agent), with the line that writes it; a person's,
+	// a person's (who: person).
+	if prev.Error.Next.Who != "agent" || !strings.Contains(prev.Error.Next.Do, "bonsai task move T-0901 running --yes --expect "+*prev.Fingerprint) {
+		t.Fatalf("an agent's move's next step: %+v", prev.Error.Next)
+	}
+	if _, p := c.taskJSON("move", "T-0901", "cut", "--why", "not needed"); errCode(p) != "needs-yes" || p.Error.Next.Who != "person" ||
+		!strings.Contains(p.Error.Next.Do, "--why 'not needed' --yes") {
+		t.Fatalf("a person's move's next step: %+v", p.Error)
+	}
 	code, done := c.taskJSON("move", "T-0901", "running", "--yes", "--expect", *prev.Fingerprint)
 	if code != 0 || done.Result != "written" || *done.Fingerprint != *prev.Fingerprint {
 		t.Fatalf("--yes --expect: %d %+v", code, done)
@@ -96,7 +105,7 @@ func TestTaskMovePreviewYesExpect(t *testing.T) {
 	// plan-changed: the file changed since the preview.
 	_, prev = c.taskJSON("move", "T-0901", "verify")
 	c.write(rel, strings.Replace(c.read(rel), "title: A task", "title: A task, renamed", 1))
-	if code, d := c.taskJSON("move", "T-0901", "verify", "--yes", "--expect", *prev.Fingerprint); code != 4 || errCode(d) != "plan-changed" {
+	if code, d := c.taskJSON("move", "T-0901", "verify", "--yes", "--expect", *prev.Fingerprint); code != 4 || errCode(d) != "plan-changed" || d.Error.Next.Who != "agent" {
 		t.Fatalf("a stale fingerprint: %d %+v", code, d)
 	}
 	if !strings.Contains(c.read(rel), "status: running") {

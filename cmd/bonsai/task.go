@@ -217,7 +217,21 @@ func runTask(c *call, sub string) int {
 	if te != nil {
 		return c.taskOut(s, sub, pl, "refused", writer, whoErr == nil, via, actor.Request, taskError(te))
 	}
-	line := "bonsai task " + sub + " " + engine.ShellArg(req.ID) + " " + engine.ShellArg(c.rest[1]) + " --yes --expect " + pl.Fingerprint
+	// line is the command that writes this move: --why kept (it is written into blocked_by and the log), and an agent's
+	// --by kept for an agent's move, which the same caller runs again; a person's move is theirs to run.
+	line := "bonsai task " + sub + " " + engine.ShellArg(req.ID) + " " + engine.ShellArg(c.rest[1])
+	if req.Why != nil {
+		line += " --why " + engine.ShellArg(*req.Why)
+	}
+	if b := c.value("--by"); b != "" && pl.Move.By == workspace.ByAgent {
+		line += " --by " + engine.ShellArg(b)
+	}
+	line += " --yes --expect " + pl.Fingerprint
+	// who takes the next step of a preview or a changed fingerprint: the caller for an agent's move, else a person.
+	nextWho := "person"
+	if pl.Move.By == workspace.ByAgent {
+		nextWho = "agent"
+	}
 	if ae := taskmove.Authority(*pl.Move, actor, req.ID, line); ae != nil {
 		result := "refused"
 		if !actor.Yes {
@@ -229,7 +243,7 @@ func runTask(c *call, sub string) int {
 		if c.json || !interactive() {
 			next := "to write it, run: " + line
 			return c.taskOut(s, sub, pl, "preview", writer, whoErr == nil, via, actor.Request,
-				&engine.Error{Code: "needs-yes", Exit: engine.ExitState, Who: "person", What: "no --yes, and no terminal to ask at: nothing was written", Next: next})
+				&engine.Error{Code: "needs-yes", Exit: engine.ExitState, Who: nextWho, What: "no --yes, and no terminal to ask at: nothing was written", Next: next})
 		}
 		if write(c.stdout, moveText(pl, "the preview", writer, whoErr == nil, via, actor.Request)+"Write this move? [y/N] ") != exitOK {
 			return exitRuntime
@@ -336,7 +350,9 @@ func moveText(pl *taskmove.Plan, title, writer string, known bool, via, request 
 		fmt.Fprintf(&b, ", request %s", engine.ASCII(request))
 	}
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "  fingerprint  %s\n", pl.Fingerprint)
+	if pl.Fingerprint != "" {
+		fmt.Fprintf(&b, "  fingerprint  %s\n", pl.Fingerprint)
+	}
 	return b.String()
 }
 

@@ -468,7 +468,11 @@ func Apply(p Place, r Request, expect, by, via, words, request string) (*Written
 		return &Written{Plan: pl}, e
 	}
 	if expect != "" && expect != pl.Fingerprint {
-		return &Written{Plan: pl}, &Error{Code: "plan-changed", Exit: 4, Who: "person",
+		who := "person" // a person's move is a person's to look at again; an agent's, its caller's
+		if pl.Move != nil && pl.Move.By == workspace.ByAgent {
+			who = "agent"
+		}
+		return &Written{Plan: pl}, &Error{Code: "plan-changed", Exit: 4, Who: who,
 			What: "the move's fingerprint is " + pl.Fingerprint + ", not --expect's: the task file or the move differs from the preview read, so nothing was written",
 			Next: "read the preview again (the same command with --json and no --yes), then run it with --expect and the fingerprint it prints"}
 	}
