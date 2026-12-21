@@ -40,8 +40,7 @@ bonsai status --active --json
 bonsai status --full --json
 ```
 
-Read `problems`, `needs`, `active_task`, `ladder`, `documents`, `labels`, `status_writes`, `roles`, `messages`. A task's status moves are in
-`base:operating-setup`. `--active` gives the active task alone; `--full` adds each pack's newer tags and its plugin as Claude Code sees it.
+Read `problems`, `needs`, `active_task`, `ladder`, `documents`, `labels`, `moves`, `roles`, `messages`. `--active` gives the active task alone; `--full` adds each pack's newer tags and its plugin as Claude Code sees it.
 
 ## Check and fix
 
@@ -89,6 +88,14 @@ is the person's (`answer-own-session`). The person may answer a Decide by an opt
 `bonsai bug wontfix <id> --why "<why>"`, `bonsai bug watch <id> --why "<why>"`, `bonsai bug reopen <id>`. Its text:
 `bonsai bug edit <id> --where "<file:line>"`. Read: `bonsai bug list --json`, `bonsai bug show <id> --json`. Writes
 land in the main checkout. More: `base:bug`.
+
+## Tasks
+
+`bonsai task move <id> <status> --json` previews a move (whose, needs, changes, `fingerprint`); `--yes` writes the
+main checkout's file, `--expect <fp>` holds it to the preview, `--from <status>` to what you read. Never edit a status
+or lane line by hand (`status-line`, `lane-line`); a lane: `bonsai task lane <id> <lane|none>`. A person's move
+(`person-only`) is theirs: report its line; in the session they talk to, their chat words make it:
+`--via chat --words "<words>"`. Commit after.
 
 ## Brief and report (where a pack declares roles)
 

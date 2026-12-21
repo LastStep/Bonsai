@@ -88,11 +88,11 @@ removes it, once no other checkout uses it.
 
 ## Status moves
 
-Read `status_writes`. Under `agents`, edit a task's status line yourself, by contract section 10.2's agents' moves:
-between the open statuses but never to `approved`, to `done` only in a `close: agent` lane, to `blocked` with
-`blocked_by` filled. Under `command` (a studio manages the project) the guard refuses an agent's edit of a status
-line (`status-line`), a lane line (`lane-line`), a task file outside the main checkout (`task-outside-main`) and a
-person-only path put into `bonsai.allows` (`grant-person-only`): run the command `status_command` names instead.
+In every mode a task's status and lane change only by `bonsai task move` and `bonsai task lane` (`base:operating-bonsai`,
+Tasks): the guard refuses a hand edit of either line (`status-line`, `lane-line`) and a new task file at any status but
+`todo`. Under `status_writes: command` (a studio manages the project) it also refuses a task file outside the main
+checkout (`task-outside-main`) and a person-only path put into `bonsai.allows` (`grant-person-only`): a grant is the
+command `status_command` names.
 
 ## This machine's settings and attached labels
 

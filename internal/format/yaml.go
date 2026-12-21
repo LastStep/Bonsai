@@ -284,3 +284,8 @@ func yamlQuote(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
 	return `"` + r.Replace(s) + `"`
 }
+
+// YAMLScalar writes one scalar value (nil for null, a boolean, a json.Number, text) as format 1 reads it back: text
+// plain where it reads as the same text, else in double quotes. bonsai task's line edits of a task file write each
+// value they change with it (internal/taskmove).
+func YAMLScalar(v any) (string, error) { return yamlScalar(v, false) }
