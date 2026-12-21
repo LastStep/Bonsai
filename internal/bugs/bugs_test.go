@@ -2,10 +2,11 @@ package bugs
 
 // internal/bugs: the next free id under the lock, two adds at once never taking one id (on every system), a stale lock
 // taken over and a live one refused, every move the bug kind makes and none it does not, a carry-over, an edit, and
-// one bug record in the log for each write.
+// one bug record in the log for each write, and the table status --json prints held to what each move writes.
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -399,4 +400,97 @@ func TestATakerNeverRemovesAFreshLock(t *testing.T) {
 		t.Fatalf("the other taker's fresh lock was removed: %v", err)
 	}
 	inner()
+}
+
+// TestMovesWriteWhatTheTableSays holds bonsai status --json's bug moves (workspace.Moves, from bugMoves and
+// bugMoveRules) to what Move writes, so the two copies cannot drift (T-6041's verifier, plan P-T-6039 stage 2): for
+// each move, from a bug whose every field a move may write holds an old value, the fields Move changes are exactly the
+// move's effects, and each of its needs left out is refused (a fix's commit, a why).
+func TestMovesWriteWhatTheTableSays(t *testing.T) {
+	p := place(t)
+	gitRun := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", p.Main, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"}, args...)...)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	gitRun("init", "-q")
+	gitRun("commit", "-q", "--allow-empty", "-m", "a commit a fix can name")
+	sha := gitRun("rev-parse", "HEAD")
+	add(t, p, "One")
+	k, _ := workspace.BonsaiDocKind("bug")
+	moves := workspace.Moves([]workspace.DocKind{k}, nil)
+	if len(moves) != len(k.Agent) {
+		t.Fatalf("%d bug moves in the table, %d in the kind", len(moves), len(k.Agent))
+	}
+	file := filepath.Join(p.Main, "work", "bugs", "BUG-001.md")
+	set := func(status string) *format.Bug {
+		raw, _ := os.ReadFile(file)
+		b, body, err := format.ReadBugFile(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Status, b.Closed, b.FixedBy, b.FixedIn, b.Why, b.Task = status, s("2000-01-01"), s("old@T-0001"), s("0000000"), s("old why"), s("T-0001")
+		out, _ := b.EncodeFile(body)
+		if err := os.WriteFile(file, out, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	fields := func(b *format.Bug) map[string]string {
+		v := func(p *string) string {
+			if p == nil {
+				return "<null>"
+			}
+			return *p
+		}
+		return map[string]string{"status": b.Status, "closed": v(b.Closed), "fixed_by": v(b.FixedBy), "fixed_in": v(b.FixedIn),
+			"why": v(b.Why), "task": v(b.Task)}
+	}
+	sub := map[string]string{"fixed": "fix", "wontfix": "wontfix", "watched": "watch", "open": "reopen"}
+	for _, m := range moves {
+		full := MoveInput{By: "builder@T-0902", Why: s("a new why"), Task: s("T-0902")}
+		for _, need := range m.Needs {
+			switch need {
+			case workspace.NeedCommit:
+				full.Commits = []string{sha}
+				set(m.From)
+				in := full
+				in.Commits = nil
+				if _, e := Move(p, sub[m.To], "BUG-001", m.To, in); e == nil || e.Code != "missing-value" {
+					t.Errorf("%s to %s with no commit: %v, want missing-value", m.From, m.To, e)
+				}
+			case workspace.NeedWhy:
+				set(m.From)
+				in := full
+				in.Why = nil
+				if _, e := Move(p, sub[m.To], "BUG-001", m.To, in); e == nil || e.Code != "missing-value" {
+					t.Errorf("%s to %s with no why: %v, want missing-value", m.From, m.To, e)
+				}
+			default:
+				t.Errorf("%s to %s needs %s, which this test does not know", m.From, m.To, need)
+			}
+		}
+		if m.To == "fixed" {
+			full.Commits = []string{sha}
+		}
+		before := fields(set(m.From))
+		w, e := Move(p, sub[m.To], "BUG-001", m.To, full)
+		if e != nil {
+			t.Fatalf("%s to %s: %v", m.From, m.To, e)
+		}
+		after := fields(w.Entry.Bug)
+		var changed []string
+		for _, f := range []string{"status", "closed", "fixed_by", "fixed_in", "why", "task"} {
+			if before[f] != after[f] {
+				changed = append(changed, f)
+			}
+		}
+		if got, want := strings.Join(changed, ","), strings.Join(m.Effects, ","); got != want {
+			t.Errorf("%s to %s: Move changed %s, the table's effects say %s", m.From, m.To, got, want)
+		}
+	}
 }
