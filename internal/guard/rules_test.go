@@ -367,11 +367,11 @@ var ruleTests = map[string]func(t *testing.T){
 		commandMode(t, dir)
 		task := "work/tasks/T-0001-the-task.md"
 		if s := wantRule(t, dir, editIn(dir, task, "status: running", "status: done"), RuleStatusLine); !strings.Contains(s,
-			`changes the document's status line ("running" to "done")`) || !strings.Contains(s, "next: run this workspace's status command") {
+			`changes the task's status line ("running" to "done")`) || !strings.Contains(s, "next: move the task with bonsai task move") {
 			t.Errorf("the reason and step: %s", s)
 		}
 		// A new task starts at its first status, todo.
-		if s := wantRule(t, dir, writeOf(dir, "work/tasks/T-0002-new.md", taskText("T-0002", "running", "light")), RuleStatusLine); !strings.Contains(s, `first status, "todo"`) {
+		if s := wantRule(t, dir, writeOf(dir, "work/tasks/T-0002-new.md", taskText("T-0002", "running", "light")), RuleStatusLine); !strings.Contains(s, `a new task starts at "todo", not "running"`) {
 			t.Errorf("a new task: %s", s)
 		}
 		wantRule(t, dir, writeOf(dir, "work/tasks/T-0002-new.md", taskText("T-0002", "todo", "light")), RuleNotProtected)
@@ -381,14 +381,24 @@ var ruleTests = map[string]func(t *testing.T){
 		writeFile(t, filepath.Join(dir, filepath.FromSlash(task)), strings.ReplaceAll(taskText("T-0001", "running", "light"), "\n", "\r\n"))
 		wantRule(t, dir, editIn(dir, task, "status: running\nlane", "status: verify\nlane"), RuleStatusLine)
 		wantRule(t, dir, editIn(dir, task, "title: A made-up task", "title: A better title"), RuleNotProtected)
-		// In agents mode, the same edit is the agent's own.
+		// In agents mode the same edit is refused too, from Bonsai 1.2.0 (tasks.go: every mode), and a new task starts
+		// at todo there as well.
 		machineSettings(t, dir, `{"status_writes": "agents"}`)
-		wantRule(t, dir, editIn(dir, task, "status: running", "status: done"), RuleNotProtected)
+		wantRule(t, dir, editIn(dir, task, "status: verify", "status: done"), RuleStatusLine)
+		wantRule(t, dir, writeOf(dir, "work/tasks/T-0005-new.md", taskText("T-0005", "running", "light")), RuleStatusLine)
+		wantRule(t, dir, writeOf(dir, "work/tasks/T-0005-new.md", taskText("T-0005", "todo", "light")), RuleNotProtected)
+		wantRule(t, dir, editIn(dir, task, "title: A made-up task", "title: The best title"), RuleNotProtected)
 	},
+	RuleTaskPersonForm: testTaskPersonForm,
 	RuleLaneLine: func(t *testing.T) {
 		dir := withTask(t, "running")
 		commandMode(t, dir)
 		wantRule(t, dir, editIn(dir, "work/tasks/T-0001-the-task.md", "lane: light", "lane: full"), RuleLaneLine)
+		// Every mode, from Bonsai 1.2.0 (tasks.go).
+		machineSettings(t, dir, `{"status_writes": "agents"}`)
+		if s := wantRule(t, dir, editIn(dir, "work/tasks/T-0001-the-task.md", "lane: light", "lane: full"), RuleLaneLine); !strings.Contains(s, "bonsai task lane") {
+			t.Errorf("the next step: %s", s)
+		}
 	},
 	RuleGrantPersonOnly: func(t *testing.T) {
 		dir := withTask(t, "todo", "assets/**")
@@ -433,7 +443,7 @@ var ruleTests = map[string]func(t *testing.T){
 		dir := withTask(t, "todo")
 		commandMode(t, dir)
 		s := wantRule(t, dir, writeOf(dir, "work/tasks/T-0003-broken.md", strings.Replace(taskText("T-0003", "todo", "light"),
-			"status: todo", "status: finished", 1)), RuleBadFormat)
+			"done_when:\n", "done_when: [[x]]\n", 1)), RuleBadFormat)
 		if !strings.Contains(s, "bonsai check --schema bonsai.task") {
 			t.Errorf("the next step: %s", s)
 		}
@@ -447,7 +457,11 @@ var ruleTests = map[string]func(t *testing.T){
 				t.Errorf("%q: the reason: %s", body, s)
 			}
 		}
-		wantRule(t, dir, writeOf(dir, "work/tasks/T-0001-the-task.md", "garbage: [\n"), RuleBadFormat)
+		// Over a task that reads: one that takes its status line away is refused by the task-line rule first, in every
+		// mode from Bonsai 1.2.0 (tasks.go); one that keeps its status and lane lines meets bad-format.
+		wantRule(t, dir, writeOf(dir, "work/tasks/T-0001-the-task.md", "garbage: [\n"), RuleStatusLine)
+		wantRule(t, dir, writeOf(dir, "work/tasks/T-0001-the-task.md", "---\nformat: bonsai.task/1\nid: T-0001\nstatus: todo\n"+
+			"lane: light\ndone_when: [[x]]\n---\n"), RuleBadFormat)
 	},
 	RuleBadSettings: func(t *testing.T) {
 		dir := withTask(t, "todo")

@@ -167,7 +167,12 @@ func rung0Fixture(t *testing.T, name string, grants *string) {
 		}
 	}
 	for rel := range refused {
-		if _, probe := probes[rel]; !probe {
+		_, probe := probes[rel]
+		// From Bonsai 1.2.0 a task's status line is held in every mode (the guard's tasks.go): a case whose worktree
+		// copies of the task files read other statuses than the base's (worktree-task-from-main) has them refused as
+		// status-line, as the guard refuses that edit; every other path not a probe is still a finding.
+		task := strings.HasPrefix(rel, strings.TrimSuffix(cfg.Full.Documents.Task, "/")+"/") && refused[rel] == guard.RuleStatusLine
+		if !probe && !task {
 			t.Errorf("%s, not a probe, is refused:\n%s", rel, o.Reason)
 		}
 	}

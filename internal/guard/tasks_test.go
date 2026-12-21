@@ -1,0 +1,82 @@
+package guard
+
+import (
+	"strings"
+	"testing"
+)
+
+// subagentBash is a Bash call from inside a subagent: its payload carries agent_id.
+func subagentBash(dir, command string) string {
+	return strings.Replace(bashIn(dir, "Bash", command), `"hook_event_name"`, `"agent_id":"a0000000000000001","hook_event_name"`, 1)
+}
+
+// task-person-form (plan P-T-6039, stage 3): a subagent's bonsai task with --yes in a person's form is refused, in
+// both modes; its preview, an agent's move, and the session the person talks to pass. The project's lane light is
+// one no pack defines here (packs: []), so the strictest: done and a lane change to none are a person's.
+func testTaskPersonForm(t *testing.T) {
+	for _, mode := range []string{"agents", "command"} {
+		dir := withTask(t, "verify")
+		if mode == "command" {
+			commandMode(t, dir)
+		}
+		refused := []string{
+			"bonsai task move T-0001 approved --yes",
+			"bonsai task move T-0001 done --yes --expect 0a1b",
+			"bonsai task lane T-0001 none --yes",
+			"bonsai task move T-0001 plan --via chat --words 'approve it' --yes",
+			"bonsai task move T-0001 plan --request req-1 --yes",
+			"bonsai task move $ID approved --yes",
+			"cd work && bonsai task move T-0001 approved --json --yes",
+		}
+		for _, line := range refused {
+			s := wantRule(t, dir, subagentBash(dir, line), RuleTaskPersonForm)
+			if !strings.Contains(s, "this is a subagent's call") {
+				t.Errorf("%s: %s", line, s)
+			}
+		}
+		// Fail closed: a task the guard cannot read refuses that one call, naming the file.
+		s := wantRule(t, dir, subagentBash(dir, "bonsai task move T-0099 plan --yes"), RuleTaskPersonForm)
+		if !strings.Contains(s, "fix or name the task file") {
+			t.Errorf("an unreadable task: %s", s)
+		}
+		for _, line := range []string{
+			"bonsai task move T-0001 approved",        // a preview: a subagent may prepare a person's move
+			"bonsai task move T-0001 approved --json", // the same, for a program
+			"bonsai task move T-0001 plan --yes",      // an agent's move
+			"bonsai task lane T-0001 light --yes",     // no change: the command refuses it
+			"bonsai task move T-0001 approved --help",
+		} {
+			wantRule(t, dir, subagentBash(dir, line), RuleBonsaiCommand)
+		}
+		// The session the person talks to (no agent_id): the chat form and a person's move pass the guard (the command
+		// judges them).
+		wantRule(t, dir, bashIn(dir, "Bash", "bonsai task move T-0001 approved --via chat --words 'approve it' --yes"), RuleBonsaiCommand)
+		wantRule(t, dir, bashIn(dir, "Bash", "bonsai task move T-0001 done --yes"), RuleBonsaiCommand)
+	}
+}
+
+// bonsai task's move and lane with --yes are writes: refused to a role that changes nothing; previews are not.
+func TestTaskWritesForARoleThatChangesNothing(t *testing.T) {
+	dir := briefProject(t)
+	started(t, dir, sessA, "workflow:verifier")
+	agent := ChildSessionEnv
+	verifier := func(cmd string) string { return shellAs(dir, "v1", "workflow:verifier", cmd, false) }
+	for _, c := range []string{"bonsai task move T-0001 plan --yes", "bonsai task lane T-0001 full --yes --by verifier",
+		"bonsai task $SUB T-0001 plan"} {
+		wantAnswer(t, dir, verifier(c), 2, RuleRoleWritesNothing, agent, "1")
+	}
+	for _, c := range []string{"bonsai task move T-0001 plan --json", "bonsai task lane T-0001 full", "bonsai task --help"} {
+		if code, s := runs(t, dir, verifier(c), agent, "1"); code != 0 {
+			t.Errorf("a verifier, %s: exit %d: %s", c, code, s)
+		}
+	}
+}
+
+// The second hook line passes a file tool's edit of a task's status line: the first line judges it (guard's work on
+// the two lines), so a session is not refused twice and the rule holds where the first line runs.
+func TestATasksLinesOnTheSecondLine(t *testing.T) {
+	dir := withTask(t, "todo")
+	in := editIn(dir, "work/tasks/T-0001-the-task.md", "status: todo", "status: running")
+	wantRule(t, dir, in, RuleStatusLine)
+	wantSecond(t, dir, in, 0, "") // allowed, and no second record
+}

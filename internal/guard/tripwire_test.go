@@ -1,7 +1,9 @@
 package guard
 
 // command mode's tripwires, each in both modes ("5.3 done", check 5): in command mode refused, the reason first and
-// the workspace's status_command as the next step; in agents mode the same edit is the agent's own, allowed.
+// the workspace's status_command as the next step; in agents mode the same edit is the agent's own, allowed. From
+// Bonsai 1.2.0 (plan P-T-6039, stage 3) a task's status and lane lines are held in every mode instead: refused in
+// both, naming bonsai task move and bonsai task lane (tasks.go).
 
 import (
 	"path/filepath"
@@ -32,9 +34,11 @@ func TestTripwiresOnlyInCommandMode(t *testing.T) {
 		{RuleGrantPersonOnly, nil, func(dir string) string { return editIn(dir, task, `["assets/**"]`, `["assets/**", "keys/**"]`) }},
 		{RuleOutsideLabel, labels, func(dir string) string { return editIn(dir, task, "labels:\n", "labels:\n  acme.cost: 12\n") }},
 		{RuleBadFormat, nil, func(dir string) string {
-			return writeOf(dir, task, "---\nformat: bonsai.task/1\nid: T-0001\nstatus: [todo]\n---\n")
+			// Broken but for its status and lane lines, which stay as they were (a changed one is status-line's).
+			return writeOf(dir, task, "---\nformat: bonsai.task/1\nid: T-0001\nstatus: todo\nlane: light\ndone_when: [[x]]\n---\n")
 		}},
 	}
+	everyMode := []string{RuleStatusLine, RuleLaneLine}
 	for _, c := range cases {
 		t.Run(c.rule, func(t *testing.T) {
 			for _, mode := range []string{"agents", "command"} {
@@ -47,9 +51,17 @@ func TestTripwiresOnlyInCommandMode(t *testing.T) {
 					commandMode(t, dir)
 					want = c.rule
 				}
+				every := listHas(everyMode, c.rule)
+				if every {
+					want = c.rule
+				}
 				s := wantRule(t, dir, c.in(dir), want)
-				if mode == "command" && (!strings.Contains(s, "refused: in command mode (this machine's status_writes), ") ||
-					!strings.Contains(s, `"studio-move"`)) {
+				switch {
+				case every && (!strings.Contains(s, "a task's status and lane change only by bonsai task move and bonsai task lane") ||
+					!strings.Contains(s, "next: move the task with bonsai task move")):
+					t.Errorf("%s in %s mode: the reason and bonsai task next: %s", c.rule, mode, s)
+				case !every && mode == "command" && (!strings.Contains(s, "refused: in command mode (this machine's status_writes), ") ||
+					!strings.Contains(s, `"studio-move"`)):
 					t.Errorf("%s in command mode: the reason first and the status command next: %s", c.rule, s)
 				}
 			}

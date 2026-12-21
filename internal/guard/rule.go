@@ -72,8 +72,10 @@ type judge struct {
 	// this call (nil where they do not apply) and its shell part.
 	now    func() time.Time
 	second bool
-	role   *roleRun
-	sh     *shellRole
+	// agentID is the hook payload's agent_id: set only inside a subagent's call (tasks.go's taskPersonForm).
+	agentID string
+	role    *roleRun
+	sh      *shellRole
 }
 
 // roleShell gives the roles' part of a shell call's judgment (rolecmds.go), nil where no role rule applies.
@@ -296,6 +298,7 @@ func (j *judge) decide(in *hookin.Payload, base string) (Decision, *linkedProjec
 	if j.second && firstLineTool(in.Tool) {
 		return allow(RuleOtherTool, ""), nil
 	}
+	j.agentID = in.AgentID
 	if rr := j.newRoleRun(in); rr != nil {
 		j.role = rr
 		if d, rec, done := j.roleDecide(rr, in, base); done {

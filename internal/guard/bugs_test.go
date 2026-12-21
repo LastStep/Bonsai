@@ -60,12 +60,11 @@ func TestABugsStatusLineInEveryMode(t *testing.T) {
 			wantRule(t, dir, editIn(dir, bugFile, "title: One", "title: [One"), formatWant)
 			// A file in the folder not named by a bug id is no bug file: free.
 			wantRule(t, dir, writeOf(dir, "work/bugs/notes.md", "status: fixed\n"), RuleNotProtected)
-			// Tasks' rule is as it was: free in agents mode, the status command's in command mode.
-			taskWant := RuleNotProtected
-			if mode == "command" {
-				taskWant = RuleStatusLine
+			// Tasks' rule, from Bonsai 1.2.0, is a bug's: refused in every mode, naming bonsai task (tasks.go).
+			s = wantRule(t, dir, editIn(dir, "work/tasks/T-0001-the-task.md", "status: todo", "status: running"), RuleStatusLine)
+			if !strings.Contains(s, "bonsai task move") {
+				t.Errorf("a task's status line names bonsai task: %s", s)
 			}
-			wantRule(t, dir, editIn(dir, "work/tasks/T-0001-the-task.md", "status: todo", "status: running"), taskWant)
 		})
 	}
 }

@@ -34,6 +34,9 @@ const (
 	RuleBadSettings     = "bad-settings"
 	RuleTimeNotNow      = "time-not-now"
 
+	// bonsai task in a subagent's shell call (tasks.go).
+	RuleTaskPersonForm = "task-person-form"
+
 	// The delete check in a shell call (shell.go).
 	RuleDeleteUnnamed   = "delete-unnamed"
 	RuleDeleteProtected = "delete-protected"
@@ -129,9 +132,10 @@ var Rules = []Rule{
 	{RuleNotProtected, true, "a path inside a linked project that nothing guards"},
 	{RuleOutside, true, "a path in no linked project, in every form it takes"},
 	{RuleTaskOutsideMain, false, "command mode: an edit of a task file outside the main checkout"},
-	{RuleStatusLine, false, "command mode: an edit of a declared document's status line (a new document may start at its kind's " +
-		"first status only); and in every mode, a bug file's (bonsai bug alone moves a bug; a new bug file starts at open)"},
-	{RuleLaneLine, false, "command mode: an edit of a task's lane line"},
+	{RuleStatusLine, false, "every mode: an edit of a task file's status line (bonsai task move alone moves a task; a new task file " +
+		"starts at todo) or a bug file's (bonsai bug alone moves a bug; a new bug file starts at open); command mode: of a " +
+		"pack's declared document's (a new document may start at its kind's first status only)"},
+	{RuleLaneLine, false, "every mode: an edit of a task's lane line (bonsai task lane alone changes it)"},
 	{RuleGrantPersonOnly, false, "command mode: an edit that puts a person-only path into a task's bonsai.allows"},
 	{RuleOutsideLabel, false, "command mode: an edit that sets a label whose definition reads set_by: outside"},
 	{RuleBadFormat, false, "command mode: a write of a task, run report, STATE or bug file that fails its format"},
@@ -140,6 +144,9 @@ var Rules = []Rule{
 		"or finished, a run report's started or finished, STATE's or a memory note's updated, a pack kind's stamp field): " +
 		"a time more than 10 minutes from the UTC now, a day after the UTC today or more than 2 days before it, or one " +
 		"that does not read in its form (contract section 23)"},
+	{RuleTaskPersonForm, false, "a subagent's shell call (its hook payload names an agent) of bonsai task move or lane with --yes " +
+		"in a person's form: --via (a chat move), --request, or a person's move, told from the task file (one the guard " +
+		"cannot read refuses the call); a preview passes"},
 	{RuleDeleteUnnamed, false, "a shell call's recursive or bulk delete that does not name what it deletes (an operand " +
 		"holding a glob, a variable or a substitution, or one that is ., .., /, ~ or a drive's root; xargs, a pipeline or a " +
 		"loop feeding it, or a plain mv, but not a git mv: move-unnamed; git clean with no path; a delete of several files by a glob; a git pathspec with magic other than " +

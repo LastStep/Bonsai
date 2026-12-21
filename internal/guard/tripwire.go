@@ -203,6 +203,13 @@ func (j *judge) tripwire(c change, x judged) (Decision, bool) {
 		}
 		return stamp, stampOK
 	}
+	if doc.kind == "task" && doc.pack == "" {
+		// Every mode: a task's status and lane lines are bonsai task's to write (tasks.go's taskLines); command mode's
+		// other tripwires follow for a task as before.
+		if d, ok := j.taskLines(c, x); !ok {
+			return d, false
+		}
+	}
 	ms, err := j.modeOf(x.p)
 	if err != nil {
 		next := "tell the person: a person fixes this machine's settings for the workspace"

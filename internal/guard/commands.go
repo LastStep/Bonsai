@@ -211,6 +211,11 @@ func (j *judge) ownCommand(dir string, argv []string, literal bool) Decision {
 			return d
 		}
 	}
+	if word == "task" {
+		if d := j.taskPersonForm(dir, argv, literal); !d.Allow {
+			return d
+		}
+	}
 	sub := ""
 	if word == "pack" {
 		sub = packSub(args)
@@ -296,7 +301,8 @@ func (j *judge) preview(word string, args []string, literal bool) bool {
 }
 
 // roleCommand judges a bonsai call for the roles' rules (rolecmds.go): bonsai message's --from and --kind brief; bonsai
-// init, update, unlink, check --write and bonsai bug's writing subcommands refused to a role that changes nothing; and bonsai ladder --task <id> noted for
+// init, update, unlink, check --write, bonsai bug's writing subcommands and bonsai task's move and lane with --yes
+// (tasks.go's taskWrites) refused to a role that changes nothing; and bonsai ladder --task <id> noted for
 // the agent's red runs once the call is allowed.
 func (j *judge) roleCommand(rs *shellRole, word string, argv []string, literal bool) Decision {
 	args := argv[1:]
@@ -305,7 +311,7 @@ func (j *judge) roleCommand(rs *shellRole, word string, argv []string, literal b
 		return rs.messageCall(argv)
 	case rs.changesNothing() && (listHas(ownWrites, word) || word == "check" && hasArg(args, "--write") ||
 		word == "pack" && (listHas(ownPackWrites, packSub(args)) || packOpenSub(args, literal)) ||
-		word == "bug" && bugWrites(args, literal)):
+		word == "bug" && bugWrites(args, literal) || word == "task" && taskWrites(args, literal)):
 		return deny(RuleRoleWritesNothing, fmt.Sprintf("bonsai %s refused: it writes the project's files, and %s changes nothing "+
 			"(its role's writes: false)", oneLine(word), rs.w.shown()), "put what you would change in your report")
 	case word == "ladder" && rs.w.counted:

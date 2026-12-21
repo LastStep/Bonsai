@@ -8,7 +8,10 @@ package rung0
 // own, delete-protected, so only the answer is compared). In agents mode and in command mode.
 //
 // What rung 0 does not share with the guard by design is left out here and tested in rung0_test.go: a table on the
-// base, a .bonsai/local/ file (bonsai check's), and a task at verify (rung 0 judges finished work).
+// base, a .bonsai/local/ file (bonsai check's), and a task at verify (rung 0 judges finished work). One more, from
+// Bonsai 1.2.0: on the base a task's status and lane lines are bonsai task's own to rung 0 (as a bug's status line,
+// written uncommitted in the main checkout by the command), while the guard refuses a hand edit of them in every mode;
+// on the base, then, a path the guard refuses as status-line or lane-line may pass rung 0 (tasks_test.go holds it).
 
 import (
 	"bytes"
@@ -157,7 +160,10 @@ func agree(t *testing.T, mode, place string) {
 	for i, r := range rows {
 		g := byGuard[i]
 		rule, no := refused[r.path]
+		baseTask := place == "main" && !g.allow && !no && (g.rule == guard.RuleStatusLine || g.rule == guard.RuleLaneLine)
 		switch {
+		case baseTask:
+			// bonsai task's own on the base (this file's comment)
 		case g.allow == no:
 			t.Errorf("%s (delete %v): the guard allows %v (%s), rung 0 refuses %v (%s)", r.path, r.del, g.allow, g.rule, no, rule)
 		case !g.allow && !r.del && g.rule != rule:
