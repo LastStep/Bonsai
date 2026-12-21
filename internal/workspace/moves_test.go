@@ -39,7 +39,7 @@ func TestTaskMoveTable(t *testing.T) {
 		{"", "verify", "done", "agent needs= effects=status,finished"}, // no lane: an agent's close
 		{"full", "approved", "running", "agent needs=approved-first effects=status,started"},
 		{"full", "running", "verify", "agent needs=approved-first effects=status,started"}, // started, only when empty
-		{"", "todo", "verify", "agent needs= effects=status,started"},                        // no lane: todo to verify stamps started
+		{"", "todo", "verify", "agent needs= effects=status,started"},                      // no lane: todo to verify stamps started
 		{"light", "blocked", "verify", "agent needs= effects=status,started,blocked_by"},
 		{"light", "approved", "running", "agent needs= effects=status,started"},
 		{"", "todo", "running", "agent needs= effects=status,started"}, // no lane: no approval before running
