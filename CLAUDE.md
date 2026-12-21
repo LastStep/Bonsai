@@ -240,7 +240,7 @@ pre-release on, the one they had is kept in `~/bonsai-checks/prerelease/previous
   you finish. Never kill what you did not start: another agent's run looks the same.
 
 <!-- bonsai:block start: written by bonsai init and update from bonsai.yaml and each pack's bonsai/block.md (its docs); edit those, not this block. -->
-This project is linked to Bonsai as workspace bonsai; its packs: base 1.1.1, workflow 1.1.0.
+This project is linked to Bonsai as workspace bonsai; its packs: base 1.2.0, workflow 1.1.0.
 Always-on protocols, read in full: @records/protocols/session-start.md
 Project memory, an index of notes kept in records/memory: @records/memory/INDEX.md
 Labels a document may carry under its labels: field (name: the value it takes; the documents it goes on; who sets it):
@@ -248,6 +248,7 @@ Labels a document may carry under its labels: field (name: the value it takes; t
 - bonsai.wants: a list of text; on task; agents set it. Person-only paths this task asks for. A person's approval or grant copies them into bonsai.allows.
 - bonsai.ladder: a list of number; on task; agents set it. The rungs this task climbs. It adds rungs to the workspace's floor and never drops one.
 - bonsai.branch: text matching ^[A-Za-z0-9._/-]{1,100}$; on task; agents set it. The branch the task is built on; empty means the base branch.
+- bonsai.priority: one of now, next, later, parked; on task; agents set it. What matters most: now, next, later or parked (paused on purpose by the person: not blocked, not idle). A task without it reads as later.
 - workflow.owner: one of orchestrator, builder, verifier, researcher, auditor, runner; on task; agents set it. The role that owns the task's work.
 - workflow.model: one of opus, sonnet, haiku, fable; on task, run; agents set it. The Claude Code model the work runs on, or ran on (Claude Code only).
 - workflow.feature: text matching ^F-[a-z0-9-]+$; on task, plan; agents set it. The one-pager (kind feature) this belongs to, by its id.
