@@ -950,8 +950,8 @@ status. A task's moves stay the studio's or the agents', as above.
 
 **Effects** (a closed list): the status line, written without a comment; the dates the kind stamps; `blocked_by`; the
 lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `moves[].effects` names them per move, in
-that order: `status` (or `lane`), the stamp (`started`, set only when empty; `finished`), then `blocked_by`; a bug's
-`closed` (set or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
+that order: `status` (or `lane`), the stamp (`started` on a move into `running` or `verify`, set only when empty;
+`finished`), then `blocked_by`; a bug's `closed` (set or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
 
 ### 10.3 The Desk's taps
 

@@ -384,7 +384,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -478,6 +479,7 @@
       "needs": [],
       "effects": [
         "status",
+        "started",
         "blocked_by"
       ]
     },
@@ -568,7 +570,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -657,7 +660,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -747,7 +751,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -927,7 +932,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -1021,6 +1027,7 @@
       "needs": [],
       "effects": [
         "status",
+        "started",
         "blocked_by"
       ]
     },
@@ -1111,7 +1118,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -1200,7 +1208,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
@@ -1290,7 +1299,8 @@
       "by": "agent",
       "needs": [],
       "effects": [
-        "status"
+        "status",
+        "started"
       ]
     },
     {
