@@ -210,7 +210,7 @@ func contractLabels(t *testing.T) *format.Labels {
 	return l
 }
 
-// TestBaseLabelsAreTheContracts: bonsai/labels.yaml holds contract section 5.6's four labels, field by field, in its
+// TestBaseLabelsAreTheContracts: bonsai/labels.yaml holds contract section 5.6's five labels, field by field, in its
 // order. The contract leaves out the fields that do not apply to a label (values for a list, pattern for a list): a
 // reader takes a missing one as null ([] for values, false for grants), and base writes each, so the two compare as read.
 func TestBaseLabelsAreTheContracts(t *testing.T) {
@@ -222,8 +222,8 @@ func TestBaseLabelsAreTheContracts(t *testing.T) {
 	if got.Namespace != want.Namespace || got.Version != want.Version {
 		t.Errorf("labels.yaml's namespace and version are %s %d, the contract's %s %d", got.Namespace, got.Version, want.Namespace, want.Version)
 	}
-	if len(want.Labels) != 4 {
-		t.Fatalf("contract section 5.6 defines %d labels, not Bonsai's four: read it again", len(want.Labels))
+	if len(want.Labels) != 5 {
+		t.Fatalf("contract section 5.6 defines %d labels, not Bonsai's five: read it again", len(want.Labels))
 	}
 	if len(got.Labels) != len(want.Labels) {
 		t.Fatalf("labels.yaml defines %d labels, the contract %d", len(got.Labels), len(want.Labels))

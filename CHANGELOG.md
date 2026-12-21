@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **base 1.2.0: `bonsai.priority`, a fifth label** (T-6037): what matters most on a task, one of `now`, `next`, `later`
+  or `parked` (paused on purpose by the person: not blocked, not idle). A task without it reads as `later`. Agents may
+  set it; no guard reads it, programs that sort tasks do (a board). It is a label, so no task format changes and a task
+  without it keeps working; `bonsai check` holds its value to the four words. Bonsai's program is unchanged; link or
+  update to base 1.2.0 to get it.
+
 ## [1.1.1] - 2026-12-14
 
 > From the studio's asks, and a Go security fix. No format changes: every file written by 1.1.0 reads as before, and

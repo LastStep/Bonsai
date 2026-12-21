@@ -496,7 +496,7 @@ itself protected paths by editing its own task. Under the 7 Oct rule the studio 
 ```yaml
 format: bonsai.labels/1
 namespace: bonsai
-version: 1
+version: 2
 labels:
   - name: bonsai.allows
     kind: list
@@ -523,6 +523,12 @@ labels:
     kinds: [task]
     set_by: agent
     description: "The branch the task is built on; empty means the base branch."
+  - name: bonsai.priority
+    kind: choice
+    values: [now, next, later, parked]
+    kinds: [task]
+    set_by: agent
+    description: "What matters most: now, next, later or parked (paused on purpose by the person: not blocked, not idle). A task without it reads as later."
 ```
 
 **`bonsai.ladder` grants nothing** because of the floor: the workspace's project values name a ladder floor, the rungs

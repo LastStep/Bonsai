@@ -1,5 +1,6 @@
-# bonsai/labels.yaml: Bonsai's own labels, format bonsai.labels/1, as contract section 5.6 defines them, the four that
-# Bonsai's guard, rung 0, the ladder runner and the stop gate read on a task. A label is a named value under a
+# bonsai/labels.yaml: Bonsai's own labels, format bonsai.labels/1, as contract section 5.6 defines them: four that
+# Bonsai's guard, rung 0, the ladder runner and the stop gate read on a task, and a fifth, bonsai.priority, that no guard
+# reads, for people and programs (a board) that sort tasks. A label is a named value under a
 # document's labels: map (bonsai.branch: t0901-dark-mode on a task). Bonsai's engine copies these definitions into a
 # project's lock when the project links base; bonsai check then holds every bonsai.* value to its definition, and the
 # block in the project's CLAUDE.md shows agents each description. Only Bonsai and the packs Bonsai publishes use the
@@ -7,7 +8,7 @@
 # its comment; every field's full meaning and allowed values: bonsai check --schema bonsai.labels.
 format: bonsai.labels/1               # the format and its version, always the first key; only bonsai.labels/1
 namespace: bonsai                     # the namespace of every label here: bonsai, Bonsai's own (contract section 5.1)
-version: 1                            # this set's version, a whole number from 1; raised by one when a label is added
+version: 2                            # this set's version, a whole number from 1; raised by one when a label is added (2: bonsai.priority)
 labels:                               # the definitions, one per label, in contract section 5.6's order
   # bonsai.allows: the one label that grants a right (contract section 5.5); the guard and rung 0 read it
   - name: bonsai.allows               # the label: the namespace, a dot, then a lower-case name (a-z, 0-9, _)
@@ -57,3 +58,15 @@ labels:                               # the definitions, one per label, in contr
     grants: false                     # it grants nothing
     # description: one line, at most 200 characters, what agents see in the block
     description: "The branch the task is built on; empty means the base branch."
+  # bonsai.priority: what matters most on a task; no guard, rung or gate reads it, people and programs that sort tasks do
+  - name: bonsai.priority             # the label's name
+    kind: choice                      # one of values
+    values: [now, next, later, parked]   # now: what matters most; next: after now; later: the rest; parked: the person paused it on purpose
+    items: null                       # null for a choice
+    pattern: null                     # null for a choice
+    max: null                         # null for a choice
+    kinds: [task]                     # tasks only
+    set_by: agent                     # agents write it
+    grants: false                     # it grants nothing
+    # description: one line, at most 200 characters, what agents see in the block
+    description: "What matters most: now, next, later or parked (paused on purpose by the person: not blocked, not idle). A task without it reads as later."

@@ -1,6 +1,6 @@
 ---
 name: task
-description: "The task template (bonsai.task/1): every field of a task, its allowed values, Bonsai's four labels and the template to copy. Use it to write a new task, or to check one."
+description: "The task template (bonsai.task/1): every field of a task, its allowed values, Bonsai's five labels and the template to copy. Use it to write a new task, or to check one."
 ---
 
 # The task template
@@ -32,8 +32,9 @@ yet is written `null` or `[]`, never left out.
 | `created` | The day the task was written, the UTC day from `bonsai now --day` | a date, `YYYY-MM-DD` | `2026-10-15` |
 | `started` | The day work started, set when the task first reads `running`: the UTC day, from `bonsai now --day` | a date, or `null` before | `null` |
 | `finished` | The day the task reached `done` or `cut`: the UTC day, from `bonsai now --day` | a date, or `null` before | `null` |
-| `labels` | Everything else, by label name: Bonsai's four below, and any label a linked pack defines (the block in `CLAUDE.md` lists each with its kind) | a mapping of label names to values; `{}` for none | as in the template |
+| `labels` | Everything else, by label name: Bonsai's five below, and any label a linked pack defines (the block in `CLAUDE.md` lists each with its kind) | a mapping of label names to values; `{}` for none | as in the template |
 | `labels.bonsai.branch` | The branch the task is built on | text matching `^[A-Za-z0-9._/-]{1,100}$`; leave the label out to build on the base branch (an empty or null value is a check finding) | `t0042-dark-mode` |
+| `labels.bonsai.priority` | What matters most on this task. `now`: what matters most; `next`: after `now`; `later`: the rest; `parked`: the person paused it on purpose (it is not blocked and not idle, and nothing should ask the person about it). Leaving it out reads as `later`. Agents may set it; no check holds a `running` task off `parked` | one of `now`, `next`, `later`, `parked`; leave the label out for `later` (an empty or null value is a check finding) | `next` |
 | `labels.bonsai.ladder` | The rungs this task climbs beyond the project's floor; it adds rungs and never drops one | a list of rung numbers; `[]` for the floor alone | `[]` |
 | `labels.bonsai.allows` | The protected paths this task may change, as globs; the guard grants them only while the task reads `running`. A path on the person-only list counts only when a person granted it | a list of globs from the project's top, forward slashes; `[]` for none | `["assets/themes/**"]` |
 | `labels.bonsai.wants` | The person-only paths the task asks for; a person's approval or grant copies them into `bonsai.allows` | a list of globs, as `bonsai.allows`; `[]` for none | `[]` |
@@ -54,6 +55,7 @@ started: null
 finished: null
 labels:
   bonsai.branch: <the task's branch; leave this line out to build on the base branch>
+  bonsai.priority: <now, next, later or parked; leave this line out for later>
   bonsai.ladder: []
   bonsai.allows: []
   bonsai.wants: []

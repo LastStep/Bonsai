@@ -11,7 +11,7 @@
   `bonsai.yaml`, move a status through `status_command` and set up this machine.
 - **The walls**: deny rules that stop agents reading the files that commonly hold keys, tokens and logins, and
   editing the person's own Claude Code files and the files whose change starts code.
-- **Bonsai's four labels** (`bonsai.allows`, `bonsai.wants`, `bonsai.ladder`, `bonsai.branch`), whose definitions a
+- **Bonsai's five labels** (`bonsai.allows`, `bonsai.wants`, `bonsai.ladder`, `bonsai.branch`, `bonsai.priority`), whose definitions a
   project needs before `bonsai check` can hold a task's labels to them.
 - **Base's protected paths**: `bonsai.yaml` and the lock, `.bonsai/lock.json`.
 - **A short block**: a few lines in the project's `CLAUDE.md` naming the skills, so every session knows they exist.
@@ -45,7 +45,7 @@ and writes nothing. Since base runs no code, nothing appears under "Runs code", 
 |---|---|
 | `.claude-plugin/plugin.json` | The plugin manifest Claude Code reads; documented below, under "plugin.json" |
 | `bonsai/pack.yaml` | Base's Bonsai manifest (format `bonsai.pack/1`): its id and version, the Claude Code it needs, its block, the walls and its protected paths. A `#` comment on every key |
-| `bonsai/labels.yaml` | Bonsai's four labels (format `bonsai.labels/1`), as contract section 5.6 defines them. A `#` comment on every key |
+| `bonsai/labels.yaml` | Bonsai's five labels (format `bonsai.labels/1`), as contract section 5.6 defines them. A `#` comment on every key |
 | `bonsai/block.md` | Base's part of the block in a project's `CLAUDE.md`; its leading HTML comment documents it and stays in the pack |
 | `skills/` | The skills, one folder each holding its `SKILL.md` and nothing else (no script a skill could run) |
 | `README.md` | This page |
@@ -58,7 +58,7 @@ Each file in `skills/` has its row here, and each row names a file there (Bonsai
 
 | File | What it is |
 |---|---|
-| `skills/task/SKILL.md` | `base:task`, a template: a task (`bonsai.task/1`), its fields table with Bonsai's four labels, and the template to copy |
+| `skills/task/SKILL.md` | `base:task`, a template: a task (`bonsai.task/1`), its fields table with Bonsai's five labels, and the template to copy |
 | `skills/run/SKILL.md` | `base:run`, a template: a run report (`bonsai.run/1`), the log of one session on one task |
 | `skills/memory/SKILL.md` | `base:memory`, a template: a memory note (`bonsai.memory/1`), its index line and the budgets |
 | `skills/bug/SKILL.md` | `base:bug`, a template: a bug file (`bonsai.bug/1`), Bonsai's own document from 1.1.0, with every `bonsai bug` subcommand, the generated bugs page and the steps that move an old hand-kept register to bug files |
@@ -178,7 +178,8 @@ they do not stop there, because Claude Code's deny rules do not reach them, and 
 
 - **Labels:** `bonsai/labels.yaml` defines `bonsai.allows` (the protected paths a task may change; the only label
   that grants a right), `bonsai.wants` (the person-only paths a task asks for), `bonsai.ladder` (the rungs a task
-  climbs beyond the floor) and `bonsai.branch` (the branch it is built on). They are contract section 5.6's, field
+  climbs beyond the floor), `bonsai.branch` (the branch it is built on) and `bonsai.priority` (what matters
+  most: now, next, later or parked; read by no guard, for people and programs that sort tasks). They are contract section 5.6's, field
   for field, which `packs/packs_test.go` holds. The engine copies them into a project's lock, and the block in
   `CLAUDE.md` shows agents each one's description.
 - **Protected paths:** `bonsai/pack.yaml`'s `protected` lists `bonsai.yaml` and `.bonsai/lock.json`: an agent changes

@@ -229,7 +229,7 @@ service, no terminal UI and no screens of its own: dashboards, notifications and
 ## More
 
 - **Packs.** `base` ([`packs/base/`](packs/base/)) is Bonsai's own: its documents' templates and operating skills,
-  the walls that keep agents out of files holding keys and logins, and Bonsai's four labels; it carries no code. [`packs/template/`](packs/template/) is a minimal pack to start a new one from. `workflow`, the
+  the walls that keep agents out of files holding keys and logins, and Bonsai's five labels; it carries no code. [`packs/template/`](packs/template/) is a minimal pack to start a new one from. `workflow`, the
   roles, lanes and protocols for a team of agents, lives in
   [`LastStep/bonsai-workflow`](https://github.com/LastStep/bonsai-workflow).
 - **Platforms.** Linux (and WSL) and Windows, where CI runs the tests. Releases are also built for macOS, untested
