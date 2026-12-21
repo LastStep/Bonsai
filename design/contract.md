@@ -570,6 +570,14 @@ lanes:
   (`studio/protocols/lanes.md`). The director lane has no gate before work, as `lanes.md` has it.
 - **Stricter** means `approve_first: true` where the other is false, or `close: person` where the other is `agent`,
   and looser on neither (light, then director, then full). An **unknown lane** counts as the strictest.
+- **The order, in code** (Bonsai 1.2.0, plan `P-T-6039`): a lane's rank is the count of `approve_first: true` and
+  `close: person` (light 0, director 1, full 2: the order above); an unknown lane ranks above every lane (the
+  strictest: `approve_first`, a person's close). A change to a higher rank is to a stricter lane; any other, a change
+  between two lanes of the same rank among them, counts as looser, the safe side. **A task with no lane**
+  (`lane: null`) keeps the meaning it has always had: no lane rules (no approval before running, an agent's close),
+  and it ranks below every lane, so giving a task a lane is stricter (an agent's move) and taking its lane away is
+  looser (a person's), and no agent drops a lane to escape its rules. Bonsai's one home for this is its move table
+  (`internal/workspace/moves.go`); `status --json` prints it (`moves`, §10.2, §12).
 
 **Changing a lane** (`lanes.md`: "The Producer assigns the lane; Rohan can override it"). A lane is set when the task is
 created. In a managed workspace it then changes only through the studio's write path: to a stricter lane by anyone, to
@@ -913,13 +921,22 @@ instant.
 ### 10.2 Which moves, and whose
 
 For tasks, with the lane rules of §6:
-- **A person's moves:** to `approved` (from `todo` or `plan`); to `done` in a `close: person` lane; to `cut`, from any
-  open status; a lane change to a looser lane. A person may also make any agent move.
+- **A person's moves:** to `approved` (from any open status: from `todo` or `plan` it is the approval; from `running`,
+  `verify` or `blocked` too, since an agent's move from `blocked` to `approved` would pass the approval it skipped,
+  Bonsai 1.2.0); to `done` in a `close: person` lane (or a lane no pack defines, §6); to `cut`, from any open status;
+  a lane change to a looser lane, or to one as strict (§6). A person may also make any agent move.
 - **Agents' moves:** every other move between the open statuses (`todo`, `plan`, `approved`, `running`, `verify`,
   `blocked`); to `done` in a `close: agent` lane; a lane change to a stricter lane. In an `approve_first` lane, a move
   to `running`, `verify` or `done` needs the task to have read `approved` since it last read `todo` or `plan`.
 - **Never:** out of `done` or `cut` (`transition`).
 - Moving to `blocked` needs `--why`, which fills `blocked_by`; leaving `blocked` empties it.
+- A task with no lane has no lane rules (§6): an agent's close, no approval before running. A lane change is made
+  only while the task is open.
+- **Where the rules live** (Bonsai 1.2.0, formats set 15): one move table in Bonsai (`internal/workspace/documents.go`,
+  `taskMoves`, read with the lanes in force), printed whole by `bonsai status --json` as `moves` (§12): for each kind
+  with statuses, each move's `kind`, `field` (`status`, or `lane` for a lane change), `lane` (the task's lane when it
+  is made; null for none and for other kinds), `from`, `to`, `by` (`person` or `agent`), `needs` (`approved-first`,
+  `why`, `commit`) and `effects` (the fields it writes). Readers copy no rule: they read `moves`.
 
 Other kinds: the moves their declaration lists under `person` and `agent` (§7.3). A plan's approval also moves its
 task to `approved` when it reads `todo` or `plan`, in one commit, through either door.
@@ -932,7 +949,9 @@ the status line, the `closed` stamp (set by fixed and wontfix, cleared by the ot
 status. A task's moves stay the studio's or the agents', as above.
 
 **Effects** (a closed list): the status line, written without a comment; the dates the kind stamps; `blocked_by`; the
-lane line; for a grant, `bonsai.allows`. Nothing else in any file changes.
+lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `moves[].effects` names them per move, in
+that order: `status` (or `lane`), the stamp (`started`, set only when empty; `finished`), then `blocked_by`; a bug's
+`closed` (set or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
 
 ### 10.3 The Desk's taps
 
@@ -1076,8 +1095,8 @@ bridge to run often; `--full` adds `checks` (vision A.1).
   "packs": [ { "id": "base", "version": "1.0.0", "commit": "<sha>", "state": "ok", "ref": "base-v1.0.0",
                "newer": { "tag": "base-v1.0.1", "read": "2026-10-29T08:15:00Z", "state": "newer" } } ],
   "files": { "changed": 0, "missing": 0, "format0_changed": 0 },
-  "labels": [ { "namespace": "bonsai", "from": "bonsai", "version": 1 },
-              { "namespace": "trinetra", "from": "machine", "version": 1 } ],
+  "labels": [ { "namespace": "bonsai", "from": "bonsai", "version": 1, "definitions": [ { "name": "bonsai.branch", "kind": "text", "values": [], "items": null, "pattern": "^[A-Za-z0-9._/-]{1,100}$", "max": null, "kinds": ["task"], "set_by": "agent", "grants": false, "description": "The branch the task is built on; empty means the base branch." } ] },
+              { "namespace": "trinetra", "from": "machine", "version": 1, "definitions": [] } ],
   "lanes": [ { "name": "light", "approve_first": false, "close": "agent", "from": "workflow" } ],
   "status_writes": "command",
   "status_command": "trinetra move",
@@ -1086,7 +1105,9 @@ bridge to run often; `--full` adds `checks` (vision A.1).
   "needs": [ { "kind": "pack", "id": "workflow", "source": "<git url>", "version": "1.2.0" },
              { "kind": "tool", "name": "node", "version": ">=22" } ],
   "problems": [],
-  "checks": null
+  "checks": null,
+  "moves": [ { "kind": "task", "field": "status", "lane": "full", "from": "approved", "to": "running", "by": "agent",
+               "needs": ["approved-first"], "effects": ["status", "started"] } ]
 }
 ```
 
@@ -1099,7 +1120,7 @@ bridge to run often; `--full` adds `checks` (vision A.1).
 | `documents` | Every declared document kind (§7.3) |
 | `packs` | From the lock (§14); `state` `ok`, `changed` or `missing`; `ref` as `bonsai.yaml` names it; `newer` from the home's cache (below) |
 | `files` | Counts of edited, missing and changed format-0 files |
-| `labels` | Namespaces in force, where each came from, and its version |
+| `labels` | Namespaces in force, where each came from, its version, and (set 15) `definitions`: every label's full definition as `bonsai.labels/1` holds it (§5.2), a pack's or one attached on the machine |
 | `lanes` | The lanes defined, with their rules (§6) |
 | `status_writes`, `status_command` | `agents` or `command`, and the command a managed workspace's guard names (§10.1) |
 | `person_only` | The globs only a person may grant (§5.5); `[]` when none |
@@ -1107,6 +1128,7 @@ bridge to run often; `--full` adds `checks` (vision A.1).
 | `needs` | What the workspace needs from a machine (kinds `pack`, `tool`, `mcp`, `shell`; an open list) |
 | `problems` | One sentence each; the same findings `bonsai check` reports, a changed workspace id among them |
 | `checks` | `--full` only: newer pack versions, the agent's version, MCP servers reachable |
+| `moves` | Set 15: the move rules of every kind with statuses (§10.2): the task's in each lane in force and with none, and its lane changes; the bug's; each pack kind's declared moves. Sorted by kind, field, lane, from and to |
 
 Exit codes: 0, or 3 when Bonsai cannot read the workspace at all; it then fills `format`, `bonsai` and `problems`, and
 every other field is `null`.
@@ -1130,6 +1152,12 @@ every other field is `null`.
 > is `newer`, `current`, or `stale` (the read older than 7 days, or its newest release tag below the locked version).
 > `bonsai_release` never reads `current` from a record naming an older release than the installed Bonsai: it reads
 > `unknown`, its `why` naming `bonsai status --full` (BUG-139).
+
+> **Changed 21 Dec (the director's approval of `records/plans/P-T-6039.md`, formats set 15):** each `labels` item
+> gains `definitions` at its end: every label's full definition (name, kind, values, items, pattern, max, kinds,
+> set_by, grants, description, as `bonsai.labels/1`), so a reader knows a label's values without reading the pack.
+> And `moves` at the document's end: the move rules (§6, §10.2), one entry per move, `null` on exit 3. The order of
+> the fields above the table is abridged; the schema's order is the one written.
 
 ## 13. The active task: one definition (T-0011)
 
