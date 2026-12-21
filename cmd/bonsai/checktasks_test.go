@@ -4,7 +4,7 @@ package main
 // words, added to TestCheckTable's table, and the bounds the plan sets, each on a project of its own: moves out of
 // done or cut before the first lock commit never count, task dates are judged only on tasks moved after the first
 // commit whose lock reads written_by 1.2.0 or later (a pre-release counting), a change in the working tree counts as a
-// move, a format-0 task is never judged, and update writes a lock an older Bonsai wrote, saying why in its preview.
+// move, a format-0 task's dates are never judged (its other fields are), and update writes a lock an older Bonsai wrote, saying why in its preview.
 
 import (
 	"regexp"
@@ -232,23 +232,31 @@ func TestTaskDatesFromTheMoveToOneTwo(t *testing.T) {
 	}
 }
 
-func TestTaskChecksLeaveFormatZeroAlone(t *testing.T) {
+func TestTaskChecksOnFormatZero(t *testing.T) {
 	c := newCLI(t)
 	c.write("work/tasks/T-0901-old.md", "---\nid: T-0901\ntitle: An old task\nstatus: blocked\ndepends_on: [T-0999]\n---\n")
+	c.write("work/tasks/T-0902-old.md", "---\nid: T-0902\ntitle: An old task\nstatus: done\n---\n")
+	c.write("work/tasks/T-0903-odd.md", "---\nid: T-0903\ntitle: An odd task\nstatus: shelved\nblocked_by: something\n---\n")
 	c.link()
 	c.commit("link")
+	_, out, _ := c.run("", "check", "--json")
 	f, w := c.checkWords()
-	for _, code := range []string{"task-blocked-why", "task-depends-missing", "task-stamp-missing"} {
-		if len(with(f, code)) != 0 {
-			t.Errorf("a format-0 task judged: %v", with(f, code))
-		}
+	if got := with(f, "task-blocked-why"); len(got) != 1 || !strings.Contains(got[0], "T-0901") {
+		t.Errorf("task-blocked-why on format 0: %v", got)
 	}
-	if len(with(w, "task-stamp-unchecked")) != 0 {
-		t.Errorf("a format-0 task named: %v", w)
+	if got := with(f, "task-depends-missing"); len(got) != 1 || !strings.Contains(got[0], "T-0999") {
+		t.Errorf("task-depends-missing on format 0: %v", got)
+	}
+	if !strings.Contains(out, `"do": "give it a format: line first (format: bonsai.task/1`) {
+		t.Errorf("the next step on a format-0 task does not give it a format line first:\n%s", out)
+	}
+	// Its dates are never judged; a status the kind does not have is left to the document finding.
+	if len(with(f, "task-stamp-missing")) != 0 || len(with(w, "task-stamp-unchecked")) != 0 || strings.Contains(strings.Join(f, "\n"), "T-0903") {
+		t.Errorf("format 0's dates or an odd status judged: %v %v", f, w)
 	}
 	// A format-1 task depending on it finds it.
-	c.taskWith("T-0902", "todo", map[string]string{"depends_on": "[T-0901]"})
-	if f, _ := c.checkWords(); len(with(f, "task-depends-missing")) != 0 {
+	c.taskWith("T-0904", "todo", map[string]string{"depends_on": "[T-0901]"})
+	if f, _ := c.checkWords(); len(with(f, "task-depends-missing")) != 1 {
 		t.Errorf("a format-0 task not found as a dependency: %v", f)
 	}
 }

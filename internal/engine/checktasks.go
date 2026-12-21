@@ -3,8 +3,9 @@ package engine
 // The task checks (Bonsai 1.2.0, plan P-T-6039 stage 2; contract §10.2): what bonsai check finds wrong in a project's
 // task files, on its own and across tasks, and in their git history.
 //
-// On the files as they stand (every check, status's too), each a format-1 task's own (a format-0 file is never
-// rewritten, contract §2.3, so a finding on one could never be fixed):
+// On the files as they stand (every check, status's too), format-0 tasks among them, each field read as format 0
+// reads it (a task whose status is none of the kind's is left out); a format-0 file is never rewritten as it is
+// (contract §2.3), so the next step on one gives it a format: line first:
 //   - task-blocked-why: blocked with no blocked_by, or blocked_by set while not blocked;
 //   - task-depends-missing: depends_on names a task no file in the task folder holds;
 //   - task-depends-cut (a warning): depends_on names a cut task;
@@ -19,7 +20,8 @@ package engine
 // and the lock, oldest first (taskHistory):
 //   - task-moved-out: a task that reads an open status now and moved out of done or cut in a commit after the first
 //     commit that added .bonsai/lock.json (the link), or in the working tree: moves before the link never count;
-//   - task-stamp-missing: a task at running or verify with no started, or at done or cut with no finished, judged only
+//   - task-stamp-missing: a format-1 task at running or verify with no started, or at done or cut with no finished (a
+//     format-0 file's dates may be named otherwise, and it changes only once it has a format: line), judged only
 //     if its status line changed in a commit after the first commit whose .bonsai/lock.json reads written_by 1.2.0 or
 //     later (a 1.2.0 pre-release counts: the project's move to 1.2.0), or changed in the working tree; a task untouched
 //     since is never judged (the director's B, 21 Dec: old missing dates stay as they are);
@@ -51,6 +53,9 @@ const (
 	priorityLabel = "bonsai.priority"
 	priorityPark  = "parked"
 )
+
+// format0First starts the next step on a format-0 task: a format-0 file is never rewritten as it is (contract §2.3).
+const format0First = "give it a format: line first (format: bonsai.task/1, with the fields bonsai check --schema bonsai.task lists), then "
 
 // datesFrom is the Bonsai version from which a project's task dates are judged (task-stamp-missing).
 var datesFrom = [3]int{1, 2, 0}
@@ -120,21 +125,25 @@ func (r *CheckResult) checkTasks() {
 		if t.Status == "running" {
 			running = append(running, t.ID)
 		}
+		if !contains(workspace.TaskStatuses(), t.Status) {
+			continue // a format-0 status the kind does not have: the document's to judge, not these
+		}
+		fix := func(step string) string { return step }
 		if t.Format0 != nil {
-			continue
+			fix = func(step string) string { return format0First + step }
 		}
 		switch {
 		case t.Status == "blocked" && blankText(t.BlockedBy):
 			r.add("task-blocked-why", d.path, "", taskNamed(d)+" reads blocked with no blocked_by, the one sentence saying what blocks it",
-				"write blocked_by, the blocker in one sentence; or, if nothing blocks it now, move it out of blocked")
+				fix("write blocked_by, the blocker in one sentence; or, if nothing blocks it now, move it out of blocked"))
 		case t.Status != "blocked" && !blankText(t.BlockedBy):
 			r.add("task-blocked-why", d.path, "", taskNamed(d)+" reads "+t.Status+" with blocked_by set, which holds a sentence only while a task is blocked",
-				"empty it (blocked_by: null); or, if the task is still blocked, move it back to blocked")
+				fix("empty it (blocked_by: null); or, if the task is still blocked, move it back to blocked"))
 		}
 		if priority && t.Status == "running" {
 			if v, ok := t.Labels.Get(priorityLabel); ok && v == priorityPark {
 				r.add("task-running-parked", d.path, "", taskNamed(d)+" reads running while its "+priorityLabel+" is "+priorityPark,
-					"move it out of running, or give it another "+priorityLabel)
+					fix("move it out of running, or give it another "+priorityLabel))
 			}
 		}
 		for _, dep := range t.DependsOn {
@@ -142,10 +151,10 @@ func (r *CheckResult) checkTasks() {
 			switch {
 			case !ok:
 				r.add("task-depends-missing", d.path, "", taskNamed(d)+" depends on "+dep+", which no task file in "+r.taskFolder()+"/ holds",
-					"take "+dep+" out of its depends_on, or write the task it means")
+					fix("take "+dep+" out of its depends_on, or write the task it means"))
 			case target.t.Status == "cut":
 				r.add("task-depends-cut", d.path, "", taskNamed(d)+" depends on "+dep+", which is cut",
-					"take "+dep+" out of its depends_on, or name the task that does that work now")
+					fix("take "+dep+" out of its depends_on, or name the task that does that work now"))
 			}
 		}
 	}
@@ -160,13 +169,13 @@ func (r *CheckResult) checkTasks() {
 	}
 }
 
-// checkCycles finds the circles of depends_on among format-1 tasks (a task naming itself among them), each once, from
-// its lowest id: task-depends-cycle.
+// checkCycles finds the circles of depends_on among the tasks (a task naming itself among them), each once, from its
+// lowest id: task-depends-cycle.
 func (r *CheckResult) checkCycles(docs []taskDoc, byID map[string]taskDoc) {
 	edges := map[string][]string{}
 	var ids []string
 	for _, d := range docs {
-		if d.t.Format0 != nil || d.t.ID == "" || byID[d.t.ID].path != d.path {
+		if d.t.ID == "" || byID[d.t.ID].path != d.path {
 			continue
 		}
 		ids = append(ids, d.t.ID)
