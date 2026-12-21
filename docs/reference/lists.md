@@ -104,6 +104,12 @@ error words.
 - packs: error.next.who
 - bug: status
 - buglist: error.next.who
+- taskmove: command
+- taskmove: move.field
+- taskmove: move.by
+- taskmove: move.needs[]
+- taskmove: via
+- taskmove: error.next.who
 
 ## Exit codes
 
@@ -160,7 +166,7 @@ error words.
 | `needs-yes` | person | the command writes, and was given no --yes with no terminal to ask at: it printed the preview and wrote nothing |
 | `needs-allow-exec` | person | the plan writes code that runs on this machine, which needs --allow-exec as well as --yes: nothing was written |
 | `conflicts` | person | files edited here were changed by the pack too: nothing is written until each is settled with --keep or --adopt |
-| `plan-changed` | person | update or bonsai pack was given --expect with a fingerprint the plan built now does not have: something the preview showed would now come out differently, so nothing was written (exit 4); the next step is to read the preview again and run it with the fingerprint it prints |
+| `plan-changed` | person | update, bonsai pack or bonsai task was given --expect with a fingerprint the plan built now does not have: something the preview showed would now come out differently, so nothing was written (exit 4); the next step is to read the preview again and run it with the fingerprint it prints |
 | `pack-downgrade` | person | bonsai pack set was asked to move a pack to a release tag whose version sorts below the locked one, without --downgrade: nothing was written (exit 4); the next step is the same line with --downgrade, when going back is meant (a commit, a branch or a tag with no version number is never judged a downgrade) |
 | `pack-needs` | person | bonsai pack set or add was asked for a pack version this machine cannot run: its bonsai/pack.yaml is in a pack format this Bonsai does not read, or its needs.claude_code is newer than the Claude Code here; nothing was written (exit 4). Only bonsai pack refuses for a need: check and status warn (claude-code-old) |
 | `person-command` | person | an agent's session (one of the agent markers set: CLAUDE_CODE_CHILD_SESSION, AI_AGENT, PI_CODING_AGENT, CODEX_THREAD_ID, GEMINI_CLI, CURSOR_AGENT, OPENCODE, GOOSE_TERMINAL) ran a command only a person runs: init or update with --allow-exec, unlink, an update that changes or takes out Bonsai's guard or stop line, or an init or update that would record another base branch, or settings for the checks looser than the ones this machine accepted; an agent may run one only in a project in command mode, under a running task whose bonsai.allows a person gave bonsai.yaml and .bonsai/lock.json. Two no grant opens: settings set and labels attach or detach, and a --yes (bonsai pack remove, pack set or add, update or init) whose plan takes protections away, a pack taken out or a deny rule or protected path dropped. Nothing was written |
@@ -188,6 +194,15 @@ error words.
 | `bug-id-taken` | agent | bonsai bug add --number names an id a bug file holds already, or --was an old id carried over already: an id is one bug's, never reused, and nothing was written (exit 4) |
 | `bug-busy` | agent | another bonsai bug held the bug lock (.bonsai/local/bug.lock) for longer than the wait: run the command again in a few seconds; a lock older than a minute is taken over. Nothing was written (exit 3) |
 | `commit-not-found` | agent | bonsai bug fix --commit names a commit the repository does not hold, or a name that is not a commit's hex name: nothing was written (exit 2) |
+| `task-not-found` | agent | bonsai task names an id that no task file in the main checkout's task folder has, or that two files share: nothing was written (exit 4) |
+| `task-unreadable` | agent | bonsai task found the task's file but cannot read it under its format (bonsai check names what is wrong): nothing was written (exit 4) |
+| `transition` | agent | bonsai task move or lane asks for a move the task kind never makes: out of done or cut, to the status (or lane) it holds, to a status the kind does not have, or a lane change on a done or cut task (contract section 10.2). Nothing was written (exit 4) |
+| `approve-first` | person | bonsai task move to running, verify or done in an approve_first lane (or a lane no pack defines), and the task has not read approved since it last read todo or plan (git history, each move a commit, and the file as it stands; contract section 6): a person approves it first. Nothing was written (exit 4) |
+| `why-needed` | agent | bonsai task move to blocked with no --why: the words fill blocked_by (contract section 10.2). Nothing was written (exit 2) |
+| `person-only` | person | bonsai task move or lane was asked for a person's move (to approved or cut, to done in a close: person lane, a lane change to a lane as loose or looser) with --yes in an agent's session (an agent marker set), or with --request there: a person applies it outside an agent's session, or the person's words make it a chat move (--via chat --words). Without --yes the preview and its fingerprint are printed. Nothing was written (exit 4) |
+| `stale-status` | agent | bonsai task move or lane was given --from with a status (or lane) the task no longer holds: it moved since that was read, so nothing was written (exit 4) |
+| `chat-in-task` | person | bonsai task move or lane --via chat in a session started for a task (BONSAI_TASK or BONSAI_ROLE set): a chat move is the person's words in the session they talk to, never a builder's or any named session's (contract section 10.6). Nothing was written (exit 4) |
+| `task-busy` | agent | another bonsai task held the task lock (.bonsai/local/task.lock) for longer than the wait: run the command again in a few seconds; a lock older than a minute is taken over. Nothing was written (exit 3) |
 | `partly-written` | agent | the command stopped part-way through writing, the lock not yet written (unlink: not yet removed): the same command again finishes the rest |
 | `unexpected` | agent | something failed that Bonsai does not expect (no random number from the system, its own document not fitting its schema): run it again, and report it if it repeats |
 
@@ -531,6 +546,7 @@ error words.
 | `tasks` | .bonsai/tasks.md | the tasks table | bonsai check --write, from the task files | a rebuild: nothing to clean | - | never: the table is rebuilt whole | no |
 | `bugs` | the bugs page's place (documents.bugs, work/bugs.md by default) | the bugs page, one row per bug file | bonsai check --write, from the bug files (documents.bug), only while the page carries its generated marker or is missing with bug files there; a hand-kept register without the marker is never written | a rebuild: nothing to clean | - | never: the page is rebuilt whole, and the bug files it comes from are committed documents, never cleaned | no |
 | `bug-lock` | .bonsai/local/bug.lock | the lock bonsai bug holds while it writes a bug file (an add takes the next free bug id under it; from Bonsai 1.1.0) | every writing subcommand of bonsai bug (add, fix, wontfix, watch, reopen, edit), in the main checkout, removed when the write ends | a rebuild: nothing to clean | - | never by the cleaner: bonsai bug removes it; one older than a minute is stale, and the next write takes it over | no |
+| `task-lock` | .bonsai/local/task.lock | the lock bonsai task holds while it reads and writes a task file (from Bonsai 1.2.0) | bonsai task move and bonsai task lane with --yes, in the main checkout, removed when the write ends | a rebuild: nothing to clean | - | never by the cleaner: bonsai task removes it; one older than a minute is stale, and the next write takes it over | no |
 | `cache` | .bonsai/local/cache/sessions.json | the sessions cache: each session log file's spans, by the file's size and modification time, so a run reads again only the log files that changed | bonsai check (and check --write, and bonsai status, which runs it), rewritten whole when a log file changed | a rebuild: nothing to clean | - | never by the cleaner: it is rebuilt from the log; deleting it is safe and costs only one slower run, which reads the whole log and writes it again | no |
 
 ## Bonsai's document kinds
@@ -693,6 +709,7 @@ Values, in order: `source`, `name`, `plugins`, `owner`.
 | `message` | a message between agents was written by bonsai message (bonsai.message/1); the target is its id, the text its kind, its recipient and a report's status, and the task its task, so who said what survives a cleaned file |
 | `spawn` | an agent was started (Claude Code only): the subagent's id and type, its parent (the agent that started it, or session for the person's own session) and the tool_use_id of the call that started it, so the tree of agents survives a cleaned state file |
 | `bug` | bonsai bug wrote a bug file: the target is the bug's id, the kind its subcommand (add, fix, wontfix, watch, reopen, edit), the reason what changed (a move as its two statuses, a carry-over with its old id), and the task and role whoever ran it, so every move of a bug is on the log with who made it |
+| `task` | bonsai task move or bonsai task lane wrote a task file (Bonsai 1.2.0): the target is the task's id, the kind its subcommand (move, lane), the reason the move as its two values (verify to done; none for no lane) with why and a chat move's words after it, the text who wrote it (person, or an agent's address) and the studio's request id when there is one, the source how it came (terminal, chat, desk), and the task and role whoever ran it, so every task move is on the log with who made it and how |
 | `usage` | an agent's token counts at its end (Claude Code only): one record for each model in its transcript, its totals over the whole transcript in usage and the model in model; kind unknown with its reason when the transcript could not be read |
 
 ## Log categories
@@ -1385,5 +1402,53 @@ Values: `open`, `fixed`, `wontfix`, `watched`.
 - Closed list.
 - Defined in: formats/schemas/buglist.schema.json (`error.next.who`).
 - Printed in a project by: `bonsai check --schema bonsai.buglist`.
+
+Values: `agent`, `person`.
+
+## taskmove: command
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`command`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `move`, `lane`, `null`.
+
+## taskmove: move.field
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`move.field`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `status`, `lane`.
+
+## taskmove: move.by
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`move.by`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `person`, `agent`.
+
+## taskmove: move.needs[]
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`move.needs[]`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `approved-first`, `why`, `commit`.
+
+## taskmove: via
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`via`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `terminal`, `chat`, `desk`, `null`.
+
+## taskmove: error.next.who
+
+- Closed list.
+- Defined in: formats/schemas/taskmove.schema.json (`error.next.who`).
+- Printed in a project by: `bonsai check --schema bonsai.taskmove`.
 
 Values: `agent`, `person`.

@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "4cb30e57a96630fc8fb8b749831821d7eded4b464b31a7d060c1519d44d9c1e3"
+      "sha256": "8e63280fb87fb03a3d2f01178493e4a2c38c14abba6c0e22dc08decdf2574cba"
     },
     {
       "path": "active-task/answers.json",
@@ -447,6 +447,10 @@
       "sha256": "1c1e480ccd51f597c4af22af503dcda86063b816ffb4259ae21a97cc56b03fd6"
     },
     {
+      "path": "examples/taskmove.json",
+      "sha256": "6c4e1f7ab382122ad0bf5508026819c19b3766bf0b5a9d7684900fda22575436"
+    },
+    {
       "path": "examples/tasks.json",
       "sha256": "fb1a35c27e363575e0e6c4a87112a2cf6020b2166ad595bed8e5e07061e7b73a"
     },
@@ -536,7 +540,7 @@
     },
     {
       "path": "schemas/log.schema.json",
-      "sha256": "0329d15cf524d55eb676403b0f2f17c62aee7dfd76e6529bbdd46257af79fbf9"
+      "sha256": "5b6717c8a5ebc73bfad4140af0c129186f5da7078d0a1a808c9d4566b6f2fbfe"
     },
     {
       "path": "schemas/logs.schema.json",
@@ -589,6 +593,10 @@
     {
       "path": "schemas/task.schema.json",
       "sha256": "b2e6ce89505f5c1e96deb7ebae70a591ff3832a9b0ca3c5a7a1ca5c1fe0a8286"
+    },
+    {
+      "path": "schemas/taskmove.schema.json",
+      "sha256": "d12c677244dae3e3581ba39cbc426171b7be47a7c42740fe07215eb7511aa0c7"
     },
     {
       "path": "schemas/tasks.schema.json",

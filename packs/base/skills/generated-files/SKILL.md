@@ -113,6 +113,16 @@ cleaned and when cleaning happens. Bonsai deletes only what this skill says it m
 - Cleaned: never by the cleaner: bonsai bug removes it; one older than a minute is stale, and the next write takes it over.
 - Rule in bonsai.yaml: none; this kind takes no rule.
 
+### `task-lock`
+
+- What: the lock bonsai task holds while it reads and writes a task file (from Bonsai 1.2.0).
+- Where it lives: .bonsai/local/task.lock.
+- Written by: bonsai task move and bonsai task lane with --yes, in the main checkout, removed when the write ends.
+- Default: a rebuild: nothing to clean.
+- Never cleaned: -.
+- Cleaned: never by the cleaner: bonsai task removes it; one older than a minute is stale, and the next write takes it over.
+- Rule in bonsai.yaml: none; this kind takes no rule.
+
 ### `cache`
 
 - What: the sessions cache: each session log file's spans, by the file's size and modification time, so a run reads again only the log files that changed.

@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bonsai.taskmove/1",
+  "description": "bonsai task move and bonsai task lane with --json (Bonsai 1.2.0, plan P-T-6039 stage 3; contract §10.1, §10.2): one task's move, as a preview or as written. The move (whose it is, what it needs, the fields it writes: the move rules of bonsai status --json's moves), the file's fields before and after, who wrote it and how the move came (terminal, chat or desk), and the fingerprint a --yes --expect run must match. Printed, never stored. Written by bonsai task with --json; read by agents and the studio (the Desk shows a prepared move; the bridge applies it with --yes, --expect and --request). On a refusal before the task was read, task, path and move are null and error says why; on a refusal after it, the preview's fields stay filled. A writer writes every field below, in this order, null or [] where it does not apply (contract §2.2); a reader treats a missing field as null, keeps an unknown one and refuses a duplicate key.",
+  "type": "object",
+  "required": [
+    "format",
+    "workspace",
+    "command",
+    "result",
+    "task",
+    "path",
+    "move",
+    "changes",
+    "writer",
+    "via",
+    "request",
+    "fingerprint",
+    "error"
+  ],
+  "properties": {
+    "format": {
+      "description": "The version, always the first field (contract §2.2).",
+      "examples": [
+        "bonsai.taskmove/1"
+      ],
+      "const": "bonsai.taskmove/1"
+    },
+    "workspace": {
+      "description": "The workspace: its id and name from bonsai.yaml (as init writes them; init --new-id: the new id), and the checkout's absolute path, forward slashes (printed locally, never stored or forwarded); null when the command stopped before reading bonsai.yaml.",
+      "examples": [
+        {
+          "id": "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b",
+          "name": "example",
+          "root": "/srv/projects/example"
+        },
+        null
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "name",
+        "root"
+      ],
+      "properties": {
+        "id": {
+          "description": "The workspace id (contract §3).",
+          "examples": [
+            "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b"
+          ],
+          "type": "string",
+          "pattern": "^ws-[a-z0-9]{26}$"
+        },
+        "name": {
+          "description": "The workspace's name (contract §3).",
+          "examples": [
+            "example"
+          ],
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "root": {
+          "description": "The checkout's absolute path, forward slashes.",
+          "examples": [
+            "/srv/projects/example"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "command": {
+      "description": "The subcommand that ran, a closed list: move (a task's status) or lane (a task's lane); null when the command refused before one was read.",
+      "examples": [
+        "move",
+        "lane",
+        null
+      ],
+      "enum": [
+        "move",
+        "lane",
+        null
+      ]
+    },
+    "result": {
+      "description": "What happened, an open list: preview (nothing written: no --yes, or a person's move shown in an agent's session), written (the task file was written and the move logged), refused (nothing written; error says why).",
+      "examples": [
+        "preview",
+        "written",
+        "refused"
+      ],
+      "type": "string"
+    },
+    "task": {
+      "description": "The task's id, as its file holds it; null when the command refused before the task was read.",
+      "examples": [
+        "T-0901",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "The task file, relative to the main checkout, forward slashes: every move writes the main checkout's file, wherever the command runs. null when the command refused before the task was read.",
+      "examples": [
+        "work/tasks/T-0901-dark-mode.md",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "move": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "kind",
+        "field",
+        "lane",
+        "from",
+        "to",
+        "by",
+        "needs",
+        "effects"
+      ],
+      "properties": {
+        "kind": {
+          "description": "The document kind (documents[].kind).",
+          "examples": [
+            "task",
+            "bug"
+          ],
+          "type": "string"
+        },
+        "field": {
+          "description": "What the move changes, a closed list: status (a document's status line) or lane (a task's lane line).",
+          "examples": [
+            "status",
+            "lane"
+          ],
+          "enum": [
+            "status",
+            "lane"
+          ]
+        },
+        "lane": {
+          "description": "For a task: the lane it is in when the move is made, a lane in force, or null for a task with no lane (no lane rules: no approval before running, an agent's close, and the loosest lane). A lane change's lane is its from. null for every other kind.",
+          "examples": [
+            "full",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "description": "The status moved from (never done or cut for a task), or the lane a lane change leaves (null: no lane).",
+          "examples": [
+            "approved",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "description": "The status moved to, or the lane a lane change takes (null: no lane).",
+          "examples": [
+            "running",
+            "light"
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "by": {
+          "description": "Whose move it is, a closed list: person or agent. A person may also make any agent's move. A task: to approved, cut, done in a close: person lane (or a lane no pack defines), and a lane change to a lane as loose or looser are a person's; every other move an agent's. A lane's strictness is the count of approve_first true and close person, no lane the loosest.",
+          "examples": [
+            "agent",
+            "person"
+          ],
+          "enum": [
+            "person",
+            "agent"
+          ]
+        },
+        "needs": {
+          "description": "What the move needs before it is made, a closed list: approved-first (in an approve_first lane, the task read approved since it last read todo or plan, contract §6), why (words: a task's blocked_by, a bug's why), commit (a bug's fix names the commit that fixed it). [] for none.",
+          "examples": [
+            [
+              "approved-first"
+            ],
+            []
+          ],
+          "type": "array",
+          "items": {
+            "enum": [
+              "approved-first",
+              "why",
+              "commit"
+            ]
+          }
+        },
+        "effects": {
+          "description": "The fields the move writes, and nothing else changes (contract §10.2): status or lane first, then the stamp its status sets (a task's started only when empty, finished; a bug's closed, set or cleared), then the rest (a task's blocked_by, filled on a move to blocked and emptied on leaving it; a bug's fixed_by, fixed_in, why and task).",
+          "examples": [
+            [
+              "status",
+              "started"
+            ],
+            [
+              "lane"
+            ]
+          ],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "The move as the move rules give it, the same shape as one entry of bonsai status --json's moves (set 15, its one home): the task's kind, the field it changes, the lane the task is in, from and to, whose move it is, what it needs and the fields it writes. null when the command refused before the task was read.",
+      "examples": [
+        {
+          "kind": "task",
+          "field": "status",
+          "lane": "full",
+          "from": "verify",
+          "to": "done",
+          "by": "person",
+          "needs": [
+            "approved-first"
+          ],
+          "effects": [
+            "status",
+            "finished"
+          ]
+        },
+        null
+      ]
+    },
+    "changes": {
+      "description": "Each field the move changes in the file, in the order of the move's effects, with its value before and after as text (null: none). A stamp already set (started only when empty) is not listed. [] when the command refused before the task was read.",
+      "examples": [
+        [
+          {
+            "field": "status",
+            "before": "verify",
+            "after": "done"
+          },
+          {
+            "field": "finished",
+            "before": null,
+            "after": "2026-10-12"
+          }
+        ]
+      ],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "field": {
+            "description": "The frontmatter field: status, lane, started, finished or blocked_by (contract §10.2's effects).",
+            "examples": [
+              "status",
+              "blocked_by"
+            ],
+            "type": "string"
+          },
+          "before": {
+            "description": "Its value before, as text; null for none.",
+            "examples": [
+              "verify",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "description": "Its value after, as text; null for none.",
+            "examples": [
+              "done",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "writer": {
+      "description": "Who writes the move: person, or an agent's address (role@task, or a role: --by, else BONSAI_ROLE and BONSAI_TASK); null when it could not be told (a preview in an agent's session with no address).",
+      "examples": [
+        "person",
+        "builder@T-0901",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "via": {
+      "description": "How the move came, a closed list: terminal (typed, or run by an agent, with no other marker), chat (a person's words in the session they talk to: --via chat --words, contract §10.6), desk (applied for a person's request on the studio's Desk: --request); null when the command refused before it was read.",
+      "examples": [
+        "terminal",
+        "chat",
+        "desk",
+        null
+      ],
+      "enum": [
+        "terminal",
+        "chat",
+        "desk",
+        null
+      ]
+    },
+    "request": {
+      "description": "The studio's request id the move was applied for (--request), which the studio's record of the person's request matches to the log's task record and the commit (contract §10.6); null for none.",
+      "examples": [
+        "req-2026-10-12-0a1b2c",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fingerprint": {
+      "description": "The move's fingerprint, 64 lower-case hex characters: the SHA-256 of the workspace, the subcommand, the task, its file, the move (field, from, to) and the file's bytes before and after (line endings read as LF), so a --yes --expect <fingerprint> run writes only the move a preview showed (else plan-changed). Who writes, how it came and the request are not in it: a move an agent prepared is applied as the same move. null when the command refused before the task was read.",
+      "examples": [
+        "0a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d5e6f708192a3b4c5d6e7f80",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "error": {
+      "description": "null unless the command refused or failed: then what went wrong and the next step, as bonsai.error has it.",
+      "examples": [
+        null,
+        {
+          "code": "not-linked",
+          "message": "bonsai.yaml is not in this checkout, so it is not linked to Bonsai",
+          "next": {
+            "do": "run: bonsai init in the project's main checkout",
+            "who": "person"
+          }
+        }
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "code",
+        "message",
+        "next"
+      ],
+      "properties": {
+        "code": {
+          "description": "What went wrong, as a fixed word: an open list (contract §2.2). Later steps add words, which is an addition (format review 4.5), and a reader shows a word it does not know as other. The known words live in one table in Bonsai's code, their one home, which bonsai check --schema bonsai.error prints (and, from step 5.1.10, the reference page of lists, docs/reference/lists.md); this schema does not copy them, and the words in its examples are illustrative.",
+          "examples": [
+            "needs-yes",
+            "not-linked"
+          ],
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "message": {
+          "description": "What is wrong, one sentence for a person, in ASCII (spec §3).",
+          "examples": [
+            "no --yes, and no terminal to ask at: nothing was written"
+          ],
+          "type": "string"
+        },
+        "next": {
+          "description": "The next thing to do (spec §3: every refusal and error names it, in the human line and in the JSON): what to do and who does it.",
+          "examples": [
+            {
+              "do": "run: bonsai update --yes",
+              "who": "person"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "do",
+            "who"
+          ],
+          "properties": {
+            "do": {
+              "description": "What to do: the command to run, written run: and the command line, or the step in plain words.",
+              "examples": [
+                "run: bonsai update --yes",
+                "open Claude Code in this checkout and accept its trust question"
+              ],
+              "type": "string"
+            },
+            "who": {
+              "description": "Who does it, a closed list: agent (any agent may do it, unattended) or person (a person's step: a consent such as --allow-exec, a tap, a setting, an install, or a command an agent's task does not grant it; spec §4, §6).",
+              "examples": [
+                "person",
+                "agent"
+              ],
+              "enum": [
+                "agent",
+                "person"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

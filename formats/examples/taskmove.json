@@ -1,0 +1,51 @@
+{
+  "format": "bonsai.taskmove/1",
+  "workspace": {
+    "id": "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b",
+    "name": "example",
+    "root": "/srv/projects/example"
+  },
+  "command": "move",
+  "result": "preview",
+  "task": "T-0901",
+  "path": "work/tasks/T-0901-dark-mode.md",
+  "move": {
+    "kind": "task",
+    "field": "status",
+    "lane": "full",
+    "from": "verify",
+    "to": "done",
+    "by": "person",
+    "needs": [
+      "approved-first"
+    ],
+    "effects": [
+      "status",
+      "finished"
+    ]
+  },
+  "changes": [
+    {
+      "field": "status",
+      "before": "verify",
+      "after": "done"
+    },
+    {
+      "field": "finished",
+      "before": null,
+      "after": "2026-10-12"
+    }
+  ],
+  "writer": "assistant",
+  "via": "terminal",
+  "request": null,
+  "fingerprint": "0a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d5e6f708192a3b4c5d6e7f80",
+  "error": {
+    "code": "person-only",
+    "message": "moving T-0901 from verify to done in the lane full is a person's move, and this is an agent's session (CLAUDE_CODE_CHILD_SESSION is set): nothing was written",
+    "next": {
+      "do": "a person applies it outside an agent's session: bonsai task move T-0901 done --yes --expect 0a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d5e6f708192a3b4c5d6e7f80",
+      "who": "person"
+    }
+  }
+}
