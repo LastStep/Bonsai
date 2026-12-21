@@ -888,36 +888,59 @@ instant.
 
 ### 10.1 One write path, two doors
 
+From Bonsai 1.2.0 (plan P-T-6039, stage 3) a task's status and lane are written by Bonsai's own command, `bonsai task
+move` and `bonsai task lane` (§10.2), in every project, with or without the studio, as `bonsai bug` writes a bug's.
+The studio's two doors still decide when a move is made and commit it; they no longer write those lines themselves.
+
 - **The apply core** is the one write path: today's executor and writers (`studio-app/bridge/executor.ts`,
   `writers.ts`), grown to read format 1 (declared kinds and lanes from `status --json` instead of the fixed folders in
-  `contract.ts` `path_outside`) and the move rules (§10.2).
+  `contract.ts` `path_outside`) and the move rules, which it reads from `status --json` `moves` and never copies
+  (§10.2). For a task's status or lane it runs `bonsai task move <id> <status> --from <status> --yes` (or `bonsai task
+  lane <id> <lane> --from <lane> --yes`), with `--expect` where a person saw a preview, then commits as §10.5 says: the
+  command never commits. What stays the studio's own write, after the command: a grant's `bonsai.allows` (the Desk's
+  approve tap with a grant, §10.3) and a plan document's own status (a plan's approval runs `bonsai task move <task>
+  approved` for its task, then writes the plan's status, one commit); other kinds' moves (§7.3), as before.
 - **Door 1, the bridge,** calls it in-process for Desk taps from the server's queue, as today (any other feeder is
-  refused `not_from_queue`). Desk taps never go through door 2.
+  refused `not_from_queue`). Desk taps never go through door 2. A tap's task move runs the command with `--request
+  <the tap's id>` (§10.6), so Bonsai's log names the request it applied.
 - **Door 2, the command,** for agents, the orchestrator and the terminal (working name `trinetra`):
   `trinetra move <id> <status> --from <status> [--why <text>]` moves any declared document by id, and
-  `trinetra lane <id> <lane> --from <lane>` changes a task's lane. Agents' moves only; a person's move is refused
-  `person_only`, except under question C (b), where `--via chat --words "<his words>"` makes one (refused while the
-  environment names a task, §10.6).
+  `trinetra lane <id> <lane> --from <lane>` changes a task's lane; for a task both run Bonsai's command, then commit.
+  An agent may also run `bonsai task move` itself, where no studio is there to commit. Agents' moves only: a person's
+  move is refused `person-only` by Bonsai (`person_only` at door 2), except under question C (b), where `--via chat
+  --words "<the person's words>"` makes one (refused while the environment names a task or a role, and to a subagent,
+  §10.6).
 - **Door 2 runs the main checkout's copy** of the studio (found through `git rev-parse --git-common-dir`, as the hooks
   are), with the main checkout's installed dependencies. An agent cannot edit its refusals away on its branch, and a
   fresh worktree needs no `npm ci`.
-- **Main only.** Both doors write the main checkout's file, wherever they are run from; door 2 run in a worktree still
-  writes main. Branches never change a task file, so merges never conflict on one, and the Desk, which reads only the
-  main checkout (`bridge/reader.ts`), sees every move. The guards, rung 0 and the stop gate read tasks from the main
-  checkout too (§13).
+- **Main only.** Both doors, and `bonsai task`, write the main checkout's file, wherever they are run from; run in a
+  worktree, they still write main (a worktree whose link Bonsai cannot verify is refused `main-not-verified`).
+  Branches never change a task file, so merges never conflict on one, and the Desk, which reads only the main checkout
+  (`bridge/reader.ts`), sees every move. The guards, rung 0 and the stop gate read tasks from the main checkout too
+  (§13). `bonsai task` holds `.bonsai/local/task.lock` from its checks to its write (a busy lock: `task-busy`).
+- **The guard holds a task's status and lane lines in every mode** (Bonsai 1.2.0, the director's A of 21 Dec): an
+  agent's file-tool edit of a task file that changes its status line (`status-line`) or its lane line (`lane-line`) is
+  refused, whatever `status_writes` reads, and names `bonsai task move` and `bonsai task lane`; a new task file made by
+  hand starts at `todo` only; task files already on disk are judged only when edited. Rung 0 judges a branch's task
+  files the same way; on the base they are the command's (as the tables and bug files are). A shell write onto a status
+  line (`sed`) is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a forbidden move
+  after the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an
+  agent's edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`, which
+  writes every bug move itself, in the main checkout, logged (§8.2).
 - **Managed or not** is a Bonsai machine setting, set at registration (§15.2): `status_writes: command` with
   `status_command: "trinetra move"`, or the default `status_writes: agents`. Until Bonsai, this repo carries the same
-  line in `studio/game.yaml`, switched on at the end of slice 3. In `command` mode Bonsai's guard refuses an agent's
-  edit of a task file outside the main checkout, of a declared document's status line (a new document may be created
-  at its first status only), of the lane line, of a person-only path in `bonsai.allows`, and of an `outside` label,
-  and tells the agent to run the setting's command. It also refuses writing a Bonsai-kind file that fails its format
-  (one broken task file would make the active task "none" for everyone, §13). In `agents` mode agents edit task files
-  themselves. **Bugs are not this switch's** (the director, 19 Nov, "always bonsai bug"): in either mode the guard
-  refuses an agent's edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`,
-  which writes every bug move itself, in the main checkout, logged (§8.2); `status_command` is never named for a bug.
+  line in `studio/game.yaml`, switched on at the end of slice 3. `status_command` stays readable in `status --json`,
+  for the studio; the guard names Bonsai's command for a task, never it. In `command` mode Bonsai's guard also refuses
+  an agent's edit of a task file outside the main checkout, of a pack's declared document's status line (a new document
+  may be created at its first status only), of a person-only path in `bonsai.allows`, and of an `outside` label, and
+  tells the agent to run the setting's command. It also refuses writing a Bonsai-kind file that fails its format (one
+  broken task file would make the active task "none" for everyone, §13). In `agents` mode agents edit the other lines
+  of task files themselves.
 - **Checked against Bonsai's format.** Before writing, the file must pass its format: the §2.4 rules and the JSON Schema
   of the pinned Bonsai release (until Bonsai, the schema written in this repo, §15), else `format_check`. After
-  writing, the re-parsed file may differ only by the effect (`contract_field`).
+  writing, the re-parsed file may differ only by the effect (`contract_field`). `bonsai task` checks the same: it
+  refuses a task file that does not read (`task-unreadable`), and its write changes the move's lines only, re-read
+  before it is written.
 
 ### 10.2 Which moves, and whose
 
@@ -939,6 +962,26 @@ For tasks, with the lane rules of §6:
   is made; null for none and for other kinds), `from`, `to`, `by` (`person` or `agent`), `needs` (`approved-first`,
   `why`, `commit`) and `effects` (the fields it writes). Readers copy no rule: they read `moves`.
 
+**The command** (Bonsai 1.2.0, plan P-T-6039 stage 3): `bonsai task move <id> <status> [--why TEXT] [--from STATUS]
+[--by ADDRESS] [--via chat --words TEXT] [--request ID] [--yes] [--expect FP] [--json]`, and `bonsai task lane <id>
+<lane|none>` with the same flags (`none` is no lane, a lane the packs in force do not define is `bad-value`). It reads
+the main checkout's task file and the lanes in force and judges the move by the table above: `transition` (a move the
+table does not hold, out of `done` or `cut` among them), `approve-first` (judged from git history as `bonsai check`
+does, the current file counting as the last status), `why-needed` (to `blocked` with no `--why`), `stale-status`
+(`--from` not what the file reads), `person-only` (below, §10.6); then it previews: the move's row of `moves`, each
+change as field, before and after, and a fingerprint (SHA-256 over the format, the workspace, the subcommand, the id,
+the path, the move and the file's bytes before and after, read as LF; never who or how). With no `--yes` it writes
+nothing (exit 4, `needs-yes`, with no terminal; a y/N question at one). `--yes` writes it; `--expect <fingerprint>`
+writes it only if the fingerprint is still that one, else `plan-changed`. The write changes the move's effects only
+(below), keeps every other line and its line endings, and is re-read before it lands (a staged file renamed into place).
+Its output is `bonsai.taskmove/1` with `--json` (`bonsai check --schema bonsai.taskmove`): command, result (`preview`,
+`written`, `refused`), task, path, move, changes, writer, via, request, fingerprint, error. **The log:** each write
+appends one record of the event `task` (§8.2's list; formats set 15): `target` the id, `kind` `move` or `lane`,
+`reason` "from to to" with "; why: ..." and "; words: ..." where given, `text` "by <writer>" with "; request <id>"
+where given, `source` the way it came (`terminal`, `chat` or `desk`), redacted. `--by` names the writer as `bonsai bug`
+does: a role's address, else `BONSAI_ROLE@BONSAI_TASK`, else `person` in a person's terminal (an agent's session must
+give one); a chat move's writer is always `person`.
+
 Other kinds: the moves their declaration lists under `person` and `agent` (§7.3). A plan's approval also moves its
 task to `approved` when it reads `todo` or `plan`, in one commit, through either door.
 
@@ -947,7 +990,7 @@ through either door: `fix` (open or watched to `fixed`, with the commit that fix
 `wontfix` (open, with why), `watch` (open, with why), `reopen` (fixed, wontfix or watched back to `open`). Its effects:
 the status line, the `closed` stamp (set by fixed and wontfix, cleared by the others), and the move's own fields
 (`fixed_by`, `fixed_in`, `why`, `task`). `bonsai bug add` files a bug at `open`, and `edit` changes its text, never its
-status. A task's moves stay the studio's or the agents', as above.
+status. A task's moves, from Bonsai 1.2.0, are `bonsai task`'s, as above: the studio decides and commits them.
 
 **Effects** (a closed list): the status line, written without a comment; the dates the kind stamps; `blocked_by`; the
 lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `moves[].effects` names them per move, in
@@ -968,7 +1011,7 @@ count; a move back clears it); `task-stamp-missing`, a format-1 task at `running
 director, 21 Dec: old missing dates stay). With no such commit yet, or no history (a shallow clone), the warnings
 `task-stamp-unchecked` and `task-moved-out-unchecked` say what was not judged; never a pass. So that the first such
 commit exists, `bonsai update` and `bonsai pack set` write the lock when its `written_by` is older than the running
-Bonsai, even with nothing else to change, and their preview says so.
+Bonsai, even with nothing else to change, and their preview says so (with `--json`, `bonsai.changes`' `lock_why`).
 
 ### 10.3 The Desk's taps
 
@@ -1044,17 +1087,40 @@ Door 2 skips the queue's checks (`actions_off` to `not_from_queue`) and `stale_s
   **A tap is not proof it was Rohan:** the PC holds the Desk's act capability, and agents in WSL reach the Desk as the
   PC (Rohan, 6 Oct; spec 2026-09-29 §8). Question D decides what a PC tap may do, and whether the Desk shows which
   device tapped.
-- **Chat moves** are refused by door 2 while the environment names a task (every dispatched and pickup builder), and
-  each carries its session id and words; the Desk lists them. The main session, or an agent that clears the variable,
-  could still make one: a tripwire.
+- **In Bonsai** (1.2.0): `bonsai task` refuses a person's move (§10.2) with `--yes` while an agent marker is set
+  (`person-only`, `who: person`): an agent's session prints the preview and its fingerprint and stops (exit 4). Outside
+  an agent session Bonsai cannot tell a person from a program, so its refusal is a tripwire, never proof: Bonsai
+  records, the studio proves.
+- **Chat moves** (question C (b), the director 7 Oct, kept 21 Dec): in the session the person talks to, `bonsai task
+  move <id> <status> --via chat --words "<their words>" --yes` writes a person's move they gave in chat, `via: chat`,
+  writer `person`, the words (1 to 500 characters, redacted) and the session id in its log record; the Desk lists them.
+  Two refusals: the command's own while `BONSAI_TASK` or `BONSAI_ROLE` is set (`chat-in-task`: every named and pickup
+  builder), and Bonsai's guard's for a subagent (`task-person-form`: a shell call whose hook payload carries
+  `agent_id`, an unnamed subagent sharing the session's environment, naming `bonsai task move` or `lane` with `--yes`
+  and `--via`, `--request` or a person's move, which the guard tells from the main checkout's task file; one it cannot
+  read refuses the call; a preview passes). The main session, or an agent that clears the variables or runs a script by
+  name, could still make one: a tripwire.
+- **The assistant's prepared move** (plan P-T-6039, the director 21 Dec). The studio's assistant is an agent session
+  working a person's request. A person's move it prepares (to `done` in a `full` or `director` lane, say) is refused
+  there, but it prints the preview and its fingerprint (`bonsai task move <id> done --json`: result `preview`, or
+  `refused` with `--yes`, the fingerprint in both). The studio shows that preview on the Desk with the person's request.
+  On the person's verified request the bridge, not an agent session (no agent marker in its environment), applies it:
+  `bonsai task move <id> done --from <status> --expect <fingerprint> --request <the studio's request id> --yes`, then
+  commits (§10.5). The fingerprint makes it the move the person saw, or `plan-changed`. Bonsai logs it as a person's
+  move, `source: desk`, its `text` naming the request id. `--request` with `--yes` in an agent session is refused
+  (`person-only`), and from a subagent by the guard. **What proves it was the person's:** the studio's record of the
+  verified request, matched to Bonsai's log record (the request id, the task, the move) and the commit's
+  `Studio-Action:` trailer (below). Bonsai's record alone proves nothing.
 - **After the fact, on the Desk** (costed in §15.2). The bridge scans each managed project's `main`, from the commit
   that switched on `command` mode, for person moves: a status only a person sets, an `approved:` stamp, a looser lane, a
   raised floor, a person-only grant. Each must sit in a commit whose `Studio-Action:` id the server issued for that
   project, those targets and that effect, used once, or be a marked chat move. Anything else shows as **not from a
   tap**. A trailer alone proves nothing: the server's record decides. The bridge also flags a registered project whose
   `status --json` says `status_writes: agents` (a lost setting).
-- **Tripwires on the machine** (decision D): Bonsai's guard in `command` mode (§10.1); door 2's refusals; and the
-  guard's refusal, in an agent session, of Bonsai's settings and label attach commands.
+- **Tripwires on the machine** (decision D): Bonsai's guard on a task's status and lane lines, in every mode, and in
+  `command` mode on the rest (§10.1); `bonsai task`'s `person-only` and `chat-in-task`, and the guard's
+  `task-person-form`; door 2's refusals; and the guard's refusal, in an agent session, of Bonsai's settings and label
+  attach commands.
 - **Walls** (Rohan, 7 Oct: "walls from deny rules, the sandbox and managed settings"): deny rules for the file tools
   over the Bonsai home's `settings.json` and `labels/`, over each project's `.bonsai/local/` (the log, asks and ladder
   results, §3), and over the studio's home (token, journal, sidecars, locks). The sandbox is not on in WSL yet (§9.5),
@@ -1139,7 +1205,7 @@ bridge to run often; `--full` adds `checks` (vision A.1).
 | `files` | Counts of edited, missing and changed format-0 files |
 | `labels` | Namespaces in force, where each came from, its version, and (set 15) `definitions`: every label's full definition as `bonsai.labels/1` holds it (§5.2), a pack's or one attached on the machine |
 | `lanes` | The lanes defined, with their rules (§6) |
-| `status_writes`, `status_command` | `agents` or `command`, and the command a managed workspace's guard names (§10.1) |
+| `status_writes`, `status_command` | `agents` or `command`, and the studio's command for a managed workspace (§10.1): the guard names it for a pack's documents and the other command-mode lines; for a task's status and lane it names `bonsai task`, in every mode (Bonsai 1.2.0) |
 | `person_only` | The globs only a person may grant (§5.5); `[]` when none |
 | `active_task` | The active task for this checkout and environment (§13) |
 | `needs` | What the workspace needs from a machine (kinds `pack`, `tool`, `mcp`, `shell`; an open list) |
