@@ -953,6 +953,22 @@ lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `move
 that order: `status` (or `lane`), the stamp (`started` on a move into `running` or `verify`, set only when empty;
 `finished`), then `blocked_by`; a bug's `closed` (set or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
 
+**What `bonsai check` finds on tasks** (Bonsai 1.2.0; every word, its kind and who fixes it: `bonsai check --schema
+bonsai.check`, and the reference page). A format-1 task's own fields (a format-0 file is never rewritten, §2.3):
+`task-blocked-why` (blocked with no `blocked_by`, or `blocked_by` while not blocked), `task-depends-missing`
+(`depends_on` names no task in the folder), `task-depends-cycle` (tasks depending on each other in a circle); and
+warnings `task-depends-cut` (`depends_on` names a cut task), `tasks-running-many` (two or more running, so none is
+active, §13) and `task-running-parked` (running with `bonsai.priority` parked, only where that label is in force). From
+git history, as `approve-first` (`status --json` leaves these out): `task-moved-out`, a task reading an open status
+that moved out of `done` or `cut` after the first commit that added `.bonsai/lock.json` (moves before the link never
+count; a move back clears it); `task-stamp-missing`, a task at `running` or `verify` with no `started`, or at `done` or
+`cut` with no `finished`, judged only if its status line changed after the first commit whose lock reads `written_by`
+1.2.0 or later (a 1.2.0 pre-release counts), or in the working tree; a task untouched since is never judged (the
+director, 21 Dec: old missing dates stay). With no such commit yet, or no history (a shallow clone), the warnings
+`task-stamp-unchecked` and `task-moved-out-unchecked` say what was not judged; never a pass. So that the first such
+commit exists, `bonsai update` and `bonsai pack set` write the lock when its `written_by` is older than the running
+Bonsai, even with nothing else to change, and their preview says so.
+
 ### 10.3 The Desk's taps
 
 | Tap | Effect |
