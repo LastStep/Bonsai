@@ -5,6 +5,7 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6037 | bonsai.priority: a fifth label in base (now, next, later, parked; agents set it), for base 1.2.0 | done | light | 2026-12-21 | 2026-12-21 |
 | T-6036 | Bonsai's own repo on base 1.1.1 | done | light | 2026-12-14 | 2026-12-21 |
 | T-6035 | base 1.1.1: base and the pack template take Bonsai 1.1.1 (version, pins, install lines); the install page at 1.1.1 | done | light | 2026-12-14 | 2026-12-14 |
 | T-6034 | Bonsai 1.1.1 prepared: CHANGELOG's [1.1.1] dated, the release notes read, main green, the tag line to the director | done | light | 2026-12-14 | 2026-12-14 |

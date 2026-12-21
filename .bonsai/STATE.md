@@ -1,13 +1,25 @@
 ---
 format: bonsai.state/1   # fields: bonsai check --schema bonsai.state; how to fill: skill base:state
-updated: 2026-12-14
+updated: 2026-12-21
 updated_by: orchestrator (opus)
 labels: {}
 ---
 
 # Bonsai: where it stands
 
-Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the director present).
+Rewritten, never appended (`base:state`). Last rewritten 21 Dec 2026 (the director present).
+
+## 21 Dec: bonsai.priority, a fifth label in base; base 1.2.0 ready to tag
+
+- **The studio's ask of 21 Dec** (`T-6037`, done, `51beae88`, CI 9 of 9): a priority on tasks, owned by Bonsai. A label
+  in base, not a task field (no format change): `bonsai.priority`, choice `now`, `next`, `later`, `parked`; a task
+  without it reads as later; `parked` means paused by the person on purpose. Who sets it: agents too (the director: "B").
+  No Bonsai program change; base's labels at version 2, contract 5.6 carries it. Run report
+  `records/runs/R-2026-12-21-T-6037-priority-label.md`.
+- **Waiting on the director:** the tag `base-v1.2.0` at `51beae88`; then each project's move by `bonsai pack set`
+  (Bonsai's own repo on their word); the studio's reply (text in this session's chat).
+- **Small follow-ups:** bonsai.yaml line 11's comment still says "the four labels" (person-only file); base's CHANGELOG
+  entry sits under Unreleased until the tag. `T-6036` (Bonsai's repo on base 1.1.1) closed, CI green on `e9b7d66d`.
 
 ## 14 Dec: Bonsai 1.1.1 released: task_field on run and bug, check lists every field finding, Go 1.27.5
 
@@ -22,8 +34,7 @@ Rewritten, never appended (`base:state`). Last rewritten 14 Dec 2026 (the direct
 - **Bonsai 1.1.1 released** (`T-6034`, done): tag `v1.1.1` at `1da5b431`, published 14 Dec 10:53 UTC, read back
   (checksums, attestation, `bonsai 1.1.1`), installed on both sides. The way back: `get-bonsai.sh 1.1.0`.
 - **base 1.1.1** (`T-6035`, done; tagged `base-v1.1.1` 14 Dec): base and the pack template at Bonsai 1.1.1, the install page at 1.1.1 (`d972afcc`,
-  main's CI and CodeQL 19 of 19 green); carries BUG-158's base:bug text. **Waiting on the director:** each project's move
-  of its base ref to `base-v1.1.1` (`bonsai pack set`); Bonsai's own repo on their word.
+  main's CI and CodeQL 19 of 19 green); carries BUG-158's base:bug text. Bonsai's own repo moved by `T-6036`.
 
 ## 24 Nov: Bonsai 1.1.0, base 1.1.0 and workflow 1.1.0 released; bugs are Bonsai's own documents
 
