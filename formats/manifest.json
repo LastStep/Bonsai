@@ -1,6 +1,6 @@
 {
   "about": "The formats set's manifest: the set version and the SHA-256 of every file's raw bytes in formats/, all but this file and the Go files, sorted by path. Every field is described in README.md.",
-  "set": 14,
+  "set": 15,
   "files": [
     {
       "path": "README.md",
@@ -436,7 +436,7 @@
     },
     {
       "path": "examples/status.json",
-      "sha256": "7de801cf59e600cdc7181c60f59aac43ccdcfe780797cc8e5c70590eb488b91e"
+      "sha256": "6d076adb71b98ce1067062b6585df646caebe02cc14b0581e6aefa1ca71309d6"
     },
     {
       "path": "examples/task.json",
@@ -584,7 +584,7 @@
     },
     {
       "path": "schemas/status.schema.json",
-      "sha256": "7d3da43784d54e79bc78295a8988fb5e03e192e1608790fae37e4c32ea906ef3"
+      "sha256": "ff255183b3c71659fc3fb54eea0e6cca9e317aa8c95534d62d2a05123d770e4a"
     },
     {
       "path": "schemas/task.schema.json",

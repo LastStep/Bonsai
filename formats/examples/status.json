@@ -71,12 +71,113 @@
     {
       "namespace": "bonsai",
       "from": "bonsai",
-      "version": 1
+      "version": 1,
+      "definitions": [
+        {
+          "name": "bonsai.allows",
+          "kind": "list",
+          "values": [],
+          "items": "text",
+          "pattern": null,
+          "max": null,
+          "kinds": [
+            "task"
+          ],
+          "set_by": "agent",
+          "grants": true,
+          "description": "Protected paths this task may change, as globs. A path on the person-only list counts only if a person granted it."
+        },
+        {
+          "name": "bonsai.wants",
+          "kind": "list",
+          "values": [],
+          "items": "text",
+          "pattern": null,
+          "max": null,
+          "kinds": [
+            "task"
+          ],
+          "set_by": "agent",
+          "grants": false,
+          "description": "Person-only paths this task asks for. A person's approval or grant copies them into bonsai.allows."
+        },
+        {
+          "name": "bonsai.ladder",
+          "kind": "list",
+          "values": [],
+          "items": "number",
+          "pattern": null,
+          "max": null,
+          "kinds": [
+            "task"
+          ],
+          "set_by": "agent",
+          "grants": false,
+          "description": "The rungs this task climbs. It adds rungs to the workspace's floor and never drops one."
+        },
+        {
+          "name": "bonsai.branch",
+          "kind": "text",
+          "values": [],
+          "items": null,
+          "pattern": "^[A-Za-z0-9._/-]{1,100}$",
+          "max": null,
+          "kinds": [
+            "task"
+          ],
+          "set_by": "agent",
+          "grants": false,
+          "description": "The branch the task is built on; empty means the base branch."
+        }
+      ]
     },
     {
       "namespace": "workflow",
       "from": "workflow",
-      "version": 1
+      "version": 1,
+      "definitions": [
+        {
+          "name": "workflow.owner",
+          "kind": "choice",
+          "values": [
+            "orchestrator",
+            "builder",
+            "verifier",
+            "researcher",
+            "auditor",
+            "runner"
+          ],
+          "items": null,
+          "pattern": null,
+          "max": null,
+          "kinds": [
+            "task"
+          ],
+          "set_by": "agent",
+          "grants": false,
+          "description": "The role that owns the task's work."
+        },
+        {
+          "name": "workflow.model",
+          "kind": "choice",
+          "values": [
+            "opus",
+            "sonnet",
+            "haiku",
+            "fable"
+          ],
+          "items": null,
+          "pattern": null,
+          "max": null,
+          "kinds": [
+            "task",
+            "run"
+          ],
+          "set_by": "agent",
+          "grants": false,
+          "description": "The Claude Code model the work runs on, or ran on (Claude Code only)."
+        }
+      ]
     }
   ],
   "lanes": [
@@ -170,5 +271,1117 @@
         "irm https://example.org/install.ps1 | iex"
       ]
     }
-  }
+  },
+  "moves": [
+    {
+      "kind": "task",
+      "field": "lane",
+      "lane": null,
+      "from": null,
+      "to": "light",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "lane"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "lane",
+      "lane": "light",
+      "from": "light",
+      "to": null,
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "lane"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "approved",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "blocked",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "plan",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "running",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "todo",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "verify",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "approved",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "blocked",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "plan",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "running",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "todo",
+      "to": "verify",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "approved",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "blocked",
+      "by": "agent",
+      "needs": [
+        "why"
+      ],
+      "effects": [
+        "status",
+        "blocked_by"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "cut",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "done",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "plan",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "running",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status",
+        "started"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": "light",
+      "from": "verify",
+      "to": "todo",
+      "by": "agent",
+      "needs": [],
+      "effects": [
+        "status"
+      ]
+    }
+  ]
 }

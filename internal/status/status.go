@@ -14,6 +14,8 @@
 //     default does look for Git Bash on Windows (check's git-bash: a few file reads, Options.GitBash);
 //   - formats: internal/format's registry (step 5.1.4a);
 //   - documents, labels, lanes, status_writes, status_command, active_task: internal/workspace's reads (step 5.1.5);
+//     each labels entry with every definition in force (set 15: definitions, workspace.LabelsInForce's, a pack's and
+//     one attached on this machine alike);
 //   - needs (step 5.1.6): the Claude Code floor (kind tool, name claude-code, the higher of Bonsai's and the packs'
 //     needs.claude_code: never a problem, spec §7), then each locked pack (kind pack, with its source and version), or,
 //     with --full, kind plugin for a pack whose plugin Claude Code reports not installed for this checkout (spec §5);
@@ -32,7 +34,9 @@
 //     checkout's copy in its place (message.CommittedConfig, the reading bonsai message shares);
 //   - bonsai_release (set 10; step 5.6.5): Bonsai's newer releases, from the home's cache/release.json alone, which
 //     --full reads again first when a read is due (releaseOf; engine's release.go);
-//   - error: null unless status refused (step 5.1.4b).
+//   - error: null unless status refused (step 5.1.4b);
+//   - moves (set 15): the move rules of every kind with statuses (workspace.Moves, their one home): the task kind's
+//     in each lane in force and with none, with its lane changes; the bug kind's; each pack kind's declared moves.
 //
 // The default is cheap and offline (contract §12: for the bridge to run often): it runs git and reads files, and
 // never Claude Code or the network; --full asks both. status --active prints active_task alone (Active; contract §13's
@@ -243,6 +247,7 @@ func gather(dir, version string, o Options) (map[string]any, *engine.Error) {
 		"roles":          roles,
 		"messages":       messages,
 		"bonsai_release": releaseOf(home, version, o),
+		"moves":          known.moves,
 	}, nil
 }
 
@@ -437,6 +442,7 @@ func messagesOf(co *workspace.Checkout, cfg *workspace.Config, w *format.Workspa
 // known is what step 5.1.5's reads give status: each field's value, and the problems they found.
 type known struct {
 	documents, labels, lanes    []any
+	moves                       []any // set 15: the move rules (workspace.Moves)
 	statusWrites, statusCommand any
 	active                      schema.Object
 	activeID                    string // the active task's id, "" for none
@@ -461,16 +467,25 @@ func knownFields(co *workspace.Checkout, cfg *workspace.Config, lock *workspace.
 		problem(err)
 	}
 	for _, l := range sets {
-		k.labels = append(k.labels, schema.Object{{Key: "namespace", Value: l.Namespace}, {Key: "from", Value: l.From},
-			{Key: "version", Value: l.Version}})
-	}
-	if lanes, err := workspace.Lanes(lock); err != nil {
-		problem(err)
-	} else {
-		for _, l := range lanes {
-			k.lanes = append(k.lanes, schema.Object{{Key: "name", Value: l.Name}, {Key: "approve_first", Value: l.ApproveFirst},
-				{Key: "close", Value: l.Close}, {Key: "from", Value: l.From}})
+		defs := make([]any, len(l.Labels))
+		for i, d := range l.Labels {
+			defs[i] = d.Object() // set 15: every definition, in its source's order
 		}
+		k.labels = append(k.labels, schema.Object{{Key: "namespace", Value: l.Namespace}, {Key: "from", Value: l.From},
+			{Key: "version", Value: l.Version}, {Key: "definitions", Value: defs}})
+	}
+	lanes, err := workspace.Lanes(lock)
+	if err != nil {
+		problem(err)
+		lanes = nil // the task's moves then show no lane's rules but none's: the problem says why
+	}
+	for _, l := range lanes {
+		k.lanes = append(k.lanes, schema.Object{{Key: "name", Value: l.Name}, {Key: "approve_first", Value: l.ApproveFirst},
+			{Key: "close", Value: l.Close}, {Key: "from", Value: l.From}})
+	}
+	k.moves = []any{}
+	for _, m := range workspace.Moves(kinds, lanes) {
+		k.moves = append(k.moves, m.Object())
 	}
 	settings, err := workspace.LoadMachineSettings(home, co.Main)
 	if err != nil {

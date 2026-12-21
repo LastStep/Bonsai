@@ -28,6 +28,34 @@ type LabelDef struct {
 	Extra       schema.Object `json:"-"`
 }
 
+// Object gives the definition as bonsai.labels/1 holds it and status --json's labels[].definitions prints it (set
+// 15): every field in its order, values [] when none, items, pattern and max null when none; keys Bonsai does not
+// read (Extra) are left out.
+func (d LabelDef) Object() schema.Object {
+	values := make([]any, len(d.Values))
+	for i, v := range d.Values {
+		values[i] = v
+	}
+	kinds := make([]any, len(d.Kinds))
+	for i, k := range d.Kinds {
+		kinds[i] = k
+	}
+	var items, pattern, max any
+	if d.Items != nil {
+		items = *d.Items
+	}
+	if d.Pattern != nil {
+		pattern = *d.Pattern
+	}
+	if d.Max != nil {
+		max = *d.Max
+	}
+	return schema.Object{{Key: "name", Value: d.Name}, {Key: "kind", Value: d.Kind}, {Key: "values", Value: values},
+		{Key: "items", Value: items}, {Key: "pattern", Value: pattern}, {Key: "max", Value: max},
+		{Key: "kinds", Value: kinds}, {Key: "set_by", Value: d.SetBy}, {Key: "grants", Value: d.Grants},
+		{Key: "description", Value: d.Description}}
+}
+
 // ReadLabels reads a labels.yaml's bytes.
 func ReadLabels(raw []byte) (*Labels, error) {
 	l := &Labels{}

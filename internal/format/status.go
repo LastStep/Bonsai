@@ -31,7 +31,21 @@ type Status struct {
 	Roles         []StatusRole     `json:"roles"`          // the roles in force, or null (set 8; step 5.5.0 fills it)
 	Messages      *StatusMessages  `json:"messages"`       // the messages between agents, counted, or null (set 8; step 5.5.10 fills it)
 	BonsaiRelease *StatusRelease   `json:"bonsai_release"` // Bonsai's newer releases as last read, or null (set 10; step 5.6.5 fills it)
+	Moves         []StatusMove     `json:"moves"`          // the move rules of every kind with statuses, or null (set 15)
 	Extra         schema.Object    `json:"-"`
+}
+
+// StatusMove is one move a document kind allows (set 15; contract §10.2): a status move, or a task's lane change.
+type StatusMove struct {
+	Kind    string        `json:"kind"`
+	Field   string        `json:"field"` // the closed list: status, lane
+	Lane    *string       `json:"lane"`  // a task's lane when it is made, null for none and for other kinds
+	From    *string       `json:"from"`  // null only for a lane change from no lane
+	To      *string       `json:"to"`    // null only for a lane change to no lane
+	By      string        `json:"by"`    // the closed list: person, agent
+	Needs   []string      `json:"needs"` // the closed list: approved-first, why, commit
+	Effects []string      `json:"effects"`
+	Extra   schema.Object `json:"-"`
 }
 
 // StatusRelease is Bonsai's newer releases, as the home's last online read found them (set 10).
@@ -162,10 +176,11 @@ type StatusFiles struct {
 
 // StatusLabels is one label namespace in force.
 type StatusLabels struct {
-	Namespace string        `json:"namespace"`
-	From      string        `json:"from"`
-	Version   int64         `json:"version"`
-	Extra     schema.Object `json:"-"`
+	Namespace   string        `json:"namespace"`
+	From        string        `json:"from"`
+	Version     int64         `json:"version"`
+	Definitions []LabelDef    `json:"definitions"` // set 15: every label's definition, as bonsai.labels/1 holds it
+	Extra       schema.Object `json:"-"`
 }
 
 // StatusLane is one lane in force.

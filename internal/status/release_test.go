@@ -35,8 +35,8 @@ func TestStatusRelease(t *testing.T) {
 	}
 	checkShape(t, doc, false)
 	keys := doc.Keys()
-	if keys[len(keys)-1] != "bonsai_release" {
-		t.Errorf("status --json ends with %s, want bonsai_release (set 10)", keys[len(keys)-1])
+	if keys[len(keys)-2] != "bonsai_release" || keys[len(keys)-1] != "moves" {
+		t.Errorf("status --json ends with %v, want bonsai_release (set 10), then moves (set 15)", keys[len(keys)-2:])
 	}
 	rel, _ := doc.Get("bonsai_release")
 	if got := schema.Show(rel); got != `{"version":"1.0.0","newest":null,"state":"unknown","read":null,`+

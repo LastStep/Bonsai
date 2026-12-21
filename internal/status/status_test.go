@@ -432,7 +432,9 @@ func TestStatusFromTheLockAndTheMachine(t *testing.T) {
 	}
 	checkShape(t, doc, false)
 	want := map[string]string{
-		"labels":         `[{"namespace":"bonsai","from":"base","version":1}]`,
+		"labels": `[{"namespace":"bonsai","from":"base","version":1,"definitions":[` +
+			`{"name":"bonsai.allows","kind":"list","values":[],"items":"text","pattern":null,"max":null,"kinds":["task"],"set_by":"agent","grants":true,"description":"Protected paths this task may change, as globs."},` +
+			`{"name":"bonsai.branch","kind":"text","values":[],"items":null,"pattern":"^[A-Za-z0-9._/-]{1,100}$","max":null,"kinds":["task"],"set_by":"agent","grants":false,"description":"The branch the task is built on; empty means the base branch."}]}]`,
 		"lanes":          `[{"name":"light","approve_first":false,"close":"agent","from":"base"},{"name":"full","approve_first":true,"close":"person","from":"base"}]`,
 		"status_writes":  `"command"`,
 		"status_command": `"tracker move"`,
@@ -442,6 +444,41 @@ func TestStatusFromTheLockAndTheMachine(t *testing.T) {
 		if v, _ := doc.Get(k); schema.Show(v) != w {
 			t.Errorf("%s = %s, want %s", k, schema.Show(v), w)
 		}
+	}
+	// Set 15: the move rules, every kind with statuses: the task's in no lane and the pack's two lanes, with its lane
+	// changes; the bug's; the pack's plan kind's declared moves.
+	mv, _ := doc.Get("moves")
+	count := map[string]int{}
+	var planMoves []string
+	for _, m := range mv.([]any) {
+		mo := m.(schema.Object)
+		lane, _ := mo.Get("lane")
+		count[mo.String("kind")+"/"+mo.String("field")+"/"+schema.Show(lane)]++
+		if mo.String("kind") == "plan" {
+			planMoves = append(planMoves, schema.Show(mo))
+		}
+	}
+	if count["task/status/null"] != 42 || count[`task/status/"light"`] != 42 || count[`task/status/"full"`] != 42 ||
+		count["task/lane/null"] != 2 || count[`task/lane/"light"`] != 2 || count[`task/lane/"full"`] != 2 ||
+		count["bug/status/null"] != 7 {
+		t.Errorf("moves counted %v", count)
+	}
+	if got := strings.Join(planMoves, " "); got != `{"kind":"plan","field":"status","lane":null,"from":"approved","to":"done","by":"agent","needs":[],"effects":["status"]} `+
+		`{"kind":"plan","field":"status","lane":null,"from":"draft","to":"approved","by":"person","needs":[],"effects":["status","approved"]}` {
+		t.Errorf("the plan kind's moves: %s", got)
+	}
+	// Set 15: definitions attached on this machine are printed whole too, after the packs'.
+	write(filepath.Join(machine, workspace.MachineLabelsDir, "acme.yaml"), "format: bonsai.labels/1\nnamespace: acme\nversion: 2\n"+
+		"labels:\n  - name: acme.priority\n    kind: choice\n    values: [now, later]\n    items: null\n    pattern: null\n"+
+		"    max: null\n    kinds: [task]\n    set_by: outside\n    grants: false\n    description: \"How soon.\"\n")
+	attached, _ := Build(root, "dev")
+	checkShape(t, attached, false)
+	if v, _ := attached.Get("labels"); !strings.HasSuffix(schema.Show(v), `{"namespace":"acme","from":"machine","version":2,"definitions":[`+
+		`{"name":"acme.priority","kind":"choice","values":["now","later"],"items":null,"pattern":null,"max":null,"kinds":["task"],"set_by":"outside","grants":false,"description":"How soon."}]}]`) {
+		t.Errorf("labels with one attached on the machine: %s", schema.Show(v))
+	}
+	if err := os.Remove(filepath.Join(machine, workspace.MachineLabelsDir, "acme.yaml")); err != nil {
+		t.Fatal(err)
 	}
 	docs, _ := doc.Get("documents")
 	var kinds []string

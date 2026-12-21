@@ -443,6 +443,10 @@ var listNames = map[string]string{
 	"messages:threads[].state":            "Messages: a thread's state",
 	"pack:roles[].kind":                   "Role kinds",
 	"status:roles[].minutes.default_from": "Status: where a role's limit came from",
+	// Set 15.
+	"status:moves[].field":   "Status: what a move changes",
+	"status:moves[].by":      "Status: whose a move is",
+	"status:moves[].needs[]": "Status: what a move needs",
 }
 
 // skipped are the enums the page does not list again: a copy of a list shown at its home (the formats test holds each
@@ -475,6 +479,10 @@ var skipped = map[string]string{
 	"status:roles[].actions.max_from":      "a copy of status:roles[].minutes.default_from",
 	"status:roles[].red_runs.default_from": "a copy of status:roles[].minutes.default_from",
 	"status:roles[].red_runs.max_from":     "a copy of status:roles[].minutes.default_from",
+	// Set 15.
+	"status:labels[].definitions[].kind":   "a copy of labels:labels[].kind",
+	"status:labels[].definitions[].items":  "a copy of labels:labels[].items",
+	"status:labels[].definitions[].set_by": "a copy of labels:labels[].set_by",
 }
 
 type enum struct {

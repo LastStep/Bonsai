@@ -27,7 +27,8 @@
     "ladder",
     "roles",
     "messages",
-    "bonsai_release"
+    "bonsai_release",
+    "moves"
   ],
   "properties": {
     "format": {
@@ -584,18 +585,38 @@
       }
     },
     "labels": {
-      "description": "The label namespaces in force, where each came from and its version (contract §5). null on exit 3.",
+      "description": "The label namespaces in force, where each came from, its version and (set 15) every label's definition (contract §5). null on exit 3.",
       "examples": [
         [
           {
             "namespace": "bonsai",
             "from": "bonsai",
-            "version": 1
+            "version": 1,
+            "definitions": [
+              {
+                "name": "workflow.owner",
+                "kind": "choice",
+                "values": [
+                  "builder",
+                  "verifier"
+                ],
+                "items": null,
+                "pattern": null,
+                "max": null,
+                "kinds": [
+                  "task"
+                ],
+                "set_by": "agent",
+                "grants": false,
+                "description": "The role that works on this task."
+              }
+            ]
           },
           {
             "namespace": "example",
             "from": "machine",
-            "version": 1
+            "version": 1,
+            "definitions": []
           }
         ],
         null
@@ -609,7 +630,8 @@
         "required": [
           "namespace",
           "from",
-          "version"
+          "version",
+          "definitions"
         ],
         "properties": {
           "namespace": {
@@ -633,6 +655,164 @@
               1
             ],
             "type": "integer"
+          },
+          "definitions": {
+            "description": "Set 15: every label of the namespace, its full definition as bonsai.labels/1 holds it (contract §5.2), in its source's order: a pack's declares, or the file attached on this machine. A reader needs no other file to know a label's kind, values and who sets it.",
+            "examples": [
+              [
+                {
+                  "name": "workflow.owner",
+                  "kind": "choice",
+                  "values": [
+                    "builder",
+                    "verifier"
+                  ],
+                  "items": null,
+                  "pattern": null,
+                  "max": null,
+                  "kinds": [
+                    "task"
+                  ],
+                  "set_by": "agent",
+                  "grants": false,
+                  "description": "The role that works on this task."
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "kind",
+                "values",
+                "items",
+                "pattern",
+                "max",
+                "kinds",
+                "set_by",
+                "grants",
+                "description"
+              ],
+              "properties": {
+                "name": {
+                  "description": "The label's full name, <namespace>.<name> with one dot, in this file's namespace (contract §5.1).",
+                  "examples": [
+                    "workflow.owner",
+                    "bonsai.allows"
+                  ],
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$"
+                },
+                "kind": {
+                  "description": "The kind of value (contract §5.2), a closed list: choice (one of values), text (one line; optional pattern and max), number (an integer or a decimal), list (a list of items).",
+                  "examples": [
+                    "choice",
+                    "list"
+                  ],
+                  "enum": [
+                    "choice",
+                    "text",
+                    "number",
+                    "list"
+                  ]
+                },
+                "values": {
+                  "description": "For kind choice: the allowed values. [] for every other kind.",
+                  "examples": [
+                    [
+                      "builder",
+                      "verifier"
+                    ],
+                    []
+                  ],
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "items": {
+                  "description": "For kind list: the kind of each item, text or number (contract §5.2, §5.6). null for every other kind.",
+                  "examples": [
+                    "text",
+                    null
+                  ],
+                  "enum": [
+                    "text",
+                    "number",
+                    null
+                  ]
+                },
+                "pattern": {
+                  "description": "For kind text: an optional regular expression the value must match (contract §5.6's bonsai.branch has one). null when there is none, and for every other kind.",
+                  "examples": [
+                    "^[A-Za-z0-9._/-]{1,100}$",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "description": "For kind text: an optional most characters, up to 300 (contract §5.2). null when there is none, and for every other kind.",
+                  "examples": [
+                    60,
+                    null
+                  ],
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 300
+                },
+                "kinds": {
+                  "description": "Which document kinds may carry the label (contract §7.3): task, run, state, or a kind a pack declares. Named kinds, not on: a YAML 1.1 reader takes that key as true.",
+                  "examples": [
+                    [
+                      "task"
+                    ],
+                    [
+                      "task",
+                      "run"
+                    ]
+                  ],
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "set_by": {
+                  "description": "Who writes the value, a closed list (contract §5.2, §5.4): agent (agents write it in the file) or outside (agents never write it; a program outside agent sessions does).",
+                  "examples": [
+                    "agent",
+                    "outside"
+                  ],
+                  "enum": [
+                    "agent",
+                    "outside"
+                  ]
+                },
+                "grants": {
+                  "description": "true when the value grants a right (contract §5.5; today only bonsai.allows); false otherwise. A reader takes a missing grants as false.",
+                  "examples": [
+                    false,
+                    true
+                  ],
+                  "type": "boolean"
+                },
+                "description": {
+                  "description": "One line, at most 200 characters: what agents see about the label (contract §5.2).",
+                  "examples": [
+                    "The role that works on this task."
+                  ],
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              }
+            }
           }
         }
       }
@@ -1526,6 +1706,171 @@
                   "irm https://example.org/install.ps1 | iex"
                 ]
               ]
+            }
+          }
+        }
+      }
+    },
+    "moves": {
+      "description": "Set 15: the move rules (contract §6, §10.2), their one home Bonsai's: every move of every document kind with statuses, so a reader copies no rule. The task kind's in each lane in force and with no lane, and its lane changes; the bug kind's (made by bonsai bug alone); each pack kind's declared person and agent moves. Sorted by kind, field, lane, from and to, none first. A task whose lane no pack in force defines takes the strictest rules (approve_first, a person's close), and is not listed. null on exit 3.",
+      "examples": [
+        [
+          {
+            "kind": "task",
+            "field": "lane",
+            "lane": null,
+            "from": null,
+            "to": "light",
+            "by": "agent",
+            "needs": [],
+            "effects": [
+              "lane"
+            ]
+          },
+          {
+            "kind": "task",
+            "field": "status",
+            "lane": "full",
+            "from": "approved",
+            "to": "running",
+            "by": "agent",
+            "needs": [
+              "approved-first"
+            ],
+            "effects": [
+              "status",
+              "started"
+            ]
+          },
+          {
+            "kind": "task",
+            "field": "status",
+            "lane": null,
+            "from": "running",
+            "to": "blocked",
+            "by": "agent",
+            "needs": [
+              "why"
+            ],
+            "effects": [
+              "status",
+              "blocked_by"
+            ]
+          }
+        ],
+        null
+      ],
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "field",
+          "lane",
+          "from",
+          "to",
+          "by",
+          "needs",
+          "effects"
+        ],
+        "properties": {
+          "kind": {
+            "description": "The document kind (documents[].kind).",
+            "examples": [
+              "task",
+              "bug"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "description": "What the move changes, a closed list: status (a document's status line) or lane (a task's lane line).",
+            "examples": [
+              "status",
+              "lane"
+            ],
+            "enum": [
+              "status",
+              "lane"
+            ]
+          },
+          "lane": {
+            "description": "For a task: the lane it is in when the move is made, a lane in force, or null for a task with no lane (no lane rules: no approval before running, an agent's close, and the loosest lane). A lane change's lane is its from. null for every other kind.",
+            "examples": [
+              "full",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "description": "The status moved from (never done or cut for a task), or the lane a lane change leaves (null: no lane).",
+            "examples": [
+              "approved",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to": {
+            "description": "The status moved to, or the lane a lane change takes (null: no lane).",
+            "examples": [
+              "running",
+              "light"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "description": "Whose move it is, a closed list: person or agent. A person may also make any agent's move. A task: to approved, cut, done in a close: person lane (or a lane no pack defines), and a lane change to a lane as loose or looser are a person's; every other move an agent's. A lane's strictness is the count of approve_first true and close person, no lane the loosest.",
+            "examples": [
+              "agent",
+              "person"
+            ],
+            "enum": [
+              "person",
+              "agent"
+            ]
+          },
+          "needs": {
+            "description": "What the move needs before it is made, a closed list: approved-first (in an approve_first lane, the task read approved since it last read todo or plan, contract §6), why (words: a task's blocked_by, a bug's why), commit (a bug's fix names the commit that fixed it). [] for none.",
+            "examples": [
+              [
+                "approved-first"
+              ],
+              []
+            ],
+            "type": "array",
+            "items": {
+              "enum": [
+                "approved-first",
+                "why",
+                "commit"
+              ]
+            }
+          },
+          "effects": {
+            "description": "The fields the move writes, and nothing else changes (contract §10.2): status or lane first, then the stamp its status sets (a task's started only when empty, finished; a bug's closed, set or cleared), then the rest (a task's blocked_by, filled on a move to blocked and emptied on leaving it; a bug's fixed_by, fixed_in, why and task).",
+            "examples": [
+              [
+                "status",
+                "started"
+              ],
+              [
+                "lane"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

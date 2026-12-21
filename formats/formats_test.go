@@ -616,6 +616,9 @@ func TestCopiesAreTheirHomes(t *testing.T) {
 	}
 	sameShape(t, schemaAt(t, loadSchema(t, "changes"), "changes", "properties", "plugins", "items", "properties", "next"),
 		next, "changes' plugins[].next")
+	// Status's labels[].definitions[] is a label definition as bonsai.labels/1 holds it (set 15).
+	sameShape(t, schemaAt(t, loadSchema(t, "status"), "status", "properties", "labels", "items", "properties", "definitions", "items"),
+		schemaAt(t, loadSchema(t, "labels"), "labels", "properties", "labels", "items"), "status's labels[].definitions[]")
 	// A climb's next step is the error object's next (set 7); its type adds null for a green climb.
 	sameShape(t, schemaAt(t, loadSchema(t, "climb"), "climb", "properties", "next"), next, "climb's next")
 	// Set 8: a thread's recipient holds an agent's counts and limits as bonsai.agents/1 has them, their home; status

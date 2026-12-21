@@ -74,8 +74,9 @@ func TestSetTenWordsAndFormats(t *testing.T) {
 		t.Fatal(err)
 	}
 	keys := st.Keys()
-	if keys[len(keys)-1] != "bonsai_release" {
-		t.Errorf("status --json ends %v, want bonsai_release last", keys[len(keys)-3:])
+	// Set 15 adds moves after it (set15_test.go holds it).
+	if keys[len(keys)-2] != "bonsai_release" {
+		t.Errorf("status --json ends %v, want bonsai_release before set 15's moves", keys[len(keys)-3:])
 	}
 	if v, _ := st.Get("bonsai_release"); v != nil {
 		t.Errorf("status --json's bonsai_release writes %s, want null until step 5.6.5", schema.Show(v))

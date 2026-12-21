@@ -73,6 +73,9 @@ error words.
 - Active task: how it was found
 - Status: where a role's limit came from
 - status: bonsai_release.state
+- Status: what a move changes
+- Status: whose a move is
+- Status: what a move needs
 - Lock file kinds
 - Role kinds
 - Sessions: a row's kind
@@ -1126,6 +1129,30 @@ Values: `pack`, `bonsai.yaml`.
 - Printed in a project by: `bonsai check --schema bonsai.status`.
 
 Values: `current`, `newer`, `unknown`, `not-a-release`.
+
+## Status: what a move changes
+
+- Closed list.
+- Defined in: formats/schemas/status.schema.json (`moves[].field`).
+- Printed in a project by: `bonsai check --schema bonsai.status`.
+
+Values: `status`, `lane`.
+
+## Status: whose a move is
+
+- Closed list.
+- Defined in: formats/schemas/status.schema.json (`moves[].by`).
+- Printed in a project by: `bonsai check --schema bonsai.status`.
+
+Values: `person`, `agent`.
+
+## Status: what a move needs
+
+- Closed list.
+- Defined in: formats/schemas/status.schema.json (`moves[].needs[]`).
+- Printed in a project by: `bonsai check --schema bonsai.status`.
+
+Values: `approved-first`, `why`, `commit`.
 
 ## Lock file kinds
 
