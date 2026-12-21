@@ -28,7 +28,8 @@
     "pack_changes",
     "commit_lines",
     "fingerprint",
-    "word"
+    "word",
+    "lock_why"
   ],
   "properties": {
     "format": {
@@ -1037,6 +1038,17 @@
           ]
         }
       }
+    },
+    "lock_why": {
+      "description": "Why .bonsai/lock.json is written when nothing but its written_by changes (set 15; plan P-T-6039, stage 2): written_by and the two versions, as the text preview's lock row says it (written_by 1.1.1 to 1.2.0); null when the lock is written for another change too, is unchanged, or the command stopped before a plan.",
+      "examples": [
+        "written_by 1.1.1 to 1.2.0",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
     }
   }
 }

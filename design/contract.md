@@ -643,8 +643,9 @@ workspace holds is **declared**, by Bonsai for its core kinds and by packs for t
 | `stamp` | Fields set to the day's date when a document reaches a status (`{status: field}`) |
 | `task_field` | The field naming the task a document belongs to (a plan's `task:`). Of Bonsai's kinds, `run` and `bug` declare it, both `"task"` (the studio's ask of 14 Dec); a reader takes the link from here, never from its own table of formats |
 
-Bonsai declares `task` (its moves are the rules in §10.2; `stamp` `{"running": "started", "done": "finished", "cut":
-"finished"}`, `started` only when empty), `run`, `state` (the fixed file `.bonsai/STATE.md`), `answers` (the file for
+Bonsai declares `task` (its moves are the rules in §10.2; `stamp` `{"running": "started", "verify": "started",
+"done": "finished", "cut": "finished"}`, `started` only when empty: from Bonsai 1.2.0 a move into `verify` stamps it
+too, as the move table's effects say), `run`, `state` (the fixed file `.bonsai/STATE.md`), `answers` (the file for
 answers to asks that name no file; today `studio/answers.md`), `memory` (§7.4), the two generated tables `tasks`
 and `sessions` (fixed files, no statuses, §7.5), and, from formats set 14 (the director, 19 Nov: plan P-T-6023 and
 `OPT-0003`), the two bug kinds:

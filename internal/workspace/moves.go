@@ -159,12 +159,7 @@ func TaskMove(lanes []LaneDef, lane, from, to string) (Move, bool) {
 			m.Needs = append(m.Needs, NeedWhy)
 		}
 		if f := taskStamp.String(to); f != "" {
-			m.Effects = append(m.Effects, f)
-		} else if to == "verify" {
-			// started is stamped on a move into verify too, as on one into running, and only when empty (contract
-			// §7.3): a task with no lane may go from todo to verify, and bonsai check's task-stamp-missing finds a
-			// task at running or verify with no started (plan P-T-6039, stage 2).
-			m.Effects = append(m.Effects, "started")
+			m.Effects = append(m.Effects, f) // started (only when empty) into running or verify; finished into done or cut
 		}
 		if to == "blocked" || from == "blocked" {
 			m.Effects = append(m.Effects, "blocked_by") // filled from why, or emptied on leaving blocked

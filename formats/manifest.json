@@ -316,7 +316,7 @@
     },
     {
       "path": "examples/changes.json",
-      "sha256": "6f5bdba068a5a7b992f5b54a10e18434fbb72bfd3786346bf62eb85911e09741"
+      "sha256": "7ee4ac4b404d0a907440b93504fe68d101bd92b8c285f1b8c49efb974cc4a318"
     },
     {
       "path": "examples/check.json",
@@ -496,7 +496,7 @@
     },
     {
       "path": "schemas/changes.schema.json",
-      "sha256": "36baf276c3058b9639e26712e38d78a5148f6f1bee15e9686e332996beaf8df9"
+      "sha256": "13f943c0e0c2c4fc0b35d107e515e8f13f97a2803c0b44d4bfaa367a13010113"
     },
     {
       "path": "schemas/check.schema.json",

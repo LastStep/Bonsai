@@ -118,5 +118,6 @@
   "word": {
     "name": "pack",
     "sub": "set"
-  }
+  },
+  "lock_why": null
 }

@@ -72,7 +72,7 @@ func TestDocKinds(t *testing.T) {
 		got = append(got, schema.Show(k.Object()))
 	}
 	want := []string{
-		`{"kind":"task","from":"bonsai","path":"work/tasks","id":"^T-[0-9]{4,6}$","format":"bonsai.task","statuses":["todo","plan","approved","running","verify","done","blocked","cut"],"stamp":{"running":"started","done":"finished","cut":"finished"}}`,
+		`{"kind":"task","from":"bonsai","path":"work/tasks","id":"^T-[0-9]{4,6}$","format":"bonsai.task","statuses":["todo","plan","approved","running","verify","done","blocked","cut"],"stamp":{"running":"started","verify":"started","done":"finished","cut":"finished"}}`,
 		`{"kind":"run","from":"bonsai","path":"work/runs","id":"^R-[0-9]{4}-[0-9]{2}-[0-9]{2}-T-[0-9]{4,6}","format":"bonsai.run","task_field":"task"}`,
 		`{"kind":"state","from":"bonsai","file":".bonsai/STATE.md","format":"bonsai.state"}`,
 		`{"kind":"answers","from":"bonsai","file":"work/answers.md"}`,

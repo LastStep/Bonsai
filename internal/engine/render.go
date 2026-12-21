@@ -546,6 +546,9 @@ func (p *Plan) changesCore() *format.Changes {
 		lock = LockRemoved
 	}
 	c.Lock = &lock
+	if p.LockWrite && p.LockWhy != "" {
+		c.LockWhy = orNull(ascii(p.LockWhy))
+	}
 	for _, s := range p.Settings {
 		c.Settings = append(c.Settings, format.ChangesSetting{File: SettingsFile, Change: s.Change, Kind: s.Kind, Line: s.Line,
 			Was: orNull(s.Was), Why: s.Why, RunsCode: s.RunsCode && !p.ownHook(s)})

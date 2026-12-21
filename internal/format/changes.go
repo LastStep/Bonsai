@@ -34,7 +34,9 @@ type Changes struct {
 	CommitLines []string            `json:"commit_lines"`
 	Fingerprint *string             `json:"fingerprint"`
 	Word        ChangesWord         `json:"word"`
-	Extra       schema.Object       `json:"-"`
+	// Set 15 (plan P-T-6039, stage 2): why the lock is written when nothing but its written_by changes, or null.
+	LockWhy *string       `json:"lock_why"`
+	Extra   schema.Object `json:"-"`
 }
 
 // ChangesConfig is bonsai pack's bonsai.yaml edit: the edited line before and after, and the comment it keeps.

@@ -123,8 +123,12 @@ const (
 	SessionsTableFile = ".bonsai/sessions.md"
 )
 
-// taskStamp is the task kind's stamp (contract §7.3: "started only when empty").
-var taskStamp = schema.Object{{Key: "running", Value: "started"}, {Key: "done", Value: "finished"}, {Key: "cut", Value: "finished"}}
+// taskStamp is the task kind's stamp (contract §7.3: "started only when empty"): started on a move into running or
+// verify (a task with no lane may go from todo to verify, and bonsai check's task-stamp-missing finds a task at running
+// or verify with no started: plan P-T-6039, stage 2), finished on one into done or cut. The move table's effects
+// (TaskMove) and bonsai task move read it here, so status --json's kinds and its moves say the same.
+var taskStamp = schema.Object{{Key: "running", Value: "started"}, {Key: "verify", Value: "started"}, {Key: "done", Value: "finished"},
+	{Key: "cut", Value: "finished"}}
 
 // BonsaiKind reports whether a kind's name is one of Bonsai's own, which no pack may declare (but SetAsideKind's).
 func BonsaiKind(name string) bool {
