@@ -80,6 +80,39 @@ var bonsaiKinds = []bonsaiKind{
 var bugMoves = [][]string{{"open", "fixed"}, {"open", "wontfix"}, {"open", "watched"}, {"watched", "open"},
 	{"watched", "fixed"}, {"fixed", "open"}, {"wontfix", "open"}}
 
+// bugMoveRules are what each bug move needs and the fields it may write besides its status (contract §10.2, as
+// internal/bugs' Move writes them), by the status moved to: fix needs the commit that fixed it; wontfix and watch need
+// why; closed is set by fixed and wontfix and cleared by the others; any move may name the task. Moves (moves.go)
+// reads them for status --json's moves.
+var bugMoveRules = map[string]moveRule{
+	"fixed":   {needs: []string{NeedCommit}, effects: []string{"closed", "fixed_by", "fixed_in", "why", "task"}},
+	"wontfix": {needs: []string{NeedWhy}, effects: []string{"closed", "why", "task"}},
+	"watched": {needs: []string{NeedWhy}, effects: []string{"closed", "why", "task"}},
+	"open":    {effects: []string{"closed", "fixed_by", "fixed_in", "why", "task"}},
+}
+
+// taskMoves are the task kind's status moves (contract §10.2), their one home, by the status moved to: each from
+// every open status but itself (never out of done or cut), whose it is, and what it needs. The lane in force decides
+// two things the table leaves to it (moves.go, TaskMove): a move to done is a person's in a close: person lane and an
+// agent's otherwise (byClose), and a move to running, verify or done needs approved-first in an approve_first lane
+// (gated). A move to approved is a person's from any open status, not only from todo or plan: an agent's move to
+// approved from blocked would let it skip the person's approval (todo, blocked, approved), so every approval is a
+// person's (the safe side; contract §10.2 says so). Its effects: the status, the kind's stamp (taskStamp), and
+// blocked_by on a move to or from blocked.
+var taskMoves = []taskMove{
+	{to: "todo", by: ByAgent},
+	{to: "plan", by: ByAgent},
+	{to: "approved", by: ByPerson},
+	{to: "running", by: ByAgent, gated: true},
+	{to: "verify", by: ByAgent, gated: true},
+	{to: "blocked", by: ByAgent, why: true},
+	{to: "done", by: byClose, gated: true},
+	{to: "cut", by: ByPerson},
+}
+
+// TaskClosed are the task statuses nothing moves out of (contract §10.2: "never out of done or cut").
+var TaskClosed = []string{"done", "cut"}
+
 // bugStamp is the bug kind's stamp: closed is the day a bug was fixed or set wontfix.
 var bugStamp = schema.Object{{Key: "fixed", Value: "closed"}, {Key: "wontfix", Value: "closed"}}
 
