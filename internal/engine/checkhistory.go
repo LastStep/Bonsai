@@ -12,13 +12,13 @@ package engine
 // running, verify or done must come after one of approved. A task moved on without approval stays found until a
 // person moves it back to plan and approves it, since history is never rewritten.
 //
-// How the history is read: one git log over the task folder, oldest first, each commit's patch with no context
-// lines (-U0) and renames followed (-M), so every status: line a commit added to a task file is seen in order; a
-// change in the working tree not yet committed is the newest status. A shallow clone, or a git that fails, gives one
+// How the history is read: one git log over the task folder (and the lock, for the task checks' bounds:
+// checktasks.go's readTaskHistory, read once a check), oldest first, each commit's patch with no context lines (-U0)
+// and renames followed (-M), so every status: line a commit added to a task file is seen in order; a change in the
+// working tree not yet committed is the newest status. A shallow clone, or a git that fails, gives one
 // approve-first-unchecked warning naming the tasks it could not judge.
 
 import (
-	"bufio"
 	"bytes"
 	"os/exec"
 	"strings"
@@ -76,18 +76,12 @@ func (r *CheckResult) checkHistory() {
 		r.add("approve-first-unchecked", "", "", "history not available: approve_first was not checked for "+strings.Join(ids, ", ")+
 			" ("+why+"); this is not a pass", next)
 	}
-	if shallow, err := gitOut(r.Root, "rev-parse", "--is-shallow-repository"); err != nil {
-		unchecked("git rev-parse failed", "check that git works in this checkout, run: git status")
-		return
-	} else if strings.TrimSpace(shallow) == "true" {
-		unchecked("a shallow clone", "fetch the whole history, run: git fetch --unshallow; then run: bonsai check")
+	th, why, next := r.taskHistoryOf(dir)
+	if th == nil {
+		unchecked(why, next)
 		return
 	}
-	hist, err := statusHistory(r.Root, dir)
-	if err != nil {
-		unchecked("git log failed: "+oneLine(err.Error()), "check that git works in this checkout, run: git status")
-		return
-	}
+	hist := th.statuses()
 	for _, j := range judged {
 		seq := hist[j.path]
 		if len(seq) == 0 || seq[len(seq)-1] != j.status {
@@ -123,46 +117,6 @@ func approvedFirst(seq []string) (bool, string) {
 		}
 	}
 	return true, since
-}
-
-// statusHistory reads, from one git log over the task folder (oldest first), each task file's status: values in the
-// order its commits wrote them, following renames.
-func statusHistory(root, dir string) (map[string][]string, error) {
-	out, err := gitOut(root, "-c", "core.quotepath=off", "log", "--reverse", "--format=%x01%H", "-p", "-U0", "-M",
-		"--no-color", "--no-ext-diff", "--", dir)
-	if err != nil {
-		return nil, err
-	}
-	hist := map[string][]string{}
-	cur := ""
-	sc := bufio.NewScanner(strings.NewReader(out))
-	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-	for sc.Scan() {
-		line := sc.Text()
-		switch {
-		case strings.HasPrefix(line, "\x01"), strings.HasPrefix(line, "diff --git "):
-			cur = ""
-		case strings.HasPrefix(line, "rename from "):
-			cur = strings.TrimPrefix(line, "rename from ")
-		case strings.HasPrefix(line, "rename to "):
-			to := strings.TrimPrefix(line, "rename to ")
-			if cur != "" {
-				hist[to] = append(hist[to], hist[cur]...)
-				delete(hist, cur)
-			}
-			cur = to
-		case strings.HasPrefix(line, "+++ "):
-			cur = ""
-			if p := strings.TrimPrefix(line, "+++ "); strings.HasPrefix(p, "b/") {
-				cur = strings.TrimPrefix(p, "b/")
-			}
-		case strings.HasPrefix(line, "+status:") && cur != "":
-			if s := statusValue(strings.TrimPrefix(line, "+status:")); s != "" {
-				hist[cur] = append(hist[cur], s)
-			}
-		}
-	}
-	return hist, sc.Err()
 }
 
 // statusValue reads a status: line's value: a word, quoted or not, with any # comment after it.

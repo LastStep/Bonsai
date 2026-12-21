@@ -167,6 +167,7 @@ type Plan struct {
 	EmptyLocal     int              // init --new-id: files in .bonsai/local/ to remove; -1 for none to remove
 	Format0        int              // at a first link: the format-0 files the lock lists (contract §2.3)
 	LockWrite      bool
+	LockWhy        string // why the lock is written when nothing but its written_by changes ("" otherwise)
 
 	Plugins []PluginResult // what UninstallPlugins and InstallPlugins did after the plan was written (or had nothing to write)
 
@@ -1018,7 +1019,11 @@ func Build(req Request) (_ *Plan, err error) {
 	}
 	p.consent(consentLines, newPacks, oldPacks)
 
-	// The lock, written last, and only when it changes (written_by aside).
+	// The lock, written last, and only when it changes (written_by aside), or when the lock was written by an older
+	// Bonsai than this one (versionOlder; a build whose version does not read, a dev build's, never counts): a
+	// stricter-only change of Bonsai 1.2.0, so a project's move to a new Bonsai shows in its lock's history, where
+	// bonsai check's task-stamp-missing starts judging task dates (plan P-T-6039, stage 2). The preview says why
+	// (LockWhy).
 	p.lock = newLock
 	if p.lockBytes, err = newLock.Encode(); err != nil {
 		return nil, errorf("unexpected", ExitRuntime, "report this to Bonsai's maintainers", "the new lock cannot be written: %v", err)
@@ -1033,6 +1038,10 @@ func Build(req Request) (_ *Plan, err error) {
 		same.WrittenBy = lock.WrittenBy
 		if b, err := same.Encode(); err == nil && bytes.Equal(b, bytes.ReplaceAll(oldRaw, []byte("\r\n"), []byte("\n"))) {
 			p.LockWrite = false
+			if versionOlder(lock.WrittenBy, newLock.WrittenBy) {
+				p.LockWrite = true
+				p.LockWhy = "written_by " + lock.WrittenBy + " to " + newLock.WrittenBy
+			}
 		}
 	}
 	return p, nil

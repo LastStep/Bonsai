@@ -76,7 +76,11 @@ func (p *Plan) PreviewTo(d *textui.Doc, diff, explain bool) {
 		files = append(files, textui.R(textui.T(Removed, resultTone(Removed)), textui.T(workspace.LockFile, textui.Path), textui.C(""), textui.C("removed last")))
 	case p.LockWrite:
 		r := map[bool]string{true: Created, false: Updated}[p.FirstLink]
-		files = append(files, textui.R(textui.T(r, resultTone(r)), textui.T(workspace.LockFile, textui.Path), textui.C(""), textui.C("written last")))
+		why := "written last"
+		if p.LockWhy != "" {
+			why += " (" + ascii(p.LockWhy) + ")"
+		}
+		files = append(files, textui.R(textui.T(r, resultTone(r)), textui.T(workspace.LockFile, textui.Path), textui.C(""), textui.C(why)))
 	default:
 		files = append(files, textui.R(textui.T(Unchanged, textui.Dim), textui.T(workspace.LockFile, textui.Path)))
 	}
@@ -405,7 +409,7 @@ func (p *Plan) AppliedTo(d *textui.Doc) {
 		rows = append(rows, textui.R(textui.T(f.Result, resultTone(f.Result)), textui.T(ascii(f.Path), textui.Path), textui.C(note)))
 	}
 	if p.LockWrite {
-		rows = append(rows, textui.R(textui.T("written", textui.New), textui.T(workspace.LockFile, textui.Path)))
+		rows = append(rows, textui.R(textui.T("written", textui.New), textui.T(workspace.LockFile, textui.Path), textui.C(ascii(p.LockWhy))))
 	}
 	if p.LockRemove {
 		rows = append(rows, textui.R(textui.T(Removed, resultTone(Removed)), textui.T(workspace.LockFile, textui.Path)))

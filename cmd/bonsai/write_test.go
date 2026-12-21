@@ -20,7 +20,7 @@ func TestCheckWrite(t *testing.T) {
 	c.link()
 	c.commit("link")
 	// Every test project has one finding (its pack source is a local path): plain check exits 1, --write 0.
-	c.task("T-0901", "running", "", "")
+	c.taskWith("T-0901", "running", map[string]string{"started": "2026-12-01"}) // a running task has its started day (T-6042)
 	code, out, _ := c.run("", "check", "--json")
 	doc := fits(t, out, "check")
 	if code != 1 || codesIn(doc, "findings") != "absolute-path" || codesIn(doc, "warnings") != "tables" {
@@ -32,7 +32,7 @@ func TestCheckWrite(t *testing.T) {
 		t.Errorf("check --write: %d\n%s", code, out)
 	}
 	table := c.read(".bonsai/tasks.md")
-	if !strings.Contains(table, "Active task when none is named: T-0901\n") || !strings.Contains(table, "| T-0901 | A task | running | | | |\n") {
+	if !strings.Contains(table, "Active task when none is named: T-0901\n") || !strings.Contains(table, "| T-0901 | A task | running | | 2026-12-01 | |\n") {
 		t.Errorf("the table:\n%s", table)
 	}
 	sum := sha256.Sum256([]byte(table))

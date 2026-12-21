@@ -97,6 +97,9 @@ type CheckResult struct {
 	history bool               // CheckOptions.History
 	gitBash func() GitBash     // CheckOptions.GitBash
 	version string             // CheckOptions.Version
+
+	labelDefs map[string]labelDef // the labels in force, as checkDocuments read them (checktasks.go)
+	hist      *historyRead        // the task folder's git history, read once a check (checktasks.go)
 }
 
 // Check checks the workspace holding dir, every finding and warning but the two that ask Claude Code. Its error is
@@ -176,6 +179,7 @@ func (r *CheckResult) checkProject() {
 	if r.history {
 		r.checkHistory()
 	}
+	r.checkTasks()
 	r.checkSettingsFiles()
 	r.checkMachine()
 	r.checkPersonal()

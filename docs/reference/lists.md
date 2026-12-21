@@ -254,6 +254,16 @@ error words.
 | `kind-set-aside` | warning | agent | - | a locked pack (or, under check --pack, the pack checked) declares a document kind that is Bonsai's own now, bugs from Bonsai 1.1.0: its declaration is set aside, never refused, and Bonsai's kind is in force; the next step moves the pack to a release without it |
 | `local-unchecked` | warning | agent | - | git ls-files failed, so files from .bonsai/local/ in git's index were not looked for |
 | `own-hooks` | warning | person | yes | Bonsai's own hook lines in .claude/settings.json are not this build's (the project was linked or last updated by another Bonsai), while Bonsai's lines are otherwise as the lock says; a new hook line runs code, so update writes them only with a person's --allow-exec (spec section 7) |
+| `task-blocked-why` | finding | agent | - | a task reads blocked with no blocked_by (the one sentence saying what blocks it), or has blocked_by set while it is not blocked (contract section 4.1) |
+| `task-stamp-missing` | finding | agent | - | a task reads running or verify with no started day, or done or cut with no finished day, and its status line changed after the first commit whose .bonsai/lock.json reads written_by 1.2.0 or later (a 1.2.0 pre-release counts: the project's move to 1.2.0), or in the working tree; a task untouched since then is never judged (contract section 10.2) |
+| `task-stamp-unchecked` | warning | agent | - | a task with a missing started or finished day was not judged: no commit's .bonsai/lock.json reads written_by 1.2.0 or later yet (bonsai update --yes with Bonsai 1.2.0 or later writes it, then a commit), or git history is not available (a shallow clone) or could not be read; never passed |
+| `task-moved-out` | finding | person | - | a task reads an open status, and git history (or the working tree) shows it moved out of done or cut after the first commit that added .bonsai/lock.json; moves before that commit never count (contract section 10.2: nothing moves out of done or cut) |
+| `task-moved-out-unchecked` | warning | agent | - | moves out of done or cut were not looked for: git history is not available (a shallow clone) or could not be read; never passed |
+| `task-depends-missing` | finding | agent | - | a task's depends_on names a task that no file in the task folder holds |
+| `task-depends-cycle` | finding | agent | - | tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one |
+| `task-depends-cut` | warning | agent | - | a task's depends_on names a task that is cut |
+| `tasks-running-many` | warning | agent | - | two or more tasks read running, so Bonsai counts none as the active task and no task's bonsai.allows grants anything (contract section 13) |
+| `task-running-parked` | warning | agent | - | a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority |
 
 ## Check words about the ladder's shape
 

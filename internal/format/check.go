@@ -103,6 +103,18 @@ var CheckWords = []Word{
 	{Word: "kind-set-aside", Kind: "warning", Who: "agent", Means: "a locked pack (or, under check --pack, the pack checked) declares a document kind that is Bonsai's own now, bugs from Bonsai 1.1.0: its declaration is set aside, never refused, and Bonsai's kind is in force; the next step moves the pack to a release without it"},
 	{Word: "local-unchecked", Kind: "warning", Who: "agent", Means: "git ls-files failed, so files from .bonsai/local/ in git's index were not looked for"},
 	{Word: "own-hooks", Kind: "warning", Who: "person", Machine: true, Means: "Bonsai's own hook lines in .claude/settings.json are not this build's (the project was linked or last updated by another Bonsai), while Bonsai's lines are otherwise as the lock says; a new hook line runs code, so update writes them only with a person's --allow-exec (spec section 7)"},
+	// The task files, on their own and across tasks, and their git history (Bonsai 1.2.0, contract section 10.2): a
+	// format-1 task's own fields, since a format-0 file is never rewritten (contract section 2.3).
+	{Word: "task-blocked-why", Kind: "finding", Who: "agent", Means: "a task reads blocked with no blocked_by (the one sentence saying what blocks it), or has blocked_by set while it is not blocked (contract section 4.1)"},
+	{Word: "task-stamp-missing", Kind: "finding", Who: "agent", Means: "a task reads running or verify with no started day, or done or cut with no finished day, and its status line changed after the first commit whose .bonsai/lock.json reads written_by 1.2.0 or later (a 1.2.0 pre-release counts: the project's move to 1.2.0), or in the working tree; a task untouched since then is never judged (contract section 10.2)"},
+	{Word: "task-stamp-unchecked", Kind: "warning", Who: "agent", Means: "a task with a missing started or finished day was not judged: no commit's .bonsai/lock.json reads written_by 1.2.0 or later yet (bonsai update --yes with Bonsai 1.2.0 or later writes it, then a commit), or git history is not available (a shallow clone) or could not be read; never passed"},
+	{Word: "task-moved-out", Kind: "finding", Who: "person", Means: "a task reads an open status, and git history (or the working tree) shows it moved out of done or cut after the first commit that added .bonsai/lock.json; moves before that commit never count (contract section 10.2: nothing moves out of done or cut)"},
+	{Word: "task-moved-out-unchecked", Kind: "warning", Who: "agent", Means: "moves out of done or cut were not looked for: git history is not available (a shallow clone) or could not be read; never passed"},
+	{Word: "task-depends-missing", Kind: "finding", Who: "agent", Means: "a task's depends_on names a task that no file in the task folder holds"},
+	{Word: "task-depends-cycle", Kind: "finding", Who: "agent", Means: "tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one"},
+	{Word: "task-depends-cut", Kind: "warning", Who: "agent", Means: "a task's depends_on names a task that is cut"},
+	{Word: "tasks-running-many", Kind: "warning", Who: "agent", Means: "two or more tasks read running, so Bonsai counts none as the active task and no task's bonsai.allows grants anything (contract section 13)"},
+	{Word: "task-running-parked", Kind: "warning", Who: "agent", Means: "a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority"},
 }
 
 // HookEnvKeys are the names that, set in the env of a project's Claude Code settings (.claude/settings.json or

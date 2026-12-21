@@ -175,6 +175,7 @@ func (r *CheckResult) checkDocuments() {
 	}
 	sets, _ := workspace.LabelsInForce(r.Lock, r.Home, r.Main)
 	defs := r.checkLabelsTwice(sets)
+	r.labelDefs = defs
 	r.checkAbsolute(workspace.ConfigFile, configFields(cfg))
 	r.checkSetAside()
 	var named []string // the files whose paths are checked: STATE and the memory notes
