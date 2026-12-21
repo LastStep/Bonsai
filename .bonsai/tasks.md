@@ -5,6 +5,7 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6036 | Bonsai's own repo on base 1.1.1 | done | light | 2026-12-14 | 2026-12-21 |
 | T-6035 | base 1.1.1: base and the pack template take Bonsai 1.1.1 (version, pins, install lines); the install page at 1.1.1 | done | light | 2026-12-14 | 2026-12-14 |
 | T-6034 | Bonsai 1.1.1 prepared: CHANGELOG's [1.1.1] dated, the release notes read, main green, the tag line to the director | done | light | 2026-12-14 | 2026-12-14 |
 | T-6033 | go.mod's toolchain moves to go1.27.5 (GO-2026-7038, encoding/json), so CI's govulncheck is green again | done | light | 2026-12-14 | 2026-12-14 |
