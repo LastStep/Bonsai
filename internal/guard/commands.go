@@ -161,6 +161,10 @@ func ownOpen(argv []string) string {
 		return "with no command word of its own"
 	case listHas(ownWrites, word):
 		return "with the command " + oneLine(word) + ", which its input may give --allow-exec"
+	case word == "task":
+		// move and lane are its only subcommands, and each writes with --yes; --via and --request make a person's
+		// form (tasks.go): its input may give any of them, so a call whose words do not show them is not judged by them.
+		return "with the command task, which its input may give --yes, --via or --request"
 	case word == "pack":
 		if sub := packSub(argv[1:]); sub == "" || listHas(ownPackWrites, sub) || !listHas(packSubs, sub) {
 			return "with the command pack and no subcommand, or one that writes, which its input may give --yes"

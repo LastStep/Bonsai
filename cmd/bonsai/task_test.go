@@ -11,6 +11,7 @@ import (
 	"github.com/LastStep/Bonsai/internal/format"
 	"github.com/LastStep/Bonsai/internal/taskmove"
 	"github.com/LastStep/Bonsai/internal/testpack"
+	"github.com/LastStep/Bonsai/internal/workspace"
 )
 
 // taskJSON runs bonsai task with --json and reads its document.
@@ -344,5 +345,34 @@ func TestTaskMoveFromAWorktreeAndFormatZero(t *testing.T) {
 	c.write("work/tasks/T-0903-bad.md", "---\nformat: bonsai.task/1\nid: T-0903\nstatus: [\n---\n")
 	if code, d := c.taskJSON("move", "T-0903", "plan", "--yes"); code != 4 || errCode(d) != "task-unreadable" {
 		t.Fatalf("a broken file: %d %+v", code, d.Error)
+	}
+}
+
+// Who may make a move is judged again under the lock, on the move prepared there: an agent's lane change (none to
+// light, judged before) that the file has turned into a person's (full to light) by the time the lock is held is
+// refused person-only, and nothing is written.
+func TestTaskApplyJudgesAgainUnderTheLock(t *testing.T) {
+	c := newCLI(t)
+	rel := c.moveCase("todo", "")
+	inAgentSession(t)
+	s, e := taskPlace()
+	if e != nil {
+		t.Fatal(e.What)
+	}
+	req := taskmove.Request{Sub: taskmove.SubLane, ID: "T-0901", To: "light"}
+	pl, te := taskmove.Prepare(s.place, req)
+	actor := taskmove.Actor{Marker: "CLAUDE_CODE_CHILD_SESSION", Yes: true}
+	if te != nil || taskmove.Authority(*pl.Move, actor, "T-0901", "line") != nil {
+		t.Fatalf("none to light is an agent's: %+v %+v", te, pl)
+	}
+	// Between the judgment and the lock, the file's lane becomes full.
+	c.write(rel, strings.Replace(c.read(rel), "lane: null", "lane: full", 1))
+	before := c.read(rel)
+	authorize := func(m workspace.Move) *taskmove.Error { return taskmove.Authority(m, actor, "T-0901", "line") }
+	if _, te := taskmove.Apply(s.place, req, authorize, "", "orchestrator", taskmove.ViaTerminal, "", ""); te == nil || te.Code != "person-only" {
+		t.Fatalf("full to light under the lock: %+v", te)
+	}
+	if c.read(rel) != before || len(c.taskRecords()) != 0 {
+		t.Fatal("a refused move wrote the file or the log")
 	}
 }

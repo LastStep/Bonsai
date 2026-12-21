@@ -454,10 +454,11 @@ type Written struct {
 	Logged bool
 }
 
-// Apply prepares the move again under the lock, refuses a fingerprint that is not expect's (plan-changed; "" checks
-// none), writes the file and appends its log record. by is who writes; via how it came; words a chat move's; request
+// Apply prepares the move again under the lock, judges who may make it again with authorize (nil: no one is judged;
+// the command passes Authority), refuses a fingerprint that is not expect's (plan-changed; "" checks none), writes
+// the file and appends its log record. by is who writes; via how it came; words a chat move's; request
 // the studio's request id.
-func Apply(p Place, r Request, expect, by, via, words, request string) (*Written, *Error) {
+func Apply(p Place, r Request, authorize func(workspace.Move) *Error, expect, by, via, words, request string) (*Written, *Error) {
 	release, e := lock(p)
 	if e != nil {
 		return nil, e
@@ -466,6 +467,13 @@ func Apply(p Place, r Request, expect, by, via, words, request string) (*Written
 	pl, e := Prepare(p, r)
 	if e != nil {
 		return &Written{Plan: pl}, e
+	}
+	// Who may make it is judged again on the move prepared under the lock: the file may have changed since the caller
+	// judged it (an agent's lane change become a person's), and --expect is not required of every write.
+	if authorize != nil {
+		if e := authorize(*pl.Move); e != nil {
+			return &Written{Plan: pl}, e
+		}
 	}
 	if expect != "" && expect != pl.Fingerprint {
 		who := "person" // a person's move is a person's to look at again; an agent's, its caller's

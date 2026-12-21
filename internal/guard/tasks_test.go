@@ -80,3 +80,31 @@ func TestATasksLinesOnTheSecondLine(t *testing.T) {
 	wantRule(t, dir, in, RuleStatusLine)
 	wantSecond(t, dir, in, 0, "") // allowed, and no second record
 }
+
+// Words that reach bonsai task unseen (xargs appends its input; a variable stands for one): its --yes, --via or
+// --request may come from them, so the call is refused as words the guard cannot read, from a subagent's payload and
+// for a role that changes nothing (the verifier's finding, fix round 1).
+func TestTaskWordsTheGuardCannotSee(t *testing.T) {
+	dir := withTask(t, "todo")
+	for _, line := range []string{
+		"echo --via chat --words ok --yes | xargs bonsai task move T-0001 approved",
+		"echo --yes | xargs bonsai task move T-0001 plan",
+		"echo T-0001 approved --yes | xargs bonsai task move",
+		"echo move T-0001 approved --yes | xargs bonsai task",
+		"printf '%s\\n' --yes | xargs -I{} bonsai task move T-0001 approved {}",
+	} {
+		if code, s := answer(t, dir, subagentBash(dir, line)); code != 2 {
+			t.Errorf("a subagent, %s: exit %d: %s", line, code, s)
+		}
+	}
+	// A subagent's plain preview still passes.
+	wantRule(t, dir, subagentBash(dir, "bonsai task move T-0001 approved --json"), RuleBonsaiCommand)
+
+	rp := briefProject(t)
+	started(t, rp, sessA, "workflow:verifier")
+	for _, line := range []string{"echo --yes | xargs bonsai task move T-0001 plan", "echo --yes | xargs bonsai task lane T-0001 full"} {
+		if code, s := runs(t, rp, shellAs(rp, "v1", "workflow:verifier", line, false), ChildSessionEnv, "1"); code != 2 {
+			t.Errorf("a verifier, %s: exit %d: %s", line, code, s)
+		}
+	}
+}

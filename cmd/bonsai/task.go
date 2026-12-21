@@ -255,7 +255,8 @@ func runTask(c *call, sub string) int {
 	if whoErr != nil {
 		return c.taskOut(s, sub, pl, "refused", "", false, via, actor.Request, bugError(whoErr))
 	}
-	w, te := taskmove.Apply(s.place, req, c.value("--expect"), writer, via, actor.Words, actor.Request)
+	authorize := func(m workspace.Move) *taskmove.Error { return taskmove.Authority(m, actor, req.ID, line) }
+	w, te := taskmove.Apply(s.place, req, authorize, c.value("--expect"), writer, via, actor.Words, actor.Request)
 	if te != nil {
 		if w != nil && w.Plan != nil {
 			pl = w.Plan
