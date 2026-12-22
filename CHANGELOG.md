@@ -55,19 +55,55 @@ project has.
   onto a status line) can. `bonsai check` finds some forbidden moves afterwards, from git history. The record of a
   chat move shows that it was claimed, not that a person said it.
 - **A stop reaches an agent at its next tool call.** It ends no process, and an agent that makes no call is not reached.
-  One that tied no brief is reached by its id (`bonsai agents`).
+  One that tied no brief is reached by its id (`bonsai agents`). A stop by task can miss, once, calls an agent makes
+  side by side with its very first one; the next call is held.
+- **Time spent stopped counts against the agent's budget,** and so do its refused calls. An agent stopped for long may
+  need a newer brief once you lift the stop.
 - **A stop is weaker where a project's packs declare no roles.** There is no second hook line there, so a stopped
-  agent's reads and searches go on, and a shell write onto the stop notes is not refused.
+  agent's reads and searches go on, and a shell write onto the stop notes is not refused (a delete is).
 - **Known holes:** GNU `parallel` is not read, so it can carry a person's command past the guard (BUG-160); through the
   PowerShell tool, `env X=1 bonsai ...` passes it (BUG-161); a secret typed into `--why` reaches the task file, though
-  the log redacts it (BUG-162).
+  the log redacts it (BUG-162); calls an agent makes side by side before its brief is tied may be judged by its role's
+  default budget, not the brief's (BUG-163).
 
 ### The way back
-Install 1.1.1 again (`sh get-bonsai.sh 1.1.1`, or `.\get-bonsai.ps1 -Version 1.1.1`; `docs/install.md`). A project that
-moved to base 1.3.0 moves back with `bonsai pack set base@base-v1.2.0 --downgrade`, and workflow 1.2.0 to `v1.1.0` the
-same way. The task files need nothing: 1.1.1 reads them. If the guard blocks every call, start Claude Code yourself
-with its hooks off (`claude --continue --settings '{"disableAllHooks": true}'`) and put it right from there
-(`docs/install.md`, "The way out").
+Type these in terminals of your own, not in Claude Code. The installer needs `gh` 2.97 or newer, logged in
+(`docs/install.md`).
+
+1. Install 1.1.1 again on each side you updated. Linux and WSL, as yourself:
+
+   ```sh
+   curl -fsSLO https://raw.githubusercontent.com/LastStep/Bonsai/main/install/get-bonsai.sh
+   sh get-bonsai.sh 1.1.1
+   bonsai --version
+   ```
+
+   Windows, in a normal PowerShell (not as administrator):
+
+   ```powershell
+   curl.exe -fsSLO https://raw.githubusercontent.com/LastStep/Bonsai/main/install/get-bonsai.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\get-bonsai.ps1 -Version 1.1.1
+   bonsai --version
+   ```
+
+2. In the main checkout of each project that moved to base 1.3.0, on its base branch: run this, read the preview,
+   answer `y`, then run the two commit lines it prints.
+
+   ```sh
+   bonsai pack set base@base-v1.2.0 --downgrade
+   ```
+
+3. In each project that moved to the workflow pack 1.2.0, the same way:
+
+   ```sh
+   bonsai pack set workflow@v1.1.0 --downgrade
+   ```
+
+4. In each project, `bonsai check`.
+
+The task files need nothing: 1.1.1 reads them. A stop in force no longer holds under 1.1.1. A project whose CI moved to
+1.2.0 moves its pin back too. If the guard blocks every call of a Claude Code session, start it with its hooks off
+(`claude --continue --settings '{"disableAllHooks": true}'`) and put it right from there.
 
 ## [1.1.1] - 2026-12-14
 
