@@ -340,7 +340,9 @@ func moveText(pl *taskmove.Plan, title, writer string, known bool, via, request 
 	}
 	fmt.Fprintf(&b, "  move         %s %s to %s (%s), %s%s\n", m.Field, noneWord(m.From), noneWord(m.To), lane, whose, needs)
 	for _, ch := range pl.Changes {
-		fmt.Fprintf(&b, "  %-12s %s -> %s\n", ch.Field, engine.ASCII(noneWord(derefText(ch.Before))), engine.ASCII(noneWord(derefText(ch.After))))
+		// On one line each: a blocked_by written as a block scalar reads with line breaks.
+		before, after := strings.Join(strings.Fields(derefText(ch.Before)), " "), strings.Join(strings.Fields(derefText(ch.After)), " ")
+		fmt.Fprintf(&b, "  %-12s %s -> %s\n", ch.Field, engine.ASCII(noneWord(before)), engine.ASCII(noneWord(after)))
 	}
 	who := "unknown (an agent's session gives --by to write)"
 	if known && writer != "" {

@@ -376,3 +376,96 @@ func TestTaskApplyJudgesAgainUnderTheLock(t *testing.T) {
 		t.Fatal("a refused move wrote the file or the log")
 	}
 }
+
+// Leaving blocked empties a blocked_by written over several lines, in every block form format 1 has and, under format
+// 0, the + form too, with LF and CRLF: every other line stays byte for byte, and the text preview gives it on one line.
+func TestTaskMoveOutOfABlockedBySpanningLines(t *testing.T) {
+	c := newCLI(t)
+	rel := c.moveCase("todo", "light")
+	plain := strings.Replace(c.read(rel), "status: todo", "status: blocked", 1)
+	f0 := "---\nid: T-0901\ntitle: An old task\nstatus: blocked\nblocked_by: null\nowner: someone\n---\n\nIts body.\n"
+	cases := []struct{ name, file, header string }{{"format 0 >+", f0, ">+"}, {"format 0 |+", f0, "|+"}}
+	for _, h := range []string{">", ">-", "|", "|-"} {
+		cases = append(cases, struct{ name, file, header string }{"format 1 " + h, plain, h})
+	}
+	for _, k := range cases {
+		for _, eol := range []string{"\n", "\r\n"} {
+			ends := func(s string) string { return strings.ReplaceAll(s, "\n", eol) }
+			c.write(rel, ends(strings.Replace(k.file, "blocked_by: null\n", "blocked_by: "+k.header+"\n  Waits on the schema,\n  a person's call\n", 1)))
+			if _, out, _ := c.run("", "task", "move", "T-0901", "plan"); !strings.Contains(out, "blocked_by   Waits on the schema, a person's call -> none") {
+				t.Errorf("%s: the text preview:\n%s", k.name, out)
+			}
+			if code, d := c.taskJSON("move", "T-0901", "plan", "--yes"); code != 0 || d.Result != "written" {
+				t.Errorf("%s, %q: %d %+v", k.name, eol, code, d.Error)
+				continue
+			}
+			if got, want := c.read(rel), ends(strings.Replace(k.file, "status: blocked", "status: plan", 1)); got != want {
+				t.Errorf("%s, %q:\n%q\nwant\n%q", k.name, eol, got, want)
+			}
+		}
+	}
+}
+
+// The edited file is read again before it is written: one the line edit would leave reading otherwise is refused
+// (task-unreadable) and nothing is written. Under format 0 a --- with a space after it does not close the frontmatter,
+// so the status line below it is the task's, and the edit, which closes there, would add another above it.
+func TestTaskMoveRereadsBeforeItWrites(t *testing.T) {
+	c := newCLI(t)
+	rel := c.moveCase("todo", "light")
+	file := "---\nid: T-0901\ntitle: An old task\n--- \nstatus: todo\n---\n\nIts body.\n"
+	c.write(rel, file)
+	code, d := c.taskJSON("move", "T-0901", "plan", "--yes")
+	if code != 4 || errCode(d) != "task-unreadable" || !strings.Contains(d.Error.Message, "would not read the same after the move") {
+		t.Fatalf("an edit that reads otherwise: %d %+v", code, d.Error)
+	}
+	if c.read(rel) != file || len(c.taskRecords()) != 0 {
+		t.Fatalf("a refused move wrote:\n%q", c.read(rel))
+	}
+}
+
+// A secret in a chat move's words or in --why never reaches the log in clear.
+func TestTaskMoveRedactsTheLog(t *testing.T) {
+	c := newCLI(t)
+	c.moveCase("plan", "full")
+	secret := madeUpToken()
+	inAgentSession(t)
+	if code, d := c.taskJSON("move", "T-0901", "approved", "--via", "chat", "--words", "approve it, the key is "+secret, "--yes"); code != 0 {
+		t.Fatalf("a chat move: %d %+v", code, d.Error)
+	}
+	if code, d := c.taskJSON("move", "T-0901", "plan", "--why", "the key "+secret+" leaked", "--by", "orchestrator", "--yes"); code != 0 {
+		t.Fatalf("a move with why: %d %+v", code, d.Error)
+	}
+	recs := c.taskRecords()
+	if len(recs) != 2 {
+		t.Fatalf("the log: %v", recs)
+	}
+	for i, says := range []string{"plan to approved; words: approve it, the key is ", "approved to plan; why: the key "} {
+		reason, _ := recs[i]["reason"].(string)
+		if !strings.HasPrefix(reason, says) || strings.Contains(reason, secret) {
+			t.Errorf("record %d: %q", i, reason)
+		}
+	}
+}
+
+// bonsai task writes the main checkout's file only: in a worktree whose main checkout this machine has not verified
+// it is refused (main-not-verified, a person's step), and neither copy is written.
+func TestTaskMoveInAnUnverifiedWorktree(t *testing.T) {
+	c := newCLI(t)
+	rel := c.moveCase("todo", "light")
+	wt := filepath.Join(c.tmp, "wt")
+	testpack.Git(t, c.root, "worktree", "add", "-q", wt, "-b", "side")
+	if err := os.RemoveAll(filepath.Join(os.Getenv(workspace.HomeEnv), "workspaces")); err != nil {
+		t.Fatal(err)
+	}
+	before := c.read(rel)
+	t.Chdir(wt)
+	for _, args := range [][]string{{"move", "T-0901", "plan", "--yes"}, {"lane", "T-0901", "full", "--yes"}, {"move", "T-0901", "plan"}} {
+		if code, d := c.taskJSON(args...); code != 4 || errCode(d) != "main-not-verified" || d.Error.Next.Who != "person" {
+			t.Errorf("%v: %d %+v", args, code, d.Error)
+		}
+	}
+	copied, err := os.ReadFile(filepath.Join(wt, filepath.FromSlash(rel)))
+	if err != nil || strings.ReplaceAll(string(copied), "\r\n", "\n") != before || c.read(rel) != before {
+		t.Fatalf("a refused move wrote a copy: %v\n%s", err, copied)
+	}
+}

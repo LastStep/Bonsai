@@ -566,8 +566,9 @@ type lineSet struct {
 }
 
 // editFrontmatter writes each key's line of the frontmatter (the lines between the first two --- lines): a top-level
-// line key: is given the new value, with no comment and its own line ending; a key with no line is added before the
-// closing ---. Every other byte stays as it was.
+// line key: is given the new value, with no comment and its own line ending, in place of the whole old value, the
+// lines it runs on over among them (valueEnd); a key with no line is added before the closing ---. Every other byte
+// stays as it was.
 func editFrontmatter(raw []byte, sets []lineSet) ([]byte, error) {
 	lines := bytes.SplitAfter(raw, []byte("\n"))
 	if len(lines) == 0 || strings.TrimRight(strings.TrimPrefix(bare(lines[0]), "\ufeff"), " ") != "---" {
@@ -615,6 +616,9 @@ func editFrontmatter(raw []byte, sets []lineSet) ([]byte, error) {
 				ending = "\n"
 			}
 			lines[at] = []byte(s.key + ": " + val + ending)
+			last := valueEnd(lines, at, end)
+			lines = slices.Delete(lines, at+1, last)
+			end -= last - (at + 1)
 			continue
 		}
 		added := []byte(s.key + ": " + val + eol)
@@ -622,6 +626,26 @@ func editFrontmatter(raw []byte, sets []lineSet) ([]byte, error) {
 		end++
 	}
 	return bytes.Join(lines, nil), nil
+}
+
+// valueEnd gives the index just after the last line of the value of the top-level key at lines[at] (end is the closing
+// ---): a block scalar (> or |, with - or, under format 0, +) or a nested value runs on over the indented lines under
+// its key. Blank and comment lines count only with an indented line of the value after them: those that follow the
+// value are not its own, and stay.
+func valueEnd(lines [][]byte, at, end int) int {
+	last := at + 1
+	for i := at + 1; i < end; i++ {
+		l := bare(lines[i])
+		t := strings.TrimLeft(l, " \t")
+		if t == "" || strings.HasPrefix(t, "#") {
+			continue
+		}
+		if len(t) == len(l) {
+			break // the next top-level line
+		}
+		last = i + 1
+	}
+	return last
 }
 
 func bare(l []byte) string { return strings.TrimRight(string(l), "\r\n") }
