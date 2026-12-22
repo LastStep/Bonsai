@@ -1,0 +1,21 @@
+{
+  "format": "bonsai.stop/1",
+  "workspace": {
+    "id": "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b",
+    "name": "example",
+    "root": "/srv/projects/example"
+  },
+  "command": "stop",
+  "result": "stopped",
+  "stops": [
+    {
+      "kind": "task",
+      "target": "T-0901",
+      "why": "wrong approach, wait for me",
+      "at": "2026-10-12T09:30:00.000Z",
+      "readable": true,
+      "path": ".bonsai/local/stops/task-T-0901.json"
+    }
+  ],
+  "error": null
+}

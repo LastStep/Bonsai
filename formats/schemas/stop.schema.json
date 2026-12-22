@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bonsai.stop/1",
+  "description": "bonsai stop with --json (Bonsai 1.2.0, plan P-T-6039 stage 4; contract §10.7): the stops a person set on a task's agents or on one agent. The guard refuses a stopped agent's every tool call but its report, reading its brief and the hand-back, until the stop is cleared. Printed, never stored (each stop is a note of Bonsai's own under .bonsai/local/stops/, whose form may change). Written by bonsai stop with --json; read by agents (list) and the studio, whose Stop button runs the command. A writer writes every field below, in this order, null or [] where it does not apply (contract §2.2); a reader treats a missing field as null, keeps an unknown one and refuses a duplicate key.",
+  "type": "object",
+  "required": [
+    "format",
+    "workspace",
+    "command",
+    "result",
+    "stops",
+    "error"
+  ],
+  "properties": {
+    "format": {
+      "description": "The version, always the first field (contract §2.2).",
+      "examples": [
+        "bonsai.stop/1"
+      ],
+      "const": "bonsai.stop/1"
+    },
+    "workspace": {
+      "description": "The workspace: its id and name from bonsai.yaml (as init writes them; init --new-id: the new id), and the checkout's absolute path, forward slashes (printed locally, never stored or forwarded); null when the command stopped before reading bonsai.yaml.",
+      "examples": [
+        {
+          "id": "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b",
+          "name": "example",
+          "root": "/srv/projects/example"
+        },
+        null
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "name",
+        "root"
+      ],
+      "properties": {
+        "id": {
+          "description": "The workspace id (contract §3).",
+          "examples": [
+            "ws-7kq2m4xw5r3t6y2u7p4a5c3e2b"
+          ],
+          "type": "string",
+          "pattern": "^ws-[a-z0-9]{26}$"
+        },
+        "name": {
+          "description": "The workspace's name (contract §3).",
+          "examples": [
+            "example"
+          ],
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "root": {
+          "description": "The checkout's absolute path, forward slashes.",
+          "examples": [
+            "/srv/projects/example"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "command": {
+      "description": "What was asked, a closed list: stop (a task's agents, or one agent), clear (lift a stop) or list; null when the command refused before one was read.",
+      "examples": [
+        "stop",
+        "clear",
+        "list",
+        null
+      ],
+      "enum": [
+        "stop",
+        "clear",
+        "list",
+        null
+      ]
+    },
+    "result": {
+      "description": "What happened, an open list: stopped (the note is written: the agents are refused from their next tool call), cleared (the note is gone), not-stopped (clear found no stop there; nothing was written), listed, refused (nothing written; error says why).",
+      "examples": [
+        "stopped",
+        "cleared",
+        "not-stopped",
+        "listed",
+        "refused"
+      ],
+      "type": "string"
+    },
+    "stops": {
+      "description": "The stops: with list every one in force, in order of kind and id; with stop the one written, with clear the one lifted; [] for none.",
+      "examples": [
+        [
+          {
+            "kind": "task",
+            "target": "T-0901",
+            "why": "wrong approach, wait for me",
+            "at": "2026-10-12T09:30:00.000Z",
+            "readable": true,
+            "path": ".bonsai/local/stops/task-T-0901.json"
+          }
+        ]
+      ],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "target",
+          "why",
+          "at",
+          "readable",
+          "path"
+        ],
+        "properties": {
+          "kind": {
+            "description": "What the stop names, a closed list: task (every session whose BONSAI_TASK names it, and its subagents) or agent (the one subagent of that id).",
+            "examples": [
+              "task",
+              "agent"
+            ],
+            "enum": [
+              "task",
+              "agent"
+            ]
+          },
+          "target": {
+            "description": "The task's id, or the agent's (bonsai agents --json lists them).",
+            "examples": [
+              "T-0901",
+              "a1b2c3d4e5f60718"
+            ],
+            "type": "string"
+          },
+          "why": {
+            "description": "The person's words, which the refusal of each call gives the agent, as ASCII (another character as its escape); null for none, or when the note does not read.",
+            "examples": [
+              "wrong approach, wait for me",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "description": "When it was stopped, ISO-8601 UTC with milliseconds and Z (contract §23); null when the note does not read.",
+            "examples": [
+              "2026-10-12T09:30:00.000Z",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "readable": {
+            "description": "false when the note is there but does not read: the guard then holds the target as stopped, and clear lifts it.",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "path": {
+            "description": "The note, relative to the main checkout, forward slashes.",
+            "examples": [
+              ".bonsai/local/stops/task-T-0901.json"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    "error": {
+      "description": "null unless the command refused or failed: then what went wrong and the next step, as bonsai.error has it.",
+      "examples": [
+        null,
+        {
+          "code": "not-linked",
+          "message": "bonsai.yaml is not in this checkout, so it is not linked to Bonsai",
+          "next": {
+            "do": "run: bonsai init in the project's main checkout",
+            "who": "person"
+          }
+        }
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "code",
+        "message",
+        "next"
+      ],
+      "properties": {
+        "code": {
+          "description": "What went wrong, as a fixed word: an open list (contract §2.2). Later steps add words, which is an addition (format review 4.5), and a reader shows a word it does not know as other. The known words live in one table in Bonsai's code, their one home, which bonsai check --schema bonsai.error prints (and, from step 5.1.10, the reference page of lists, docs/reference/lists.md); this schema does not copy them, and the words in its examples are illustrative.",
+          "examples": [
+            "needs-yes",
+            "not-linked"
+          ],
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "message": {
+          "description": "What is wrong, one sentence for a person, in ASCII (spec §3).",
+          "examples": [
+            "no --yes, and no terminal to ask at: nothing was written"
+          ],
+          "type": "string"
+        },
+        "next": {
+          "description": "The next thing to do (spec §3: every refusal and error names it, in the human line and in the JSON): what to do and who does it.",
+          "examples": [
+            {
+              "do": "run: bonsai update --yes",
+              "who": "person"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "do",
+            "who"
+          ],
+          "properties": {
+            "do": {
+              "description": "What to do: the command to run, written run: and the command line, or the step in plain words.",
+              "examples": [
+                "run: bonsai update --yes",
+                "open Claude Code in this checkout and accept its trust question"
+              ],
+              "type": "string"
+            },
+            "who": {
+              "description": "Who does it, a closed list: agent (any agent may do it, unattended) or person (a person's step: a consent such as --allow-exec, a tap, a setting, an install, or a command an agent's task does not grant it; spec §4, §6).",
+              "examples": [
+                "person",
+                "agent"
+              ],
+              "enum": [
+                "agent",
+                "person"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

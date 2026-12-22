@@ -89,8 +89,8 @@ func TestLogListsHaveOneHome(t *testing.T) {
 	}
 	check("event", LogEvents, []string{"session_start", "session_end", "tool_start", "tool_end", "tool_fail", "subagent_start", "subagent_stop"})
 	check("category", LogCategories, []string{"Search", "Shell", "Ladder", "MCP", "Agent", "Web", "Other"})
-	if len(LogEvents) != 21 || len(LogCategories) != 10 {
-		t.Errorf("contract section 8.2 has twenty-one events (set 8 added message, spawn and usage; set 14 bug; set 15 task) and ten categories, "+
+	if len(LogEvents) != 22 || len(LogCategories) != 10 {
+		t.Errorf("contract section 8.2 has twenty-two events (set 8 added message, spawn and usage; set 14 bug; set 15 task and halt) and ten categories, "+
 			"the tables %d and %d", len(LogEvents), len(LogCategories))
 	}
 }

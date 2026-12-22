@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "8e63280fb87fb03a3d2f01178493e4a2c38c14abba6c0e22dc08decdf2574cba"
+      "sha256": "c30ed9db9cf5cc36ea9ad5d08066dddcad4f4fa8c19df7ffd2b5364ec9bd92f0"
     },
     {
       "path": "active-task/answers.json",
@@ -439,6 +439,10 @@
       "sha256": "06a4fa993a2db3451285f59355e83cf10ed726a99790a506e317cbfa022411c8"
     },
     {
+      "path": "examples/stop.json",
+      "sha256": "d8916e43b42176a9daf3dcdd7754690289cdf153fdae200e4bd40c815bb03845"
+    },
+    {
       "path": "examples/task.json",
       "sha256": "fb828fd0a27528b1fcdc0a3e60c9f13040c8fd475eb6083d13871c313f2eee50"
     },
@@ -589,6 +593,10 @@
     {
       "path": "schemas/status.schema.json",
       "sha256": "ff255183b3c71659fc3fb54eea0e6cca9e317aa8c95534d62d2a05123d770e4a"
+    },
+    {
+      "path": "schemas/stop.schema.json",
+      "sha256": "ceeccf9521da6e52b2cef14bf79122bdf56deb78e50ef3250184fe63f5368f22"
     },
     {
       "path": "schemas/task.schema.json",

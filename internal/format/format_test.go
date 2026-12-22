@@ -25,7 +25,7 @@ var goTypes = map[string]any{
 	"ladder": Ladder{}, "status": Status{}, "workspace": Workspace{}, "pack": Pack{}, "tasks": Tasks{},
 	"sessions": Sessions{}, "memory": Memory{}, "error": ErrorObject{}, "check": Check{}, "changes": Changes{}, "help": Help{},
 	"asks": Asks{}, "logs": Logs{}, "climb": Climb{}, "message": Message{}, "messages": Messages{}, "agents": Agents{},
-	"settings": Settings{}, "attach": Attach{}, "line": Line{}, "now": Now{}, "packs": Packs{}, "bug": Bug{}, "bugs": Bugs{}, "buglist": BugList{}, "taskmove": TaskMoveDoc{},
+	"settings": Settings{}, "attach": Attach{}, "line": Line{}, "now": Now{}, "packs": Packs{}, "bug": Bug{}, "bugs": Bugs{}, "buglist": BugList{}, "taskmove": TaskMoveDoc{}, "stop": StopDoc{},
 }
 
 // readers read each format's example source into its Go type.
@@ -63,6 +63,7 @@ var readers = map[string]func([]byte) (any, error){
 	"bugs":      func(b []byte) (any, error) { return ReadBugs(b) },
 	"buglist":   func(b []byte) (any, error) { return ReadBugList(b) },
 	"taskmove":  func(b []byte) (any, error) { return ReadTaskMoveDoc(b) },
+	"stop":      func(b []byte) (any, error) { return ReadStopDoc(b) },
 }
 
 func example(t *testing.T, file string) []byte {
