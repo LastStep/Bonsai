@@ -5,13 +5,15 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6047 | Bonsai's own repo on base 1.3.0 and workflow 1.2.0, the lock written by Bonsai 1.2.0 | todo | light | | |
+| T-6046 | base 1.3.0 and workflow 1.2.0 ready to tag: their pins, the pack template and the install page at the published Bonsai 1.2.0 | done | light | 2026-12-22 | 2026-12-22 |
 | T-6045 | 1.2.0 stage 5: the packs' text, docs, reference page, CHANGELOG and release notes; base 1.3.0 | done | | 2026-12-22 | 2026-12-22 |
 | T-6044 | 1.2.0 stage 4: bonsai stop <task> and --agent <id>, held by the guard at the next tool call, never the person's own session | done | | 2026-12-21 | 2026-12-22 |
 | T-6043 | 1.2.0 stage 3: bonsai task move and bonsai task lane, chat and request forms, the guard holds task lines in every mode | done | | 2026-12-21 | 2026-12-22 |
 | T-6042 | 1.2.0 stage 2: bonsai check finds the task mistakes the plan lists (five findings, three warnings, two unchecked warnings) | done | | 2026-12-21 | 2026-12-22 |
 | T-6041 | 1.2.0 stage 1: status --json lists each label's definitions and the move rules (formats set 15) | done | | 2026-12-21 | 2026-12-22 |
 | T-6040 | Bonsai's own repo on base 1.2.0 (bonsai.priority); bonsai.yaml's comment says five labels | done | light | 2026-12-21 | 2026-12-21 |
-| T-6039 | Bonsai 1.2.0: bonsai task move, the move rules and label definitions in status --json, seven task checks, bonsai stop | approved | full | | |
+| T-6039 | Bonsai 1.2.0: bonsai task move, the move rules and label definitions in status --json, seven task checks, bonsai stop | done | full | 2026-12-21 | 2026-12-22 |
 | T-6038 | The studio's asks of 21 Dec on task moves and the Work board: one verdict per question (1 to 6), for the director | done | light | 2026-12-21 | 2026-12-21 |
 | T-6037 | bonsai.priority: a fifth label in base (now, next, later, parked; agents set it), for base 1.2.0 | done | light | 2026-12-21 | 2026-12-21 |
 | T-6036 | Bonsai's own repo on base 1.1.1 | done | light | 2026-12-14 | 2026-12-21 |
