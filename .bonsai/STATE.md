@@ -17,13 +17,14 @@ Rewritten, never appended (`base:state`). Last rewritten 22 Dec 2026 (the direct
   read back; installed by the director in WSL and on Windows. The way back: `get-bonsai.sh 1.1.1`, `-Version 1.1.1`.
 - **The packs** (`T-6046`, done): `base-v1.3.0` at `084e6273`, the workflow repo's `v1.2.0` at `180efede`, tagged by the
   director.
-- **Bonsai's own repo on both** (`T-6047`, running): `2668b371`. Open: the director restarts the session here, then `bonsai
-  update` installs the plugins (marketplace `bonsai-bonsai-86c9c7ef`), `/reload-plugins`; CI on the commit; the old
-  marketplaces `bonsai-bonsai-91f717db`, `cc9fd1fd` and `57c7dc9a` can go once nothing uses them.
-- **Next:** the other projects by `bonsai pack set --all` (the studio, ZEN, ZenGarden-AI-API, LinkSink), each on the
-  director's word; the floors raised (go_tests 5456, go_tests_tagged 2565 at `3ce3dd9f`).
+- **Every linked project on them:** Bonsai's own repo (`T-6047`, done, `2668b371`, both plugins installed and loaded by a
+  restarted session) and, by the director, ZEN, the studio, ZenGarden-AI-API and LinkSink. The marketplaces
+  `bonsai-bonsai-91f717db`, `cc9fd1fd` and `57c7dc9a` can go once nothing uses them (a person's step).
+- **The floors** (`T-6048`, done): go_tests **5456**, go_tests_tagged **2565**, at `3c2c5dfc`, CI green.
+- **Nothing is running.** Next is the director's to choose; the open bugs are in `records/bugs.md`.
 - **Filed, open:** BUG-160 (GNU parallel unread by the guard), 161 (PowerShell `env X=1 bonsai`, not reproduced), 162 (a
-  secret in `--why` reaches the task file), 163 (first calls side by side judged by the role's default budget).
+  secret in `--why` reaches the task file), 163 (first calls side by side judged by the role's default budget), 164 (rung 0's
+  reason in command mode).
 - **bonsai.priority** (`T-6037`, done) is in base 1.2.0 (`base-v1.2.0` at `51beae88`); Bonsai's own repo is on it (`T-6040`).
 - **Not this session's:** an untracked design note on pi work in design/.
 

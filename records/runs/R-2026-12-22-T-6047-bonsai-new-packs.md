@@ -5,9 +5,9 @@ task: T-6047
 role: orchestrator
 model: opus
 started: 2026-12-22 07:35
-finished: null
-outcome: running
-commits: []
+finished: 2026-12-22 08:21
+outcome: merged
+commits: ["2668b371"]
 labels: {}
 ---
 
@@ -32,6 +32,8 @@ labels: {}
   Words only, true over 72 rung 0 cases old against new; no test weaker. So all of 1.2.0 as tagged has now been seen by
   a verifier. BUG-164 filed from its note. The other four projects previewed (`pack set --all --json`): no loosening, no
   code, no hook line, no conflict in any; the commands are with the director.
+- **2026-12-22 08:21** CI and CodeQL green on `ee7a6055` (holds `2668b371`), both windows jobs. The director moved the other four projects (ZEN, the studio, ZenGarden-AI-API, LinkSink): each read back at base-v1.3.0 and v1.2.0, committed, `bonsai check` no findings. Done.
 
 ## Processes left running
 
+none (the CI waits ended; no agent running).
