@@ -16,6 +16,7 @@ to install.
 | **Formats** | A task, a run report, a log line and a question to you each have one fixed shape, so a person and a program read them the same way | `bonsai check --schema bonsai.task` |
 | **Packs** | Roles, lanes, templates and protocols, delivered to Claude Code as plugins at a locked commit | `bonsai update` |
 | **The guard** | Judges every edit and shell command an agent makes; it refuses a change to a protected file with the reason, the next step and the rule | `bonsai status` (the paths only a person changes) |
+| **Task moves and stop** | A task's status changes by `bonsai task move`, which holds the move rules and logs who made it; a person halts a task's agents with `bonsai stop` (from 1.2.0) | `bonsai task move --help` |
 | **The recorder** | Keeps a log of each session in `.bonsai/local/log/`: prompts, tool calls, the guard's decisions | `bonsai logs` |
 | **The ladder** | Runs your project's checks, cheapest first, and writes the proof a session needs before it may end | `bonsai ladder --task T-0001` |
 
@@ -167,7 +168,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    format: bonsai.task/1
    id: T-0001
    title: First proof
-   status: running
+   status: todo
    lane: null
    done_when:
      - "README.md holds a line"
@@ -185,6 +186,9 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    # First proof
    ```
 
+   Start it: in a terminal of your own, `bonsai task move T-0001 running --yes` (from Bonsai 1.2.0, the one way a task's
+   status changes; on 1.1.1, edit the `status:` line instead).
+
    Run `bonsai check --write` once more: it clears the warning that the tables lag behind the new task. Commit
    everything (`git add -A && git commit -m "first rung"`: a climb needs a clean tree), then climb:
 
@@ -201,7 +205,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    > cannot accept looser checks for itself.
 
    To have the ladder hold Claude Code to the work, start it with the task named (its `status` must read `running`,
-   as the template above has it, or the stop gate finds no task to hold): `BONSAI_TASK=T-0001 claude`. Each
+   as the step above leaves it, or the stop gate finds no task to hold): `BONSAI_TASK=T-0001 claude`. Each
    time the session tries to end, its stop gate sends it back with what is missing, until a run report for the task
    is in `work/runs/` (`R-<YYYY-MM-DD>-T-0001.md`; `bonsai check --schema bonsai.run`) and the task's climb is green
    at the commit it ends on, with nothing uncommitted. Claude Code lets a turn end after eight blocks in a row; each
@@ -223,8 +227,8 @@ and the showcase.
 
 ## What it is not
 
-Bonsai applies no action: it never moves a task, applies an approval or starts an agent. It has no daemon, no network
-service, no terminal UI and no screens of its own: dashboards, notifications and deploys are its users' to build.
+Bonsai applies no action on its own: a task moves only when someone runs `bonsai task move`, and it never approves,
+lands work or starts an agent. It has no daemon, no network service, no terminal UI and no screens of its own: dashboards, notifications and deploys are its users' to build.
 
 ## More
 
