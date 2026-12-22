@@ -9,6 +9,7 @@ Generated from the bug files; never edit by hand. To file a bug or move one: bon
 
 | Bug | Title | Area | Where | Found by | Fixed in | Task | Closed | Why |
 |---|---|---|---|---|---|---|---|---|
+| BUG-164 | In command mode rung 0 says the status command makes a change it does not make: a task's body edit on a branch, a file that fails its format | rung0 | | | | | | |
 | BUG-163 | Parallel first calls that beat a brief's tie are judged by the role's default budget, and can mark the new window spent | guard | | | | | | |
 | BUG-162 | bonsai task move <id> blocked --why writes a secret into blocked_by as given (the log redacts it) | task | | | | | | |
 | BUG-161 | Through the PowerShell tool, env X=1 bonsai <person command> --yes passes the guard | guard | | | | | | |

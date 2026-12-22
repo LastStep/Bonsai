@@ -23,6 +23,15 @@ labels: {}
   `written_by` 1.2.0, so the date check starts at this commit. `bonsai check` no findings; `go vet` and `go test ./...`
   exit 0 (37 packages). Committed `2668b371`. Plugins waiting: the marketplace is now `bonsai-bonsai-86c9c7ef`, registered by
   the next Claude Code session in this checkout; then `bonsai update` installs them and `/reload-plugins` loads them.
+- **2026-12-22 07:39** The director restarted the session. `bonsai update`: nothing to change, both plugins installed at `084e6273`
+  and `180efede` (marketplace `bonsai-bonsai-86c9c7ef`); `claude plugin list` reads both enabled. Loaded for real: this
+  session's `workflow:orchestrate` and base's skill list carry the new text (`bonsai task move`).
+- **2026-12-22 07:39** That skill's rule "land only what a verifier saw" was not kept for 1.2.0: `0210c88b..3ce3dd9f` (4 commits)
+  landed on the orchestrator's read (T-6045's report says so). A fresh verifier briefed on that diff, after the fact.
+- **2026-12-22 07:44** verifier@T-6045 `M-2026-12-22-4dbfdb3a` (opus; brief `M-2026-12-22-152e20e5`): PASS on `0210c88b..3ce3dd9f`.
+  Words only, true over 72 rung 0 cases old against new; no test weaker. So all of 1.2.0 as tagged has now been seen by
+  a verifier. BUG-164 filed from its note. The other four projects previewed (`pack set --all --json`): no loosening, no
+  code, no hook line, no conflict in any; the commands are with the director.
 
 ## Processes left running
 
