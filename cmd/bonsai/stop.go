@@ -36,10 +36,11 @@ var haltWord = &Word{
 	Summary: "halt a task's agents, or one agent (a person's command)",
 	Args:    "<task> [flags]",
 	About: `It stops every session started for the task (BONSAI_TASK names it) with the agents inside it, and every agent whose
-brief is to <role>@<task>, or with --agent the one agent of that id. From its next tool call a stopped agent is refused everything but its report, reading its brief and
-the hand-back, with your words, until you lift the stop; its session may end without a green ladder. The session you
-talk to is not stopped, unless you started it with BONSAI_TASK set to that task. The session that
-briefed a stopped agent goes on. An agent that tied no brief is stopped by its id: bonsai agents --json lists them.
+brief is to <role>@<task>, or with --agent the one agent of that id. From its next tool call a stopped agent is
+refused everything but its report, reading its brief and the hand-back, with your words, until you lift the stop;
+its session may end without a green ladder. The session you talk to is not stopped, unless you started it with
+BONSAI_TASK set to that task. The session that briefed a stopped agent goes on. An agent that tied no brief is
+stopped by its id: bonsai agents --json lists them.
 `,
 	Flags: []Flag{
 		{Name: "--agent", Value: "ID", Help: "stop (or with --clear, free) the one agent of this id, in place of a task"},

@@ -36,8 +36,8 @@ type Options struct {
 	// Second runs the guard as its second line (bonsai hook guard --second; engine.SecondCommand, where the lock declares
 	// roles): on every tool the first line does not match, it refuses only past an agent's budget (budget-spent), a
 	// Skill that forks into a type its caller may not call (call-refused, skill.go) and a call a person's stop holds
-	// (stopped, stopped.go), and lets the call through on any
-	// fault of its own (second-line-fault), as its line does while bonsai is missing.
+	// (stopped, stopped.go), and lets the call through on any fault of its own (second-line-fault), as its line does while
+	// bonsai is missing.
 	Second bool
 }
 
