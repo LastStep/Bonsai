@@ -139,8 +139,8 @@ written, `log-failed`, keeps no record, and its word is printed only). Act on th
   same place (`<place> message --show <id>`, or a Read of its file). With no address (no brief tied to you), every
   call is refused and your last reply is your report. A call the guard cannot count is refused the same way: try it
   once more, else report.
-- `stopped`, `stopped-unreadable`: a person stopped your task or you (`bonsai stop`), their words in the refusal.
-  Report by its `next.do`, end the turn; a named session may stop (`stop-by-person`). Only they lift it.
+- `stopped`, `stopped-unreadable`: a person stopped your task or you (`bonsai stop`), their words in it.
+  Report by its `next.do`, end the turn; a named session may stop (`stop-by-person`). Only they lift it; stopped time counts against your budget.
 - `call-refused`: hand the work back to your caller in your report, naming what is left.
 - `role-writes-nothing`: your role changes nothing; put the change in your report.
 - `bonsai-files` (on a shell line): Bonsai's own files (`.bonsai/local/`, the lock, the tables, Bonsai's home) are
