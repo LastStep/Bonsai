@@ -295,6 +295,9 @@ func whose(n guard.NamedGrants) string {
 	return "no named task (nothing granted)"
 }
 
+// commandMakes is what clears a change that only command mode refuses.
+const commandMakes = "a revert: in command mode the workspace's status command makes this change"
+
 // refusal gives a refused change its reason and what clears it.
 func refusal(p string, d guard.Decision, n guard.NamedGrants) Refusal {
 	why := d.Why
@@ -316,9 +319,19 @@ func refusal(p string, d guard.Decision, n guard.NamedGrants) Refusal {
 		r.Needs = "a person's grant in " + task + " bonsai.allows, or a revert"
 	case guard.RuleNeverGranted, guard.RuleBonsaiFiles:
 		r.Needs = "a revert: no grant opens it"
-	case guard.RuleTaskOutsideMain, guard.RuleStatusLine, guard.RuleLaneLine, guard.RuleGrantPersonOnly,
-		guard.RuleOutsideLabel, guard.RuleBadFormat:
-		r.Needs = "a revert: in command mode the workspace's status command makes this change"
+	case guard.RuleStatusLine, guard.RuleLaneLine:
+		// A task's two lines and a bug's status line are held in every mode; a pack document's status line, the rest
+		// of the status-line cases, is command mode's.
+		switch {
+		case d.Task:
+			r.Needs = "a revert: a task's status and lane lines change only by bonsai task move and bonsai task lane, in the main checkout"
+		case d.Bug:
+			r.Needs = "a revert: a bug's status changes only by bonsai bug, in the main checkout"
+		default:
+			r.Needs = commandMakes
+		}
+	case guard.RuleTaskOutsideMain, guard.RuleGrantPersonOnly, guard.RuleOutsideLabel, guard.RuleBadFormat:
+		r.Needs = commandMakes
 	default:
 		r.Needs = d.Next
 	}

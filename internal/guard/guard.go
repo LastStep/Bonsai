@@ -76,7 +76,8 @@ type Decision struct {
 	Target string // the path judged, relative to the project its record goes in, forward slashes; "" for none
 	Why    string // a refusal's reason, said first (spec §7); ASCII
 	Next   string // a refusal's next step (spec §3: every refusal names one); ASCII
-	Task   bool   // a refusal by command mode's tripwires (trip) of a change to one of Bonsai's task files: rung 0 words its next step by it
+	Task   bool   // a refusal of a change to one of Bonsai's task files (taskLines, or command mode's tripwires): rung 0 words its next step by it
+	Bug    bool   // a refusal of a change to a bug file's status line (bugStatus): rung 0 words its next step by it
 }
 
 func allow(rule, target string) Decision {

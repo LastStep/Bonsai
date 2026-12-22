@@ -98,6 +98,7 @@ func (j *judge) tripTask(c change, x judged, rule, why, next string) Decision {
 	d := deny(rule, fmt.Sprintf("%s of %s refused: a task's status and lane change only by bonsai task move and bonsai task "+
 		"lane, in every project and whatever status_writes reads, and %s", c.tool, shown, why), next)
 	d.Target = target(j.recordIn(x.chain), []string{x.abs})
+	d.Task = true
 	return d
 }
 

@@ -373,6 +373,7 @@ func (j *judge) tripBug(c change, x judged, why string) Decision {
 	d := deny(RuleStatusLine, fmt.Sprintf("%s of %s refused: a bug's status changes only by bonsai bug, in every project "+
 		"and whatever status_writes reads, and %s", c.tool, shown, why), bugNext)
 	d.Target = target(j.recordIn(x.chain), []string{x.abs})
+	d.Bug = true
 	return d
 }
 

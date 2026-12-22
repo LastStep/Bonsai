@@ -15,6 +15,51 @@ import (
 	"github.com/LastStep/Bonsai/internal/workspace"
 )
 
+// The next steps of a refused line: a task's and a bug's commands hold in every mode, a pack document's status line is
+// command mode's.
+const (
+	taskNeeds    = "a revert: a task's status and lane lines change only by bonsai task move and bonsai task lane, in the main checkout"
+	bugNeeds     = "a revert: a bug's status changes only by bonsai bug, in the main checkout"
+	commandNeeds = "a revert: in command mode the workspace's status command makes this change"
+)
+
+func TestTheNextStepOfARefusedLineInEachMode(t *testing.T) {
+	const task, bug = "work/tasks/T-0903-todo.md", "work/bugs/BUG-001.md"
+	for _, mode := range []string{"agents", "command"} {
+		for name, c := range map[string]struct{ path, before, after, want string }{
+			"a task's status": {task, taskMD("T-0903", "todo", ""), taskMD("T-0903", "plan", ""), taskNeeds},
+			"a task's lane": {task, taskMD("T-0903", "todo", ""),
+				strings.Replace(taskMD("T-0903", "todo", ""), "lane: light", "lane: full", 1), taskNeeds},
+			"a bug's status": {bug, bugMD("open"), bugMD("fixed"), bugNeeds},
+		} {
+			t.Run(mode+"/"+name, func(t *testing.T) {
+				f := newProject(t, map[string]string{c.path: c.before})
+				if mode == "command" {
+					md, err := workspace.MachineDir(f.home, f.main)
+					if err != nil {
+						t.Fatal(err)
+					}
+					write(t, md, workspace.MachineSettingsFile, `{"status_writes": "command", "status_command": "studio-move"}`)
+				}
+				wt := f.worktree(t)
+				write(t, wt, c.path, c.after)
+				commit(t, wt, "a hand move")
+				o := f.climb(t, wt, "T-0901")
+				if len(o.Refused) != 1 || o.Refused[0].Needs != c.want {
+					t.Fatalf("refused %+v", o.Refused)
+				}
+			})
+		}
+	}
+	// A pack document's status line, and the refusals only command mode makes.
+	for _, rule := range []string{guard.RuleStatusLine, guard.RuleTaskOutsideMain, guard.RuleGrantPersonOnly,
+		guard.RuleOutsideLabel, guard.RuleBadFormat} {
+		if r := refusal("work/plans/P-0001.md", guard.Decision{Rule: rule}, guard.NamedGrants{}); r.Needs != commandNeeds {
+			t.Errorf("%s: %s", rule, r.Needs)
+		}
+	}
+}
+
 func TestATasksLinesInEveryMode(t *testing.T) {
 	const task = "work/tasks/T-0903-todo.md"
 	t.Run("status on a branch, agents mode", func(t *testing.T) {
@@ -128,7 +173,7 @@ func TestATasksMoveOnTheBaseInCommandMode(t *testing.T) {
 		commit(t, wt, "a hand move")
 		o := f.climb(t, wt, "T-0901")
 		red(t, o, "next: revert each path to the base's copy")
-		if len(o.Refused) != 1 || o.Refused[0].Needs != "a revert: in command mode the workspace's status command makes this change" || o.Revert == "" {
+		if len(o.Refused) != 1 || o.Refused[0].Needs != taskNeeds || o.Revert == "" {
 			t.Errorf("refused %+v, revert %q", o.Refused, o.Revert)
 		}
 	})
