@@ -89,15 +89,24 @@ func Read(main, kind, target string) (*Note, error) {
 	}
 }
 
-func read(main, kind, target string) (*Note, error) {
+// folder reports whether the notes' folder is there, an error where it cannot be told or something else is in its place
+// (asked first: a path under a file reads as not there on Windows).
+func folder(main string) (bool, error) {
 	fi, err := os.Lstat(abs(main, Dir))
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return nil, nil
+		return false, nil
 	case err != nil:
-		return nil, err
+		return false, err
 	case !fi.IsDir():
-		return nil, errors.New("something other than a folder is in the place of " + Dir)
+		return false, errors.New("something other than a folder is in the place of " + Dir)
+	}
+	return true, nil
+}
+
+func read(main, kind, target string) (*Note, error) {
+	if there, err := folder(main); !there {
+		return nil, err
 	}
 	path := abs(main, Path(kind, target))
 	if _, err := os.Lstat(path); errors.Is(err, fs.ErrNotExist) {
@@ -160,6 +169,9 @@ func Write(main string, n Note) error {
 
 // Clear removes a target's note, one that does not read too, and reports whether one was there.
 func Clear(main, kind, target string) (bool, error) {
+	if there, err := folder(main); !there {
+		return false, err
+	}
 	path := abs(main, Path(kind, target))
 	if _, err := os.Lstat(path); errors.Is(err, fs.ErrNotExist) {
 		return false, nil
@@ -172,10 +184,10 @@ func Clear(main, kind, target string) (bool, error) {
 // List gives every note, in its file's name's order, one that does not read with its Fault. A name no note has (a
 // staged file left by a write cut short) is passed over: no reader looks for it.
 func List(main string) ([]Note, error) {
-	entries, err := os.ReadDir(abs(main, Dir))
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+	if there, err := folder(main); !there {
+		return nil, err
 	}
+	entries, err := os.ReadDir(abs(main, Dir))
 	if err != nil {
 		return nil, err
 	}

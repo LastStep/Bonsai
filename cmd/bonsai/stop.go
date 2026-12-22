@@ -104,7 +104,7 @@ func runStop(c *call) int {
 		return c.stopList()
 	}
 	// Whose command it is comes first, so an agent's session is told that whatever else its line holds.
-	if e := personOnly("bonsai stop", "it stops a task's agents, or lifts their stop,", c.line()); e != nil {
+	if e := personOnly("bonsai stop", "it stops a task's agents or lifts their stop", c.line()); e != nil {
 		return c.refuse(e)
 	}
 	kind, target := stops.Task, ""

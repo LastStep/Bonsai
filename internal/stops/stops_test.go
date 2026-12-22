@@ -98,4 +98,7 @@ func TestUnreadableNotes(t *testing.T) {
 	if _, err := List(main); err == nil {
 		t.Error("a file in the folder's place lists as no stop")
 	}
+	if _, err := Clear(main, Task, "T-0901"); err == nil {
+		t.Error("a file in the folder's place clears as no stop")
+	}
 }
