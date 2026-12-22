@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -106,5 +107,40 @@ func TestTaskWordsTheGuardCannotSee(t *testing.T) {
 		if code, s := runs(t, rp, shellAs(rp, "v1", "workflow:verifier", line, false), ChildSessionEnv, "1"); code != 2 {
 			t.Errorf("a verifier, %s: exit %d: %s", line, code, s)
 		}
+	}
+}
+
+// A task file bonsai task cannot move either (conflict markers, no status, a status the kind does not have): the
+// edit that changes its status line is still refused, in both modes, and the next step is a person's repair, never
+// bonsai task and never a shell edit. A task that reads names bonsai task.
+func TestATaskFileThatDoesNotReadIsAPersonsToRepair(t *testing.T) {
+	good := taskText("T-0001", "todo", "light")
+	const task = "work/tasks/T-0001-the-task.md"
+	for _, mode := range []string{"agents", "command"} {
+		for name, broken := range map[string]string{
+			"conflict markers": strings.Replace(good, "status: todo\n", "<<<<<<< ours\nstatus: todo\n=======\nstatus: plan\n>>>>>>> theirs\n", 1),
+			"no status":        strings.Replace(good, "status: todo\n", "", 1),
+			"an empty status":  strings.Replace(good, "status: todo\n", "status:\n", 1),
+			"an unknown one":   strings.Replace(good, "status: todo\n", "status: nowhere\n", 1),
+			"format 0, none":   "---\nid: T-0001\ntitle: An old task\n---\n",
+		} {
+			t.Run(mode+"/"+name, func(t *testing.T) {
+				dir := withTask(t, "todo")
+				if mode == "command" {
+					commandMode(t, dir)
+				}
+				writeFile(t, filepath.Join(dir, filepath.FromSlash(task)), broken)
+				s := wantRule(t, dir, writeOf(dir, task, taskText("T-0001", "running", "light")), RuleStatusLine)
+				_, next, _ := strings.Cut(s, "next: ")
+				if !strings.Contains(next, "a person repairs the file's text, or restores its committed copy") || strings.Contains(next, "bonsai task move") ||
+					strings.Contains(next, "sed") {
+					t.Errorf("the next step: %s", s)
+				}
+			})
+		}
+	}
+	dir := withTask(t, "todo")
+	if s := wantRule(t, dir, writeOf(dir, task, taskText("T-0001", "running", "light")), RuleStatusLine); !strings.Contains(s, "next: "+taskNext) {
+		t.Errorf("a task that reads: %s", s)
 	}
 }

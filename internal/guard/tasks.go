@@ -8,8 +8,12 @@ package guard
 //     task file (Bonsai's task kind, in the task folder) that changes its status line (status-line) or its lane line
 //     (lane-line) is refused and names the command; a new task file made by hand starts at todo, the kind's first
 //     status. What the change leaves unknown (a delete or move, a NotebookEdit, an old_string not in the file) refuses
-//     a task file that has a status line. Task files already on disk are judged only when edited. Rung 0 on the base
-//     branch (onBase) does not judge it: the main checkout's task files are where bonsai task writes, each move logged.
+//     a task file that has a status line. Task files already on disk are judged only when edited. A task file bonsai
+//     task cannot move either (it does not read, or its status is none of the kind's) is refused the same, and its next
+//     step is a person's (taskRepair). Rung 0 on the base branch (onBase) is not judged by this rule: the main
+//     checkout's task files are where bonsai task writes, each move logged. In agents mode, then, rung 0 passes a move
+//     there; in command mode the tripwires that follow (tripwire.go) still refuse one until it is committed (and, where
+//     the base has an upstream, pushed), and rung 0's next step says so, never to undo it (internal/rung0).
 //     A shell write onto a status line (sed) is not judged (a shell write, question A); bonsai check's history checks
 //     catch a forbidden move after the fact.
 //   - taskPersonForm: a subagent's call (its hook payload carries agent_id: an unnamed subagent shares its session's
@@ -35,6 +39,20 @@ import (
 const taskNext = "move the task with bonsai task move <id> <status> (its lane: bonsai task lane <id> <lane>), make a new " +
 	"task file at status todo, and keep a hand edit to the file's other lines"
 
+// taskRepair is that next step where bonsai task cannot move the task either (taskStep).
+const taskRepair = "tell the person: a person repairs the file's text, or restores its committed copy if that one reads; " +
+	"bonsai task cannot move a task whose file or status does not read"
+
+// taskStep is the next step of a refusal over a task file that held before: bonsai task, where it can move the task,
+// else a person's repair (conflict markers, a missing status, one the kind does not have).
+func taskStep(before []byte) string {
+	t, err := workspace.ReadTask(before)
+	if err != nil || !listHas(bonsaiDocKinds()["task"].Statuses, t.Status) {
+		return taskRepair
+	}
+	return taskNext
+}
+
 // taskLines is the task's status- and lane-line rule (this file's comment), in every mode.
 func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 	if j.onBase {
@@ -44,41 +62,41 @@ func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 	exists := err == nil
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return j.tripTask(c, x, RuleStatusLine, "the guard cannot read the task file ("+oneLine(err.Error())+"), so it cannot "+
-			"tell whether the change keeps its status and lane lines"), false
+			"tell whether the change keeps its status and lane lines", taskRepair), false
 	}
 	after, known := afterOf(c.in, before, exists)
 	if !known {
 		if exists && readDoc(before).hasStatus {
 			return j.tripTask(c, x, RuleStatusLine, "the guard cannot tell what the change leaves in the task's status line (a "+
-				"delete or move, a NotebookEdit, or an old_string not in the file as written)"), false
+				"delete or move, a NotebookEdit, or an old_string not in the file as written)", taskStep(before)), false
 		}
 		return Decision{}, true
 	}
 	af := readDoc(after)
 	if !exists {
 		if first := bonsaiDocKinds()["task"].Statuses; af.hasStatus && len(first) > 0 && af.status != first[0] {
-			return j.tripTask(c, x, RuleStatusLine, fmt.Sprintf("a new task starts at %s, not %s", quote(first[0], 40), quote(af.status, 40))), false
+			return j.tripTask(c, x, RuleStatusLine, fmt.Sprintf("a new task starts at %s, not %s", quote(first[0], 40), quote(af.status, 40)), taskNext), false
 		}
 		return Decision{}, true
 	}
 	bf := readDoc(before)
 	if bf.status != af.status {
-		return j.tripTask(c, x, RuleStatusLine, fmt.Sprintf("it changes the task's status line (%s to %s)", quote(bf.status, 40), quote(af.status, 40))), false
+		return j.tripTask(c, x, RuleStatusLine, fmt.Sprintf("it changes the task's status line (%s to %s)", quote(bf.status, 40), quote(af.status, 40)), taskStep(before)), false
 	}
 	if bf.lane != af.lane {
-		return j.tripTask(c, x, RuleLaneLine, fmt.Sprintf("it changes the task's lane line (%s to %s)", quote(bf.lane, 40), quote(af.lane, 40))), false
+		return j.tripTask(c, x, RuleLaneLine, fmt.Sprintf("it changes the task's lane line (%s to %s)", quote(bf.lane, 40), quote(af.lane, 40)), taskStep(before)), false
 	}
 	return Decision{}, true
 }
 
-// tripTask is the refusal of a task's status or lane line: in every mode.
-func (j *judge) tripTask(c change, x judged, rule, why string) Decision {
+// tripTask is the refusal of a task's status or lane line: in every mode, with its next step.
+func (j *judge) tripTask(c change, x judged, rule, why, next string) Decision {
 	shown := quote(x.rel, 120)
 	if len(x.chain) > 1 {
 		shown += " (in the project " + quote(filepath.Base(strings.ReplaceAll(x.p.root, `\`, "/")), 60) + ")"
 	}
 	d := deny(rule, fmt.Sprintf("%s of %s refused: a task's status and lane change only by bonsai task move and bonsai task "+
-		"lane, in every project and whatever status_writes reads, and %s", c.tool, shown, why), taskNext)
+		"lane, in every project and whatever status_writes reads, and %s", c.tool, shown, why), next)
 	d.Target = target(j.recordIn(x.chain), []string{x.abs})
 	return d
 }
