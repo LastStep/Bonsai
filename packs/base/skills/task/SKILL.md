@@ -1,6 +1,6 @@
 ---
 name: task
-description: "The task template (bonsai.task/1): every field of a task, its allowed values, Bonsai's five labels and the template to copy. Use it to write a new task, or to check one."
+description: "The task template (bonsai.task/1): every field of a task, its allowed values, Bonsai's five labels, how its status and lane move (bonsai task move, bonsai task lane) and the template to copy. Use it to write, check or move a task."
 ---
 
 # The task template
@@ -9,8 +9,8 @@ A task is one unit of work: what it is, where it stands, and when it is done. It
 `bonsai.task/1`: a frontmatter of fields, then a body for whoever starts on it cold. Bonsai reads tasks for its checks,
 its guard (what a running task may change), the ladder (what proves it done) and its tables.
 
-**When to use this skill.** Before writing a new task, and to check one: every field below, each value one it allows.
-The same fields and values are printed by `bonsai check --schema bonsai.task`.
+**When to use this skill.** Before writing a new task, to check one (every field below, each value one it allows), and
+to move one ("Moving a task", below). The same fields and values are printed by `bonsai check --schema bonsai.task`.
 
 **Where it goes.** One file per task in the folder `bonsai.yaml` names under `documents.task` (`bonsai status --json`
 lists it under `documents`), named `<id>-<slug>.md`: `T-0042-dark-mode.md`. Copy the template below, fill every field
@@ -24,14 +24,14 @@ yet is written `null` or `[]`, never left out.
 | `format` | The format and its version, always the first line; its comment points back to these docs | `bonsai.task/1` | `bonsai.task/1` |
 | `id` | The task's id, unique in the project; written plain, never quoted; the file's name starts with it | `T-` and 4 to 6 digits, the pattern `^T-[0-9]{4,6}$` | `T-0042` |
 | `title` | What gets built, in one line | text, one line | `Add a dark mode switch to the settings page` |
-| `status` | Where the task stands; a new task starts at `todo`. Who makes each move is the project's: where `bonsai status --json` reads `status_writes: command`, a move goes through its `status_command`; otherwise an agent edits this line, making only the moves agents may make. The line carries no comment | `todo`, `plan`, `approved`, `running`, `verify`, `done`, `blocked`, `cut` | `todo` |
-| `lane` | The task's lane, where a linked pack defines lanes (a lane decides which moves are a person's) | a lane a linked pack defines (`bonsai status --json` lists them), or `null` where none does | `null` |
+| `status` | Where the task stands. A new task file starts at `todo`; after that only `bonsai task move` changes this line, in every project (the guard refuses a hand edit: "Moving a task", below). The line carries no comment | `todo`, `plan`, `approved`, `running`, `verify`, `done`, `blocked`, `cut` | `todo` |
+| `lane` | The task's lane, where a linked pack defines lanes (a lane decides which moves are a person's). Set when the file is written; after that only `bonsai task lane` changes it | a lane a linked pack defines (`bonsai status --json` lists them), or `null` where none does | `null` |
 | `done_when` | Checkable statements a verifier can test without having built the work | a list of text, each quoted; `[]` until written | `["The settings page shows a dark mode switch"]` |
 | `depends_on` | Tasks that must be done first, by id | a list of task ids; `[]` for none | `[T-0041]` |
-| `blocked_by` | What blocks the task, in one sentence, while its status is `blocked` | text, or `null` otherwise | `null` |
+| `blocked_by` | What blocks the task, in one sentence, while its status is `blocked`: a move to `blocked` fills it from `--why`, a move out empties it | text, or `null` otherwise | `null` |
 | `created` | The day the task was written, the UTC day from `bonsai now --day` | a date, `YYYY-MM-DD` | `2026-10-15` |
-| `started` | The day work started, set when the task first reads `running`: the UTC day, from `bonsai now --day` | a date, or `null` before | `null` |
-| `finished` | The day the task reached `done` or `cut`: the UTC day, from `bonsai now --day` | a date, or `null` before | `null` |
+| `started` | The day work started, the UTC day: a move into `running` or `verify` sets it when it is empty | a date, or `null` before | `null` |
+| `finished` | The day the task reached `done` or `cut`, the UTC day: that move sets it | a date, or `null` before | `null` |
 | `labels` | Everything else, by label name: Bonsai's five below, and any label a linked pack defines (the block in `CLAUDE.md` lists each with its kind) | a mapping of label names to values; `{}` for none | as in the template |
 | `labels.bonsai.branch` | The branch the task is built on | text matching `^[A-Za-z0-9._/-]{1,100}$`; leave the label out to build on the base branch (an empty or null value is a check finding) | `t0042-dark-mode` |
 | `labels.bonsai.priority` | What matters most on this task. `now`: what matters most; `next`: after `now`; `later`: the rest; `parked`: the person paused it on purpose (it is not blocked and not idle, and nothing should ask the person about it). Leaving it out reads as `later`. Agents may set it; no check holds a `running` task off `parked` | one of `now`, `next`, `later`, `parked`; leave the label out for `later` (an empty or null value is a check finding) | `next` |
@@ -80,6 +80,41 @@ What it leaves alone on purpose, above all anything nearby that a builder would 
 
 Anything learnt that the next agent would otherwise find out again. Added to as the work goes.
 ```
+
+## Moving a task
+
+`bonsai task move <id> <status>` and `bonsai task lane <id> <lane|none>` are the one way a task's status and lane
+change, with or without a studio. Without `--yes` each prints its preview (the move, whose it is, what it needs, each
+field before and after, a fingerprint) and writes nothing; `--yes` writes the main checkout's file, wherever it runs,
+and logs who made it. It never commits: commit the file after. `bonsai task move --help` lists every flag, and
+`bonsai status --json` every move (`moves`).
+
+```sh
+bonsai task move T-0042 running --from approved --by orchestrator --yes --json
+bonsai task move T-0042 blocked --why "The schema change waits on the person" --by orchestrator --yes --json
+bonsai task lane T-0042 full --by orchestrator --yes --json
+```
+
+`--from` refuses a task that no longer reads what you read (`stale-status`), `--expect <fingerprint>` a move that
+changed since its preview (`plan-changed`). `--by` is your address (`role@task`, or a role), needed to write where the
+session names none.
+
+- **An agent's moves:** any move between the open statuses (`todo`, `plan`, `approved`, `running`, `verify`, `blocked`)
+  but into `approved`, to `done` in a lane an agent closes or with no lane, and to a stricter lane.
+- **A person's moves:** to `approved`, to `done` in a lane a person closes, to `cut`, and to a looser or equally strict
+  lane (none is the loosest). `bonsai task` refuses them in an agent's session (`person-only`), where it prints the
+  preview and fingerprint: hand the person the line.
+- **Refused for everyone:** a move out of `done` or `cut` (`transition`); `blocked` with no `--why` (`why-needed`); in a
+  lane that needs approval first, `running`, `verify` or `done` for a task not `approved` since it last read `todo` or
+  `plan` (`approve-first`, judged from git history, so commit each move).
+- **A move the person gave in chat** is for the session they talk to alone (with a
+  team of roles, the orchestrator):
+  `bonsai task move <id> <status> --via chat --words "<their words>" --yes`, their words as they said them, logged with
+  the move. It is refused in a session started for a task (`chat-in-task`) and by the guard from a subagent.
+- **A lane made stricter** on a task already running: move it back to `plan` first, so its approval is judged as the
+  new lane asks.
+- **Left over after leaving `blocked`:** a `blocked_by` written as a list (an old format 0 file) stays as it was, and
+  `bonsai check` does not name it: empty it by hand.
 
 **Before you finish:** every field in the table is in the frontmatter, in the template's order; `id` is new in the
 folder and starts the file's name; each `done_when` line can be checked by someone who did not build the work; and

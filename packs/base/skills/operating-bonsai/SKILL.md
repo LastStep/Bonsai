@@ -1,6 +1,6 @@
 ---
 name: operating-bonsai
-description: "How an agent runs Bonsai unattended, every refusal by its next step. Open it before you run any bonsai command: read status, act on a bonsai check finding, prove a task with bonsai ladder, ask the person, brief or report to another agent, and whenever Bonsai or its guard refuses anything. Linking, updating, editing bonsai.yaml and status moves are in base:operating-setup."
+description: "How an agent runs Bonsai unattended, every refusal by its next step. Open it before you run any bonsai command: read status, act on a bonsai check finding, prove a task with bonsai ladder, ask the person, brief or report to another agent, and whenever Bonsai or its guard refuses anything. Linking, updating and editing bonsai.yaml are in base:operating-setup."
 ---
 
 <!-- skills/operating-bonsai/SKILL.md (base:operating-bonsai): the core every agent reads before any bonsai call; no
@@ -11,7 +11,7 @@ table, each to its size, and every word of the table to one of them. -->
 
 # Operating Bonsai
 
-This is the core, read before any `bonsai` call. Linking, updating, editing `bonsai.yaml` and status moves are in
+This is the core, read before any `bonsai` call. Linking, updating and editing `bonsai.yaml` are in
 `base:operating-setup`; open it for those. This skill describes the `bonsai` of base's pinned commit; the copy you
 run describes itself:
 

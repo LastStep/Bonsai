@@ -1,6 +1,6 @@
 ---
 name: operating-setup
-description: "How an agent links, updates and sets up a project with Bonsai unattended. Open it before you run bonsai init or bonsai update, edit bonsai.yaml, change a pack's version, move a task's status where status_command is set, or change what this machine is set up with. Everything else an agent does with Bonsai is in base:operating-bonsai."
+description: "How an agent links, updates and sets up a project with Bonsai unattended. Open it before you run bonsai init or bonsai update, edit bonsai.yaml, change a pack's version, work where status_command is set, or change what this machine is set up with. Everything else an agent does with Bonsai is in base:operating-bonsai."
 ---
 
 <!-- skills/operating-setup/SKILL.md (base:operating-setup): the second half of the operating skills; no template, and
@@ -37,6 +37,8 @@ guard and the person's gates are there, and what follows assumes them. The `bons
   the person's: pass `--yes` only where their word already covers what the preview shows (a task or plan they
   approved, their yes to the line handed over); else hand the preview over. On Windows the person opens a Claude Code
   session before an update that installs a plugin (a fresh login).
+- **After the person installs a newer `bonsai`**, an update also writes the lock when an older `bonsai` wrote it, with
+  nothing else to change: commit it. `check`'s date check on tasks starts at that commit.
 - **Exit 5** (`conflicts`): `--keep <path>` when the project's edit should win, `--adopt <path>` when the pack's
   should; ask when unsure.
 - **Exit 4 with "Runs code"** (`needs-allow-exec`): consent to code is never your own choice. Where a studio manages
@@ -91,8 +93,8 @@ removes it, once no other checkout uses it.
 In every mode a task's status and lane change only by `bonsai task move` and `bonsai task lane` (`base:operating-bonsai`,
 Tasks): the guard refuses a hand edit of either line (`status-line`, `lane-line`) and a new task file at any status but
 `todo`. Under `status_writes: command` (a studio manages the project) it also refuses a task file outside the main
-checkout (`task-outside-main`) and a person-only path put into `bonsai.allows` (`grant-person-only`): a grant is the
-command `status_command` names.
+checkout (`task-outside-main`), a person-only path put into `bonsai.allows` (`grant-person-only`: a grant is the
+studio's write) and a hand edit of a pack document's status line, which `status_command` moves.
 
 ## This machine's settings and attached labels
 
