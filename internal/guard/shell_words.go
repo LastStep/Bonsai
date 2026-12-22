@@ -2013,23 +2013,29 @@ func delCmdRen(r *delRun, x delExec, words []shWord) []delAct {
 
 // delHoldsBonsai gives the kind of refused bonsai call a text the check cannot split holds, "" for none: "home" for
 // bonsai settings set and bonsai labels attach or detach (always refused), "person-only" for bonsai pack remove (a
-// person's command no grant opens: commands.go's ownPerson), "person" for bonsai with --allow-exec or unlink (a
+// person's command no grant opens: commands.go's ownPerson), "stop" for bonsai stop (the same), "person" for bonsai with --allow-exec or unlink (a
 // person's step). Words are cut and matched as delHoldsWord cuts them.
 func delHoldsBonsai(s string) string {
 	low := strings.ToLower(s)
 	toks := strings.FieldsFunc(low, func(c rune) bool {
 		return !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || strings.ContainsRune("._-/\\:", c) || c >= 0x80)
 	})
-	seen, kind := false, ""
+	seen, first, kind := false, false, "" // first: the next word is the call's command word
 	for k, t := range toks {
 		if delBonsai(t) {
-			seen = true
+			seen, first = true, true
 			continue
 		}
 		if !seen {
 			continue
 		}
+		word := first && !strings.HasPrefix(t, "-")
+		if word {
+			first = false
+		}
 		switch {
+		case word && t == "stop":
+			return "stop"
 		case t == "settings" && k+1 < len(toks) && toks[k+1] == "set", t == "labels":
 			return "home"
 		case k+1 < len(toks) && personSub(t, toks[k+1]):
@@ -2052,6 +2058,11 @@ func (r *delRun) unsplitBonsai(kind string) {
 	if kind == "person-only" {
 		r.refuse(deny(RulePersonCommand, r.tool+" refused: the command line holds bonsai pack remove, and the check cannot "+
 			"split it; taking a pack out is a person's command that no task's grant opens", personNext))
+		return
+	}
+	if kind == "stop" {
+		r.refuse(deny(RulePersonCommand, r.tool+" refused: the command line holds bonsai stop, and the check cannot split "+
+			"it; stopping agents, or lifting a stop, is a person's command that no task's grant opens", personNext))
 		return
 	}
 	r.envStep("holds a bonsai call with --allow-exec or unlink that the check cannot split")

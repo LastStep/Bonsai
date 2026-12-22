@@ -64,6 +64,10 @@ const (
 	RuleRolesFromFiles    = "roles-from-files"
 	RuleSecondLineFault   = "second-line-fault"
 
+	// A person's stop (stopped.go; bonsai stop).
+	RuleStopped           = "stopped"
+	RuleStoppedUnreadable = "stopped-unreadable"
+
 	// When the guard cannot read or decide.
 	RuleBadInput  = "bad-input"
 	RuleBadGlob   = "bad-glob"
@@ -99,6 +103,7 @@ const (
 	RuleStopRungNotGreen      = "stop-rung-not-green"
 	RuleStopProven            = "stop-proven"
 	RuleStopBudget            = "stop-budget"
+	RuleStopByPerson          = "stop-by-person"
 )
 
 // Rule is one row of the rules table.
@@ -165,7 +170,7 @@ var Rules = []Rule{
 	{RulePersonCommand, false, "bonsai with --allow-exec, bonsai unlink, or a line that unsets or changes an agent marker (CLAUDE_CODE_CHILD_SESSION, " +
 		"AI_AGENT or another of the list the error code person-command names): " +
 		"a person's commands, allowed to an agent only in a project in command mode under a running task's grant of " +
-		"bonsai.yaml and .bonsai/lock.json; and bonsai pack remove --yes, which no grant opens"},
+		"bonsai.yaml and .bonsai/lock.json; and bonsai pack remove --yes and bonsai stop (but its --list), which no grant opens"},
 	{RuleHomeCommand, false, "bonsai settings set, bonsai labels attach or detach: never in an agent session"},
 	{RuleBonsaiCommand, true, "a bonsai command an agent may run: init, update, and pack set and pack add with --yes judged as " +
 		"an edit of bonsai.yaml and the lock, every other word free (a pack line with no --yes, and pack outdated, among them)"},
@@ -210,6 +215,11 @@ var Rules = []Rule{
 		"were read from the files as they stand (a record beside the call's own)"},
 	{RuleSecondLineFault, true, "the guard's second line could not read or decide (its input, bonsai.yaml, the lock, the roles as " +
 		"committed, an agent's state, its own time limit) and lets the call through, as its line does while bonsai is missing"},
+	{RuleStopped, false, "a person stopped the task the session's BONSAI_TASK names, or the agent the hook payload names (bonsai " +
+		"stop), on both hook lines: every call but its report, reading its brief and the hand-back, in budget-exempt's exact " +
+		"forms; the refusal gives the person's words. A session naming neither is never stopped"},
+	{RuleStoppedUnreadable, false, "the note of a stop of that task or agent (.bonsai/local/stops/) is there but does not read, or " +
+		"the notes' folder does not: held as stopped is, that task's sessions or that agent alone where the note is the fault"},
 	{RuleBadInput, false, "the hook's payload cannot be read (for the stop gate, or it is not a Stop payload, or bonsai hook " +
 		"stop's command line holds what it does not take: blocked with no record)"},
 	{RuleBadGlob, false, "a glob on a list is not a glob the guard reads"},
@@ -258,4 +268,6 @@ var Rules = []Rule{
 		"task's rungs green: the session ends"},
 	{RuleStopBudget, true, "the stop gate: a named session whose budget is spent has written its report: it may stop, its ladder " +
 		"red or not (the stall stops)"},
+	{RuleStopByPerson, true, "the stop gate: a person stopped the session's task (bonsai stop), or its stop's note does not read: " +
+		"the session ends, its ladder red or not, as the guard refuses its every call but its report"},
 }

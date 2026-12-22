@@ -299,7 +299,11 @@ func (j *judge) decide(in *hookin.Payload, base string) (Decision, *linkedProjec
 		return allow(RuleOtherTool, ""), nil
 	}
 	j.agentID = in.AgentID
-	if rr := j.newRoleRun(in); rr != nil {
+	rr := j.role // made already where a stop was judged first (stopped.go)
+	if rr == nil {
+		rr = j.newRoleRun(in)
+	}
+	if rr != nil {
 		j.role = rr
 		if d, rec, done := j.roleDecide(rr, in, base); done {
 			return d, rec

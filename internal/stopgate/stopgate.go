@@ -30,6 +30,9 @@
 //     (main-not-verified, recorded in the session's own checkout); and it holds the workspace's base branch, the one
 //     this machine's record names (workspace.BaseOf: a main switched to another branch, whose committed bonsai.yaml may
 //     say otherwise, or on a detached HEAD, or recorded before Bonsai kept a base: main-not-verified);
+//     Before that branch check, a task a person stopped (bonsai stop: a note under the main checkout's
+//     .bonsai/local/stops/, internal/stops, or one there that does not read, which the guard holds as a stop too) lets
+//     its session end, its ladder red or not (stop-by-person): every call it could prove its work by is refused.
 //     Then, past the stall stops' budget (step 5.5.11): a named session whose state under the main checkout's
 //     .bonsai/local/agents/ reads its budget spent, and whose report from its own address is there since, as its
 //     message file with its message record (found itself, never a flag), may stop, its ladder red or not (stop-budget,
@@ -116,6 +119,7 @@ import (
 	"github.com/LastStep/Bonsai/internal/engine"
 	"github.com/LastStep/Bonsai/internal/format"
 	"github.com/LastStep/Bonsai/internal/hookin"
+	"github.com/LastStep/Bonsai/internal/stops"
 	"github.com/LastStep/Bonsai/internal/workspace"
 )
 
@@ -142,6 +146,7 @@ const (
 
 	RuleProven            = "stop-proven"             // allow: a green local ladder result proves the checkout's HEAD
 	RuleBudget            = "stop-budget"             // allow: a named session past its budget has written its report
+	RuleByPerson          = "stop-by-person"          // allow: a person stopped the session's task (bonsai stop)
 	RuleTaskUnknown       = "stop-task-unknown"       // deny: no task file has the named id
 	RuleTaskTwice         = "stop-task-twice"         // deny: two or more task files have the named id
 	RuleTaskBroken        = "stop-task-broken"        // deny: the named task's file does not parse under its format
@@ -312,6 +317,9 @@ func (r *run) work() Decision {
 		return r.recorded(deny(RuleMainNotVerified, "", "the main checkout of this checkout is not verified: "+trust.Why+
 			"; the task "+quote(named)+" and its ladder result are read from the main checkout, so the stop gate cannot trust them",
 			trust.Next+"; then run: "+ladderCommand(named)))
+	}
+	if n, err := stops.Read(at.local.Main, stops.Task, strings.TrimSpace(named)); n != nil || err != nil {
+		return r.recorded(allow(RuleByPerson, stops.Path(stops.Task, strings.TrimSpace(named))))
 	}
 	if _, onBase := workspace.BaseOf(h, at.local.Main); !onBase.Verified {
 		return r.recorded(deny(RuleMainNotVerified, "", "the main checkout is not on its base branch: "+onBase.Why+"; the task "+

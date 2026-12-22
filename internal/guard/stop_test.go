@@ -268,6 +268,8 @@ func init() {
 					reportFile(id, id, "builder@T-0901", "orchestrator", "2026-10-12T00:00:01.000Z"))
 				writeFile(t, filepath.Join(dir, ".bonsai", "local", "log", "s-s1.ndjson"), messageRecords(id))
 			}},
+		{rule: RuleStopByPerson, task: "T-0901", result: func(l *format.Ladder) { l.Green, l.Rungs[1].Status = false, "red" },
+			change: func(t *testing.T, dir string) { stopNote(t, dir, "task", "T-0901", "wait for me") }},
 	}
 	for _, c := range cases {
 		c := c

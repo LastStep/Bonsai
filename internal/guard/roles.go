@@ -954,9 +954,12 @@ func judgedTool(tool string) bool { return firstLineTool(tool) || tool == "Read"
 // its budget judged, the spawn tools judged by who may call whom, the file tools refused to a role that changes
 // nothing; done is false when the call goes on to the plain judgment, which then runs with the roles' shell part.
 func (j *judge) roleDecide(rr *roleRun, in *hookin.Payload, base string) (d Decision, rec *linkedProject, done bool) {
-	w, err := rr.resolve()
-	if err != nil {
-		return rolesFault(err), j.session, true
+	w := rr.caller // found already where a stop was judged first (stopped.go)
+	if w == nil {
+		var err error
+		if w, err = rr.resolve(); err != nil {
+			return rolesFault(err), j.session, true
+		}
 	}
 	if w == nil {
 		return Decision{}, nil, false // no role is committed: as before

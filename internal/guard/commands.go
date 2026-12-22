@@ -19,6 +19,8 @@ package guard
 //     add with --yes are judged as update is, an edit of bonsai.yaml and the lock, so a grant opens them; pack remove with --yes is a
 //     person's command that no grant opens (ownPerson: it always takes a pack's protections away). The command holds
 //     the same line itself, and refuses any plan that takes protections away in an agent's session (cmd/bonsai).
+//   - bonsai stop is a person's command that no grant opens (person-command): it holds or frees the agents of a task
+//     (stopped.go). bonsai stop --list, its words literal, reads only and is anyone's.
 //   - Every other word is allowed (bonsai-command), and so is a call that writes nothing whatever its word (T-5505's
 //     findings, 16 Oct: bonsai message --help and a preview of bonsai update were refused as writes): one holding
 //     --help or -h among its words, which prints the word's help and runs nothing (runWord stops at it, and no flag
@@ -165,6 +167,8 @@ func ownOpen(argv []string) string {
 		// move and lane are its only subcommands, and each writes with --yes; --via and --request make a person's
 		// form (tasks.go): its input may give any of them, so a call whose words do not show them is not judged by them.
 		return "with the command task, which its input may give --yes, --via or --request"
+	case word == "stop":
+		return "with the command stop, which its input may give a task, --agent or --clear"
 	case word == "pack":
 		if sub := packSub(argv[1:]); sub == "" || listHas(ownPackWrites, sub) || !listHas(packSubs, sub) {
 			return "with the command pack and no subcommand, or one that writes, which its input may give --yes"
@@ -219,6 +223,10 @@ func (j *judge) ownCommand(dir string, argv []string, literal bool) Decision {
 		if d := j.taskPersonForm(dir, argv, literal); !d.Allow {
 			return d
 		}
+	}
+	if word == "stop" && !(literal && stopListArgs(args)) {
+		return deny(RulePersonCommand, "bonsai stop refused: it stops the agents of a task or lifts their stop, a person's "+
+			"command that no task's grant opens; bonsai stop --list is anyone's", personNext)
 	}
 	sub := ""
 	if word == "pack" {
@@ -359,6 +367,17 @@ func hasArg(args []string, name string) bool {
 		}
 	}
 	return false
+}
+
+// stopListArgs reports bonsai stop --list by its words: stop, --list and --json alone, so no other flag can take
+// --list as its value.
+func stopListArgs(args []string) bool {
+	for _, a := range args {
+		if a != "stop" && a != "--list" && a != "--json" {
+			return false
+		}
+	}
+	return hasArg(args, "--list")
 }
 
 // validTask reports a task id the ladder's result can be named by (T- and digits).

@@ -34,8 +34,9 @@ type Options struct {
 	Now           func() time.Time    // the clock; nil means time.Now
 
 	// Second runs the guard as its second line (bonsai hook guard --second; engine.SecondCommand, where the lock declares
-	// roles): on every tool the first line does not match, it refuses only past an agent's budget (budget-spent) and a
-	// Skill that forks into a type its caller may not call (call-refused, skill.go), and lets the call through on any
+	// roles): on every tool the first line does not match, it refuses only past an agent's budget (budget-spent), a
+	// Skill that forks into a type its caller may not call (call-refused, skill.go) and a call a person's stop holds
+	// (stopped, stopped.go), and lets the call through on any
 	// fault of its own (second-line-fault), as its line does while bonsai is missing.
 	Second bool
 }
@@ -76,11 +77,14 @@ func Main(o Options) int {
 }
 
 // secondRefuses reports the refusals the second line answers as refusals: past a budget (budget-spent), and against
-// a role rule (call-refused: a Skill whose frontmatter forks into a type its caller may not call, skill.go). Every
-// other refusal there is a fault of its own, and lets the call through (secondFault).
-func secondRefuses(rule string) bool { return rule == RuleBudgetSpent || rule == RuleCallRefused }
+// a role rule (call-refused: a Skill whose frontmatter forks into a type its caller may not call, skill.go), and a call
+// a person's stop holds (stopped.go). Every other refusal there is a fault of its own, and lets the call through
+// (secondFault).
+func secondRefuses(rule string) bool {
+	return rule == RuleBudgetSpent || rule == RuleCallRefused || rule == RuleStopped || rule == RuleStoppedUnreadable
+}
 
-// secondFault is the second line's answer in place of a refusal other than its own two (secondRefuses): the call goes
+// secondFault is the second line's answer in place of a refusal other than its own (secondRefuses): the call goes
 // through, and the record says why it was not judged (second-line-fault).
 func secondFault(d Decision) Decision {
 	f := allow(RuleSecondLineFault, d.Target)
@@ -88,7 +92,7 @@ func secondFault(d Decision) Decision {
 	return f
 }
 
-// faultFor gives the decision a run answers with: the second line turns a refusal other than its own two
+// faultFor gives the decision a run answers with: the second line turns a refusal other than its own
 // (secondRefuses) into second-line-fault.
 func (r *run) faultFor(d Decision) Decision {
 	if r.o.Second && !d.Allow && !secondRefuses(d.Rule) {
@@ -111,8 +115,8 @@ func panicked(p any) Decision {
 // work does the guard's whole job and gives its decision. A panic inside is the frame's to answer (panicked).
 //
 // The order (spec §7): the session's project first, from CLAUDE_PROJECT_DIR (set by Claude Code, not by any file an
-// agent edits), so a bonsai.yaml that does not read blocks before anything else; then the payload; then the decision,
-// by the projects holding the path (rule.go). When the session's folder is in no linked project, the guard still
+// agent edits), so a bonsai.yaml that does not read blocks before anything else; then the payload; then a person's
+// stop of the session's task or of the agent (stopped.go); then the decision, by the projects holding the path (rule.go). When the session's folder is in no linked project, the guard still
 // judges a file tool's path in a linked one, and allows and records nothing otherwise (spec §7).
 func (r *run) work() (d Decision) {
 	defer func() {
@@ -162,6 +166,10 @@ func (r *run) work() (d Decision) {
 		if fd := testFault(r); fd != nil {
 			return r.recorded(*fd)
 		}
+	}
+	if d, held := j.stopped(in); held {
+		r.extraRecords(j)
+		return r.recorded(d)
 	}
 	d, rec := j.decide(in, base)
 	r.extraRecords(j)
