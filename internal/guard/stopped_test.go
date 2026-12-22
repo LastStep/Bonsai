@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -118,12 +119,24 @@ func TestStoppedAgent(t *testing.T) {
 	wantSecond(t, dir, tinyFrom(dir, "t1", "Read", readOf(dir, ".bonsai/local/messages/tiny-T-0004/"+b5+".md")), 0, "")
 	wantSecond(t, dir, tinyFrom(dir, "t1", "SubagentHandback", in("message", "stopped")), 0, "")
 	at := strings.Index(s, "holding only: ")
-	report := strings.SplitN(s[at+len("holding only: "):], "; then end", 2)[0]
-	if code, s := runs(t, dir, shell("t1", report)); code != 0 {
-		t.Errorf("the report the refusal names is refused: %q: %s", report, s)
+	named := strings.SplitN(s[at+len("holding only: "):], "; then end", 2)[0]
+	// On Windows the refusal names it twice, Bash's form and then PowerShell's: each is run by its own tool.
+	report, psReport, twice := strings.Cut(named, " (in PowerShell: ")
+	if twice != (runtime.GOOS == "windows") {
+		t.Fatalf("the report command named: %q", named)
 	}
-	if code, _ := runs(t, dir, shell("t1", report+" && echo hi")); code != 2 {
-		t.Error("a report with more on its line goes through")
+	for _, form := range []struct{ tool, line, more string }{{"Bash", report, " && echo hi"},
+		{"PowerShell", strings.TrimSuffix(psReport, ")"), "; echo hi"}} {
+		if form.tool == "PowerShell" && !twice {
+			continue
+		}
+		call := func(line string) string { return tinyFrom(dir, "t1", form.tool, bash(line)) }
+		if code, s := runs(t, dir, call(form.line)); code != 0 {
+			t.Errorf("the report the refusal names for %s is refused: %q: %s", form.tool, form.line, s)
+		}
+		if code, _ := runs(t, dir, call(form.line+form.more)); code != 2 {
+			t.Errorf("%s: a report with more on its line goes through", form.tool)
+		}
 	}
 	// Everyone else.
 	session := hookCall{session: sessA, tool: "Bash", input: bash("echo hi")}.payload(dir)
