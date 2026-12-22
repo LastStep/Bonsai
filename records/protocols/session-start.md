@@ -65,9 +65,10 @@ you tell the director, and report to your caller) and `workflow:reward-hacking-g
 ## 7. Before you stop, set the task's status
 
 `todo`, `plan`, `approved`, `running`, `verify`, `done`, or `blocked`. If a caller briefed you, your report's status
-says it and your caller moves the task. Otherwise move it yourself: where `bonsai status --json` reads
-`status_writes: command`, through its `status_command` (the guard refuses an edit of the status line there); else by
-editing the status line, with the moves an agent may make (`base:task`).
+says it and your caller moves the task. Otherwise move it yourself, with the moves an agent may make (`base:task`):
+`bonsai task move <id> <status> --by <your role> --yes` (to `blocked` with `--why "<the blocker>"`), then commit the
+file. Never edit a status or lane line: the guard refuses it. Where `bonsai status --json` reads
+`status_writes: command`, the studio's `status_command` makes the same move and commits it: use that.
 
 A task's `bonsai.allows` grants its paths only while the task reads `running`, so a finished task left running keeps a
 hole open in every later session.

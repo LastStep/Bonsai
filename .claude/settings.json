@@ -337,14 +337,14 @@
   },
   "disableAllHooks": false,
   "enabledPlugins": {
-    "base@bonsai-bonsai-91f717db": true,
-    "workflow@bonsai-bonsai-91f717db": true
+    "base@bonsai-bonsai-86c9c7ef": true,
+    "workflow@bonsai-bonsai-86c9c7ef": true
   },
   "extraKnownMarketplaces": {
-    "bonsai-bonsai-91f717db": {
+    "bonsai-bonsai-86c9c7ef": {
       "source": {
         "source": "settings",
-        "name": "bonsai-bonsai-91f717db",
+        "name": "bonsai-bonsai-86c9c7ef",
         "plugins": [
           {
             "name": "base",
@@ -352,7 +352,7 @@
               "source": "git-subdir",
               "url": "https://github.com/LastStep/Bonsai.git",
               "path": "packs/base",
-              "sha": "51beae883247a3bff7605e854c091b58d38b9877"
+              "sha": "084e62738126f24168d05f48bd9b990a7a0ebe4e"
             }
           },
           {
@@ -360,7 +360,7 @@
             "source": {
               "source": "github",
               "repo": "LastStep/bonsai-workflow",
-              "sha": "205b6f51b03c552d48aa702763167ee0baffd934"
+              "sha": "180efede852219460fe669866f04c34c7ae0a53e"
             }
           }
         ],
