@@ -9,22 +9,19 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 22 Dec 2026 (the director present).
 
-## 22 Dec: Bonsai 1.2.0 (task moves by command) landed on main, waiting on the director's tag
+## 22 Dec: Bonsai 1.2.0, base 1.3.0 and workflow 1.2.0 released: a task moves by command
 
-- **Bonsai 1.2.0** (`T-6039`, plan `records/plans/P-T-6039.md`, approved 21 Dec): stages `T-6041` to `T-6045`, done,
-  landed as one batch at `3ce3dd9f`, CI 9 of 9 on the branch: label definitions and move rules in `status --json`
-  (formats set 15), the task checks, `bonsai task move` and `lane` (the guard holds a task's status and lane lines in
-  every project), `bonsai stop`. Each of stages 1 to 4 passed by a fresh Opus verifier, the whole by
-  `M-2026-12-22-b1c7b3ea` at `0210c88b`; the wording and test fixes after it closed on the ladder, CI and a read.
-- **Next, in this order:** 1. the director tags `v1.2.0` on `3ce3dd9f` and approves the release run; 2. read it back,
-  the director installs it; 3. a task for the pins on the published release (base's ci skill and the pack template,
-  README, docs/install.md, the workflow repo's CI; the list in `M-2026-12-22-3ce3ede5`), the workflow repo's branch
-  `t-6045-task-moves` (`606f32d9`, not pushed) dated and landed; 4. the director tags `base-v1.3.0` and the workflow
-  repo's `v1.2.0`; 5. Bonsai's own repo on both, proving a real plugin install, then the other projects; 6. the floors
-  raised (go_tests 5456, go_tests_tagged 2565 at `3ce3dd9f`).
-- **For the studio, before it installs 1.2.0:** clear `blocked_by` on its T-0033 and T-0035; the sweep's list is in
-  T-6039's run report.
-- **Not proved yet:** the way back on Windows (`get-bonsai.ps1`), real plugin installs of the new packs.
+- **Bonsai 1.2.0** (`T-6039`, done; plan `records/plans/P-T-6039.md`; stages `T-6041` to `T-6045`): label definitions and
+  move rules in `status --json` (formats set 15), the task checks, `bonsai task move` and `lane` (the guard holds a
+  task's status and lane lines in every project), `bonsai stop`. Tag `v1.2.0` at `3ce3dd9f`, published 22 Dec 06:53 UTC,
+  read back; installed by the director in WSL and on Windows. The way back: `get-bonsai.sh 1.1.1`, `-Version 1.1.1`.
+- **The packs** (`T-6046`, done): `base-v1.3.0` at `084e6273`, the workflow repo's `v1.2.0` at `180efede`, tagged by the
+  director.
+- **Bonsai's own repo on both** (`T-6047`, running): `2668b371`. Open: the director restarts the session here, then `bonsai
+  update` installs the plugins (marketplace `bonsai-bonsai-86c9c7ef`), `/reload-plugins`; CI on the commit; the old
+  marketplaces `bonsai-bonsai-91f717db`, `cc9fd1fd` and `57c7dc9a` can go once nothing uses them.
+- **Next:** the other projects by `bonsai pack set --all` (the studio, ZEN, ZenGarden-AI-API, LinkSink), each on the
+  director's word; the floors raised (go_tests 5456, go_tests_tagged 2565 at `3ce3dd9f`).
 - **Filed, open:** BUG-160 (GNU parallel unread by the guard), 161 (PowerShell `env X=1 bonsai`, not reproduced), 162 (a
   secret in `--why` reaches the task file), 163 (first calls side by side judged by the role's default budget).
 - **bonsai.priority** (`T-6037`, done) is in base 1.2.0 (`base-v1.2.0` at `51beae88`); Bonsai's own repo is on it (`T-6040`).
