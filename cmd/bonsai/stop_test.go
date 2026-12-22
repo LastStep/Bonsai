@@ -179,3 +179,22 @@ func TestStopFromAWorktree(t *testing.T) {
 		t.Error("a note in the worktree")
 	}
 }
+
+// In a worktree whose main checkout this machine has not verified, --list says so rather than list the worktree's own
+// folder as nothing stopped.
+func TestStopListInAnUnverifiedWorktree(t *testing.T) {
+	c := newCLI(t)
+	c.moveCase("running", "light")
+	if code, _ := c.stopJSON("T-0901"); code != 0 {
+		t.Fatal("stop")
+	}
+	wt := filepath.Join(c.tmp, "wt")
+	testpack.Git(t, c.root, "worktree", "add", "-q", "-b", "side", wt)
+	t.Setenv("BONSAI_HOME", filepath.Join(c.tmp, "another-home"))
+	t.Chdir(wt)
+	for _, args := range [][]string{{"--list"}, {"--clear", "T-0901"}} {
+		if code, d := c.stopJSON(args...); code != 4 || stopError(d) != "main-not-verified" {
+			t.Errorf("%v: %d %s", args, code, stopError(d))
+		}
+	}
+}

@@ -51,7 +51,8 @@ stopped by its id: bonsai agents --json lists them.
 	},
 	Notes: `A stop is a person's: in an agent's session it is refused (person-command), but for --list. It is a note in the main
 checkout's .bonsai/local/stops/, wherever the command runs; it holds until --clear, and is logged. It ends no process,
-and an agent that makes no tool call is not reached. Where no pack declares roles, the guard sees only the tools that
+and an agent that makes no tool call is not reached. The time an agent is stopped, and its refused calls, count
+against its budget: past it, it needs a newer brief. Where no pack declares roles, the guard sees only the tools that
 write, run a command or edit, so reads go on there.
 `,
 	Exits: []Exit{
@@ -136,12 +137,10 @@ func runStop(c *call) int {
 	if e != nil {
 		return c.refuse(e)
 	}
-	main := site.place.Local.Main
-	if workspace.ReadGitLayout(site.co.Root).Worktree() && samePath(main, site.place.Local.Root) {
-		return c.stopFail(site, &engine.Error{Code: "main-not-verified", Exit: engine.ExitState, Who: "person",
-			What: "this is a worktree whose main checkout is not verified on this machine, and bonsai stop writes only the main checkout's notes",
-			Next: "run bonsai stop from the main checkout, or verify it: bonsai status names the step"})
+	if e := stopMain(site); e != nil {
+		return c.stopFail(site, e)
 	}
+	main := site.place.Local.Main
 	if sub == "clear" {
 		return c.stopClear(site, main, kind, target)
 	}
@@ -174,6 +173,17 @@ func runStop(c *call) int {
 		out += "  who     that one agent, from its next tool call\n"
 	}
 	return c.print(out + "  lift    " + clearLine(kind, target) + "\n")
+}
+
+// stopMain refuses in a worktree whose main checkout is not verified: the notes are the main checkout's, so its own
+// would list, set or lift nothing the guard reads.
+func stopMain(site *asksSite) *engine.Error {
+	if !workspace.ReadGitLayout(site.co.Root).Worktree() || !samePath(site.place.Local.Main, site.place.Local.Root) {
+		return nil
+	}
+	return &engine.Error{Code: "main-not-verified", Exit: engine.ExitState, Who: "person",
+		What: "this is a worktree whose main checkout is not verified on this machine, and the stops are the main checkout's notes",
+		Next: "run bonsai stop from the main checkout, or verify it: bonsai status names the step"}
 }
 
 // clearLine is the command that lifts a target's stop.
@@ -229,13 +239,17 @@ func (c *call) stopClear(site *asksSite, main, kind, target string) int {
 	if c.json {
 		return c.printDoc(stopDoc(c, site.ref, "cleared", []stops.Note{*n}, nil), exitOK)
 	}
-	return c.print("bonsai stop: the stop of the " + kind + " " + target + " is lifted: its agents may go on\n")
+	return c.print("bonsai stop: the stop of the " + kind + " " + target + " is lifted: its agents may go on,\n" +
+		"  within their budgets (the time they were stopped counts)\n")
 }
 
 func (c *call) stopList() int {
 	site, e := askSite()
 	if e != nil {
 		return c.refuse(e)
+	}
+	if e := stopMain(site); e != nil {
+		return c.stopFail(site, e)
 	}
 	notes, err := stops.List(site.place.Local.Main)
 	if err != nil {
