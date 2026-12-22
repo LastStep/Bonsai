@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/LastStep/Bonsai/internal/workspace"
 )
 
 // subagentBash is a Bash call from inside a subagent: its payload carries agent_id.
@@ -142,5 +144,40 @@ func TestATaskFileThatDoesNotReadIsAPersonsToRepair(t *testing.T) {
 	dir := withTask(t, "todo")
 	if s := wantRule(t, dir, writeOf(dir, task, taskText("T-0001", "running", "light")), RuleStatusLine); !strings.Contains(s, "next: "+taskNext) {
 		t.Errorf("a task that reads: %s", s)
+	}
+}
+
+// Decision.Task marks a refusal of one of Bonsai's task files alone, which rung 0 words its next step by (commit the
+// move bonsai task made): a pack document's status line, refused by the same tripwire, is not one.
+func TestOnlyATasksRefusalIsMarkedATasks(t *testing.T) {
+	declares := `{"documents":[{"kind":"plan","path":"work/plans","file":null,"id":"^P-","statuses":["draft","approved"],` +
+		`"person":[["draft","approved"]],"agent":[],"stamp":{},"task_field":"task"}]}`
+	plan := "---\nid: P-0001\ntask: T-0001\nstatus: draft\ncreated: 2026-01-01\nlabels: {}\n---\n\n# Plan\n"
+	task := taskText("T-0001", "todo", "light")
+	dir := grantProject(t, strings.Replace(grantYAML, "packs: []", "packs:\n  - id: base\n    source: \"https://example.com/base.git\"\n    ref: v1.0.0", 1),
+		map[string]string{
+			".bonsai/lock.json":             lockWith(declares, `{}`),
+			"work/tasks/T-0001-the-task.md": task,
+			"work/plans/P-0001.md":          plan,
+		})
+	commandMode(t, dir)
+	home, err := workspace.Home()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		path, before, after string
+		isTask              bool
+	}{
+		{"work/tasks/T-0001-the-task.md", task, strings.Replace(task, "status: todo", "status: running", 1), true},
+		{"work/plans/P-0001.md", plan, strings.Replace(plan, "status: draft", "status: approved", 1), false},
+	} {
+		j := NewChangeJudge(home, dir, NamedGrants{}, false)
+		j.OnBase()
+		d := j.Judge(Change{Path: c.path, After: []byte(c.after), AfterKnown: true,
+			Before: func() ([]byte, error) { return []byte(c.before), nil }})
+		if d.Allow || d.Rule != RuleStatusLine || d.Task != c.isTask {
+			t.Errorf("%s: allow %v, rule %s, task %v: %s", c.path, d.Allow, d.Rule, d.Task, d.Why)
+		}
 	}
 }
