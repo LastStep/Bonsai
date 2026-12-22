@@ -9,6 +9,10 @@ Generated from the bug files; never edit by hand. To file a bug or move one: bon
 
 | Bug | Title | Area | Where | Found by | Fixed in | Task | Closed | Why |
 |---|---|---|---|---|---|---|---|---|
+| BUG-163 | Parallel first calls that beat a brief's tie are judged by the role's default budget, and can mark the new window spent | guard | | | | | | |
+| BUG-162 | bonsai task move <id> blocked --why writes a secret into blocked_by as given (the log redacts it) | task | | | | | | |
+| BUG-161 | Through the PowerShell tool, env X=1 bonsai <person command> --yes passes the guard | guard | | | | | | |
+| BUG-160 | The guard does not read GNU parallel: parallel bonsai <person command> ::: --yes passes from an agent session | guard | | | | | | |
 | BUG-159 | The guard does not judge an agent's shell write onto a bug file's status line (sed -i, echo >), as for tasks: only rung 0 on a branch catches it, and on main nothing does, since bonsai bug writes main and rung 0 skips bug status lines there | guard | internal/guard/rolecmds.go (shell writes), internal/rung0 (the base branch's skip) (said by the builder and verifier of T-6025) | builder@T-6025 M-2026-11-19-c1f0824d; verifier@T-6025 M-2026-11-19-ff61d2b7 | | | | |
 | BUG-145 | A write of the sessions cache killed mid-way leaves its temporary file in `.bonsai/local/cache/`, which nothing cleans | | internal/sessions/cache.go, workspace.WriteFileAtomic (said by the verifier, not run) | verifier@T-6016 `M-2026-11-06-fb3e78c1` | | | | |
 | BUG-144 | The sessions cache's version number is not tied to the build: a later change to how log files are read that forgets to raise it would trust spans the old reader made | | internal/sessions/cache.go (said by the verifier, not run) | verifier@T-6016 `M-2026-11-06-fb3e78c1` | | | | |

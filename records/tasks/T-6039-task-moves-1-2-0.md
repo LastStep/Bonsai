@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6039
 title: "Bonsai 1.2.0: bonsai task move, the move rules and label definitions in status --json, seven task checks, bonsai stop"
-status: plan
+status: approved
 lane: full
 done_when:
   - "the plan records/plans/P-T-6039.md reviewed by a fresh Opus agent and approved by the director"

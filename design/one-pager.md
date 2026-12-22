@@ -21,7 +21,7 @@ shortcuts"): the formats first, then the walking skeleton, a cheap proof that th
 
 Bonsai gives a project formats (task, run report, log line, question to Rohan), packs (roles, lanes and protocols as
 Claude Code plugins), guards that stop mistakes, a recorder that keeps a clean log, and the ladder that proves work is
-done. It never moves a task, applies an approval or starts an agent: the studio does those (Rohan, 7 Oct). It is one
+done. It never moves a task on its own (from 1.2.0 someone runs `bonsai task`: the director, 21 Dec), applies an approval or starts an agent: the studio does those (Rohan, 7 Oct). It is one
 binary with nothing else to install, on Linux and Windows. Spec sections 1-3.
 
 ## What correct means

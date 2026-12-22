@@ -31,7 +31,7 @@ marked measured.
 **What Bonsai is now.** The structure inside each project: what a task, a run report, a log line and a question to you
 look like; your way of working (roles, lanes, protocols) as packs; the guards that stop mistakes; the recorder that keeps
 a clean log; and the ladder that proves work is done. One program in Go, nothing else to install. It never names the
-studio, and it never moves a task, applies an approval or starts an agent: the studio does those (your 7 Oct rule).
+studio, and it never moves a task on its own (from 1.2.0 someone runs `bonsai task`: the director, 21 Dec), applies an approval or starts an agent: the studio does those (your 7 Oct rule).
 
 **Packs are Claude Code plugins** (your 7 Oct pick). Claude Code fetches them and loads their roles and skills. Bonsai
 writes into the project the few things a plugin cannot carry (deny rules, the walls round your key and token files among
