@@ -434,8 +434,9 @@ func TestCommandMode(t *testing.T) {
 			t.Fatalf("refused %v, want %v:\n%s", refusedRules(o), want, o.Reason)
 		}
 		red(t, o, `it changes the document's status line ("todo" to "plan")`)
-		if o.Refused[0].Needs != "a revert: in command mode the workspace's status command makes this change" {
-			t.Errorf("needs %q", o.Refused[0].Needs)
+		// Its next step is the commit of bonsai task's move, never its undoing (tasks_test.go holds the wording's truth).
+		if n := o.Refused[0].Needs; !strings.HasPrefix(n, "the move committed, if bonsai task made it") || o.Revert != "" {
+			t.Errorf("needs %q, revert %q", n, o.Revert)
 		}
 	})
 	t.Run("on the base: a body edit passes", func(t *testing.T) {

@@ -414,6 +414,8 @@ func (j *judge) trip(c change, x judged, rule, why, next string) Decision {
 	}
 	d := deny(rule, fmt.Sprintf("%s of %s refused: in command mode (this machine's status_writes), %s", c.tool, shown, why), next)
 	d.Target = target(j.recordIn(x.chain), []string{x.abs})
+	doc := j.documentOf(x)
+	d.Task = doc != nil && doc.kind == "task" && doc.pack == ""
 	return d
 }
 

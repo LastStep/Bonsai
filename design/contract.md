@@ -920,13 +920,17 @@ The studio's two doors still decide when a move is made and commit it; they no l
   (§13). `bonsai task` holds `.bonsai/local/task.lock` from its checks to its write (a busy lock: `task-busy`).
 - **The guard holds a task's status and lane lines in every mode** (Bonsai 1.2.0, the director's A of 21 Dec): an
   agent's file-tool edit of a task file that changes its status line (`status-line`) or its lane line (`lane-line`) is
-  refused, whatever `status_writes` reads, and names `bonsai task move` and `bonsai task lane`; a new task file made by
-  hand starts at `todo` only; task files already on disk are judged only when edited. Rung 0 judges a branch's task
-  files the same way; on the base they are the command's (as the tables and bug files are). A shell write onto a status
-  line (`sed`) is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a forbidden move
-  after the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an
-  agent's edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`, which
-  writes every bug move itself, in the main checkout, logged (§8.2).
+  refused, whatever `status_writes` reads, and names `bonsai task move` and `bonsai task lane` (or a person's repair,
+  where the file or its status does not read, which the command cannot move either); a new task file made by hand starts
+  at `todo` only; task files already on disk are judged only when edited. Rung 0 judges a branch's task files the same
+  way. On the base they are the command's: in `agents` mode rung 0 does not judge them there (as the tables and a bug's
+  status line, which it judges in neither mode); in `command` mode it refuses a status or lane line that differs from
+  the last commit (from what the base's upstream holds, where it has one), and its next step is to commit the move
+  `bonsai task` made (and push it, where there is an upstream), never to undo it. A shell write onto a status line
+  (`sed`) is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a forbidden move after
+  the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an agent's
+  edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`, which writes every
+  bug move itself, in the main checkout, logged (§8.2).
 - **Managed or not** is a Bonsai machine setting, set at registration (§15.2): `status_writes: command` with
   `status_command: "trinetra move"`, or the default `status_writes: agents`. Until Bonsai, this repo carries the same
   line in `studio/game.yaml`, switched on at the end of slice 3. `status_command` stays readable in `status --json`,

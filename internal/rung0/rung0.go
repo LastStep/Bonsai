@@ -42,6 +42,10 @@
 //     tables are, and the bug files are where bonsai bug writes, every move logged (the guard holds a hand edit of
 //     either). On a branch the page is judged while main's copy carries its generated marker (the guard's
 //     bonsai-files), and a bug file's status line always (status-line);
+//   - a task's status and lane lines (Bonsai 1.2.0): on a branch, refused in every mode (status-line, lane-line). On the
+//     base they are where bonsai task writes: agents mode does not judge them; command mode's tripwires still do, so a
+//     move not yet committed (with an upstream, not yet pushed) is refused there, and its next step is to commit it (and
+//     push it), never to undo it (taskMove);
 //   - a file under .bonsai/local/ that git tracks or has staged, anywhere: bonsai check's own local finding (below)
 //     counts it, once; such paths are not judged again by the guard's function, so a branch that takes one out of git
 //     is not refused for the deletion.
@@ -77,6 +81,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -126,7 +131,8 @@ type Refusal struct {
 	Path  string // relative to the checkout, forward slashes
 	Rule  string // the guard's rule (guard.Rules)
 	Why   string // the guard's reason, from its first words after "refused: "
-	Needs string // what clears it: a grant, or a revert to the base's copy
+	Needs string // what clears it: a grant, a revert to the base's copy, or a task's move on the base committed
+	move  bool   // a task's status or lane line on the base (taskMove): never a revert
 }
 
 // Judge runs rung 0 (the package comment).
@@ -198,9 +204,14 @@ func judge(ctx context.Context, in Input) Outcome {
 		if underLocal(c.path) || (onBase && (table(c.path) || c.path == page)) {
 			continue
 		}
-		d := j.Judge(g.change(c, from))
+		ch := g.change(c, from)
+		d := j.Judge(ch)
 		if !d.Allow {
-			refused = append(refused, refusal(c.path, d, named))
+			r := refusal(c.path, d, named)
+			if onBase && ch.AfterKnown && d.Task && (d.Rule == guard.RuleStatusLine || d.Rule == guard.RuleLaneLine) {
+				r.move, r.Needs = true, taskMove(fromBranch != "")
+			}
+			refused = append(refused, r)
 		}
 	}
 	found, machine, checkErr := checkFindings(in)
@@ -223,7 +234,9 @@ func judge(ctx context.Context, in Input) Outcome {
 			lines = append(lines, fmt.Sprintf("- and %d more", o.More))
 		}
 		lines = append(lines, "next: "+nextFor(refused, from))
-		o.Revert = revertWith(from)
+		if slices.ContainsFunc(refused, func(r Refusal) bool { return !r.move }) {
+			o.Revert = revertWith(from)
+		}
 	}
 	switch {
 	case checkErr != "":
@@ -312,6 +325,19 @@ func refusal(p string, d guard.Decision, n guard.NamedGrants) Refusal {
 	return r
 }
 
+// taskMove is what clears a task's status or lane line refused on the base (command mode): a move bonsai task made is
+// committed, never undone; with an upstream, whose commits rung 0 judges from, it is pushed too. bonsai task commits
+// nothing, and rung 0 cannot tell its move from a hand edit, so the step names both.
+func taskMove(upstream bool) string {
+	s := "the move committed, if bonsai task made it (it never commits): with no upstream, rung 0 judges only what the " +
+		"base's working tree changed"
+	if upstream {
+		s = "the move committed and the base pushed (by whoever pushes it in this project), if bonsai task made it (it " +
+			"never commits): rung 0 judges the base's commits until its upstream holds them"
+	}
+	return s + "; a line changed by hand is a person's to put right"
+}
+
 // revertWith is how a path goes back to its copy at from (the merge base on a branch, else HEAD): "" when there is no
 // commit to go back to.
 func revertWith(from string) string {
@@ -321,8 +347,24 @@ func revertWith(from string) string {
 	return "git checkout " + from + " -- <path> (a path " + from + " does not hold: delete it)"
 }
 
-// nextFor is a red reason's next step: a grant for what a grant opens, a revert for the rest.
+// nextFor is a red reason's next step: a grant for what a grant opens, a task's move on the base committed, a revert
+// for the rest.
 func nextFor(refused []Refusal, from string) string {
+	var moves, others []Refusal
+	for _, r := range refused {
+		if r.move {
+			moves = append(moves, r)
+		} else {
+			others = append(others, r)
+		}
+	}
+	if len(moves) > 0 {
+		s := "a task's status or lane line on the base needs " + moves[0].Needs
+		if len(others) > 0 {
+			s += "; for the other paths: " + nextFor(others, from)
+		}
+		return s
+	}
 	revert := "revert each path to the base's copy"
 	if from != "" {
 		revert += " (git checkout " + from + " -- <path>; a path the base did not hold: delete it)"
