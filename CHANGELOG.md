@@ -7,12 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- **base 1.2.0: `bonsai.priority`, a fifth label** (T-6037): what matters most on a task, one of `now`, `next`, `later`
-  or `parked` (paused on purpose by the person: not blocked, not idle). A task without it reads as `later`. Agents may
-  set it; no guard reads it, programs that sort tasks do (a board). It is a label, so no task format changes and a task
-  without it keeps working; `bonsai check` holds its value to the four words. Bonsai's program is unchanged; link or
-  update to base 1.2.0 to get it.
+## [1.2.0] - YYYY-MM-DD
+
+> A task moves by command, in every project, and a person can halt the agents working one. Formats set 15 adds
+> `bonsai.taskmove/1` and `bonsai.stop/1`, new fields in `status --json` and two log events (`task`, `halt`); every
+> file written by 1.1.1 reads as before. Needs base 1.3.0 for the text that says how.
+
+### What a person can now do
+- **Move a task with one command.** `bonsai task move <task> <status>` and `bonsai task lane <task> <lane>` show what
+  will change (who may make the move, what it needs, each field before and after, a fingerprint) and write it with
+  `--yes`. `--expect` writes only the move that was previewed, `--from` only if the task still reads what you read.
+  Bonsai refuses a move the rules never make (out of done or cut), blocked with no reason, and, in a lane that asks for
+  approval, running before it. It writes the dates and the reason itself and logs who made the move and how.
+- **Give a move in chat.** In the session you talk to, "approve it" is applied with your words logged
+  (`--via chat --words`). Builders and other subagents are refused.
+- **Stop agents.** `bonsai stop <task>` (or `--agent <id>`) refuses the agents working it everything but their report,
+  from their next tool call, with your words; `--clear` lifts it and `--list` shows what is stopped. The session you
+  talk to goes on, unless you started it for that task. It is yours alone: an agent is refused.
+- **See every move and label.** `bonsai status --json` lists every label's full definition and every move a task, a bug
+  or a pack's document may make, so a board or a program copies neither.
+- **Find task mistakes.** `bonsai check` finds: blocked with no reason (or a reason on a task that is not blocked), a
+  dependency that names no task, dependencies in a circle, a task moved out of done or cut, and a missing start or
+  finish date. It warns of a dependency on a cut task, two tasks running, a parked task running, and history it could
+  not judge.
+- **base 1.2.0's `bonsai.priority`** (T-6037), already released: what matters most on a task, one of `now`, `next`,
+  `later` or `parked`.
+
+### What changes when you install it, in every linked project
+The new rules are in the program, so they hold in every linked project as soon as `bonsai` is updated, whatever packs a
+project has.
+- **No hand edit of a task's status or lane line.** The guard refuses it and names the command. An agent following older
+  text that says to edit the line is refused and pointed to `bonsai task`; move each project to base 1.3.0 (and the
+  workflow pack to 1.2.0) for text that says so from the start.
+- **A new task file starts at `todo`**, then moves by command.
+- **The ladder's guard rung judges a branch's task files the same way:** a status or lane changed by hand on a branch
+  turns it red.
+- **`bonsai check` may turn CI red** once a project's CI installs 1.2.0: the findings above are findings. Run
+  `bonsai check` in each project first and fix them. Missing dates are judged only for tasks moved after the project
+  takes 1.2.0.
+- **Run `bonsai update` in each project and commit the lock** (`--yes` to write): it records that the project is on
+  1.2.0, which is where the date check starts. Until then `bonsai check` warns that dates are not judged. No hook line
+  changes, so `--allow-exec` is not needed for this.
+- **Move each project's packs** with `bonsai pack set`: base to 1.3.0, workflow to 1.2.0.
+
+### Limits
+- **These are tripwires, not walls.** An agent determined to get round them (a script, an interpreter, a shell write
+  onto a status line) can. `bonsai check` finds some forbidden moves afterwards, from git history. The record of a
+  chat move shows that it was claimed, not that a person said it.
+- **A stop reaches an agent at its next tool call.** It ends no process, and an agent that makes no call is not reached.
+  One that tied no brief is reached by its id (`bonsai agents`).
+- **Known holes:** GNU `parallel` is not read, so it can carry a person's command past the guard (BUG-160); through the
+  PowerShell tool, `env X=1 bonsai ...` passes it (BUG-161); a secret typed into `--why` reaches the task file, though
+  the log redacts it (BUG-162).
+
+### The way back
+Install 1.1.1 again (`sh get-bonsai.sh 1.1.1`, or `.\get-bonsai.ps1 -Version 1.1.1`; `docs/install.md`). A project that
+moved to base 1.3.0 moves back with `bonsai pack set base@base-v1.2.0 --downgrade`, and workflow 1.2.0 to `v1.1.0` the
+same way. The task files need nothing: 1.1.1 reads them. If the guard blocks every call, start Claude Code yourself
+with its hooks off (`claude --continue --settings '{"disableAllHooks": true}'`) and put it right from there
+(`docs/install.md`, "The way out").
 
 ## [1.1.1] - 2026-12-14
 
