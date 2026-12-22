@@ -56,6 +56,8 @@ project has.
   chat move shows that it was claimed, not that a person said it.
 - **A stop reaches an agent at its next tool call.** It ends no process, and an agent that makes no call is not reached.
   One that tied no brief is reached by its id (`bonsai agents`).
+- **A stop is weaker where a project's packs declare no roles.** There is no second hook line there, so a stopped
+  agent's reads and searches go on, and a shell write onto the stop notes is not refused.
 - **Known holes:** GNU `parallel` is not read, so it can carry a person's command past the guard (BUG-160); through the
   PowerShell tool, `env X=1 bonsai ...` passes it (BUG-161); a secret typed into `--why` reaches the task file, though
   the log redacts it (BUG-162).
