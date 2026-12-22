@@ -23,7 +23,7 @@ func TestWriteReadListClear(t *testing.T) {
 	if n, err := Read(main, Task, "T-0901"); n != nil || err != nil {
 		t.Fatalf("no folder: %v %v", n, err)
 	}
-	if l, err := List(main); len(l) != 0 || err != nil {
+	if l, err := List(main); len(l) != 0 || err != nil || Any(main) {
 		t.Fatalf("no folder: %v %v", l, err)
 	}
 	task := Note{Kind: Task, Target: "T-0901", Why: `wait "for" me`, At: "2026-10-12T09:30:00.000Z"}
@@ -97,6 +97,9 @@ func TestUnreadableNotes(t *testing.T) {
 	}
 	if _, err := List(main); err == nil {
 		t.Error("a file in the folder's place lists as no stop")
+	}
+	if !Any(main) {
+		t.Error("a file in the folder's place reads as no note at all")
 	}
 	if _, err := Clear(main, Task, "T-0901"); err == nil {
 		t.Error("a file in the folder's place clears as no stop")

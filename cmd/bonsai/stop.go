@@ -35,11 +35,11 @@ var haltWord = &Word{
 	Title:   "halt a task's agents, or one agent, at their next tool call (contract section 10.7).",
 	Summary: "halt a task's agents, or one agent (a person's command)",
 	Args:    "<task> [flags]",
-	About: `It stops every session started for the task (BONSAI_TASK names it) and the agents inside it, or with --agent the one
-agent of that id. From its next tool call a stopped agent is refused everything but its report, reading its brief and
+	About: `It stops every session started for the task (BONSAI_TASK names it) with the agents inside it, and every agent whose
+brief is to <role>@<task>, or with --agent the one agent of that id. From its next tool call a stopped agent is refused everything but its report, reading its brief and
 the hand-back, with your words, until you lift the stop; its session may end without a green ladder. The session you
-talk to is not stopped, unless you started it with BONSAI_TASK set to that task. An agent started inside a session
-that names no task is stopped by its id: bonsai agents --json lists them.
+talk to is not stopped, unless you started it with BONSAI_TASK set to that task. The session that
+briefed a stopped agent goes on. An agent that tied no brief is stopped by its id: bonsai agents --json lists them.
 `,
 	Flags: []Flag{
 		{Name: "--agent", Value: "ID", Help: "stop (or with --clear, free) the one agent of this id, in place of a task"},
@@ -165,9 +165,10 @@ func runStop(c *call) int {
 		out += "  why     " + engine.ASCII(why) + "\n"
 	}
 	if kind == stops.Task {
-		out += "  who     every session with BONSAI_TASK=" + target + " and the agents inside it, from their next tool call.\n" +
-			"          An agent started inside a session that names no task goes on: stop it by its id,\n" +
-			"          bonsai stop --agent <id> (bonsai agents lists them)\n"
+		out += "  who     every session with BONSAI_TASK=" + target + " and the agents inside it, and every agent\n" +
+			"          whose brief is to <role>@" + target + ", from their next tool call.\n" +
+			"          An agent that tied no brief goes on: stop it by its id, bonsai stop --agent <id>\n" +
+			"          (bonsai agents lists each agent and its brief)\n"
 	} else {
 		out += "  who     that one agent, from its next tool call\n"
 	}

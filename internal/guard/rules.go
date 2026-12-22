@@ -215,11 +215,11 @@ var Rules = []Rule{
 		"were read from the files as they stand (a record beside the call's own)"},
 	{RuleSecondLineFault, true, "the guard's second line could not read or decide (its input, bonsai.yaml, the lock, the roles as " +
 		"committed, an agent's state, its own time limit) and lets the call through, as its line does while bonsai is missing"},
-	{RuleStopped, false, "a person stopped the task the session's BONSAI_TASK names, or the agent the hook payload names (bonsai " +
-		"stop), on both hook lines: every call but its report, reading its brief and the hand-back, in budget-exempt's exact " +
-		"forms; the refusal gives the person's words. A session naming neither is never stopped"},
+	{RuleStopped, false, "a person stopped the task the session's BONSAI_TASK names or a subagent's tied brief is for, or the " +
+		"subagent the hook payload names (bonsai stop), on both hook lines: every call but its report, reading its brief and the hand-back, in budget-exempt's exact " +
+		"forms; the refusal gives the person's words. The person's own session, naming no task, is never stopped"},
 	{RuleStoppedUnreadable, false, "the note of a stop of that task or agent (.bonsai/local/stops/) is there but does not read, or " +
-		"the notes' folder does not: held as stopped is, that task's sessions or that agent alone where the note is the fault"},
+		"the notes' folder does not: held as stopped is, that task's agents or that agent alone where the note is the fault"},
 	{RuleBadInput, false, "the hook's payload cannot be read (for the stop gate, or it is not a Stop payload, or bonsai hook " +
 		"stop's command line holds what it does not take: blocked with no record)"},
 	{RuleBadGlob, false, "a glob on a list is not a glob the guard reads"},

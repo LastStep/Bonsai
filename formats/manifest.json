@@ -596,7 +596,7 @@
     },
     {
       "path": "schemas/stop.schema.json",
-      "sha256": "ceeccf9521da6e52b2cef14bf79122bdf56deb78e50ef3250184fe63f5368f22"
+      "sha256": "d83433caf60a06187f4231406bcefb2351509b2f79eeb4d9d33ecd37f519a9ec"
     },
     {
       "path": "schemas/task.schema.json",

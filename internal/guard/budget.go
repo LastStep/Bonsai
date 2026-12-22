@@ -69,6 +69,7 @@ import (
 // brief is a message as a tie reads it.
 type brief struct {
 	id, thread, from, to, kind string
+	task                       string // the task it serves, "" for none
 	created                    time.Time
 	budget                     *format.MessageBudget
 }
@@ -128,7 +129,11 @@ var readBrief = func(main, id string) (*brief, string) {
 	if err != nil {
 		return nil, "its created time does not read"
 	}
-	return &brief{id: m.ID, thread: m.Thread, from: m.From, to: m.To, kind: m.Kind, created: created, budget: m.Budget}, ""
+	b := &brief{id: m.ID, thread: m.Thread, from: m.From, to: m.To, kind: m.Kind, created: created, budget: m.Budget}
+	if m.Task != nil {
+		b.task = *m.Task
+	}
+	return b, ""
 }
 
 // messageRecorded finds the message record bonsai message wrote with a message, read only at a tie

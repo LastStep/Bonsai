@@ -117,7 +117,7 @@
         ],
         "properties": {
           "kind": {
-            "description": "What the stop names, a closed list: task (every session whose BONSAI_TASK names it, and its subagents) or agent (the one subagent of that id).",
+            "description": "What the stop names, a closed list: task (every session whose BONSAI_TASK names it, with its subagents, and every subagent whose tied brief is for it) or agent (the one subagent of that id).",
             "examples": [
               "task",
               "agent"

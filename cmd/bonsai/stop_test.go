@@ -65,6 +65,10 @@ func TestStopListClear(t *testing.T) {
 		d.Stops[0].Path != ".bonsai/local/stops/task-T-0901.json" || !d.Stops[0].Readable || *d.Command != "stop" || d.Workspace == nil {
 		t.Fatalf("stop: %d %+v", code, d)
 	}
+	if _, out, _ := c.run("", "stop", "T-0901", "--why", "wrong approach, wait for me"); !strings.Contains(out, "whose brief is to <role>@T-0901") ||
+		!strings.Contains(out, "bonsai stop --agent <id>") {
+		t.Errorf("stop as text: %s", out)
+	}
 	if n, err := stops.Read(c.root, stops.Task, "T-0901"); err != nil || n == nil || n.Why != "wrong approach, wait for me" {
 		t.Fatalf("the note: %v %v", n, err)
 	}
@@ -96,7 +100,7 @@ func TestStopListClear(t *testing.T) {
 			t.Errorf("%v again: %d %+v", args, code, d)
 		}
 	}
-	want := []string{"T-0901 stop [wrong approach, wait for me] task, by person", "a1b2 stop [] agent, by person",
+	want := []string{"T-0901 stop [wrong approach, wait for me] task, by person", "T-0901 stop [wrong approach, wait for me] task, by person", "a1b2 stop [] agent, by person",
 		"T-0901 clear [wrong approach, wait for me] task, by person", "a1b2 clear [] agent, by person"}
 	if got := c.halts(); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("the log:\n%s", strings.Join(got, "\n"))

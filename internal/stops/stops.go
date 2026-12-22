@@ -104,6 +104,13 @@ func folder(main string) (bool, error) {
 	return true, nil
 }
 
+// Any reports whether there may be a note at all (the folder is there, or cannot be told): with none, a reader need not
+// find out whose call it judges.
+func Any(main string) bool {
+	there, err := folder(main)
+	return there || err != nil
+}
+
 func read(main, kind, target string) (*Note, error) {
 	if there, err := folder(main); !there {
 		return nil, err

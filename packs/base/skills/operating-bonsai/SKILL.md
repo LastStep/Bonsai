@@ -165,8 +165,8 @@ Each lets new code run on the person's machine, takes the guard out, or loosens 
 - consent to code (`--allow-exec`), `bonsai unlink`, a change to Bonsai's own hook lines: where a studio manages the
   project, the person's grant through it; elsewhere the person types it;
 - every loosening of `bonsai.yaml`, and every pack's version (`base:operating-setup`), whoever asks;
-- `bonsai stop <task>` or `--agent <id>`, and `--clear`: it holds every session with that `BONSAI_TASK`, the person's own
-  too; `bonsai stop --list --json` is yours to read;
+- `bonsai stop <task>` or `--agent <id>`, and `--clear`: it holds every session with that `BONSAI_TASK` (the person's too)
+  and every agent briefed for it; `bonsai stop --list --json` is yours to read;
 - person-only files under `command` mode;
 - Bless where a studio manages the project (elsewhere you raise a floor yourself, by the rule in
   `base:operating-setup`);

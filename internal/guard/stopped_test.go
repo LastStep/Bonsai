@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LastStep/Bonsai/internal/schema"
 	"github.com/LastStep/Bonsai/internal/stops"
 	"github.com/LastStep/Bonsai/internal/testpack"
 	"github.com/LastStep/Bonsai/internal/workspace"
@@ -191,4 +192,143 @@ func TestStopIsAPersonsCommand(t *testing.T) {
 			t.Errorf("exit %d: %s", code, s)
 		}
 	}
+}
+
+// b7, b8 and b9 are briefs for the stop's own cases: to an address with a number, to one with no task (its own task,
+// T-0001, counts), and to another task for a nested agent.
+const (
+	b7 = "M-2026-10-15-000000a7"
+	b8 = "M-2026-10-15-000000a8"
+	b9 = "M-2026-10-15-000000a9"
+)
+
+// stopBriefs is a project with those briefs and briefProject's, each written by bonsai message.
+func stopBriefs(t *testing.T) string {
+	t.Helper()
+	dir := briefProject(t)
+	for _, b := range []struct{ id, folder, from, to string }{{b7, "tiny-T-0007#2", "orchestrator", "tiny@T-0007#2"},
+		{b8, "tiny", "orchestrator", "tiny"}, {b9, "tiny-T-0009", "lead@T-0004", "tiny@T-0009"}} {
+		writeFile(t, filepath.Join(dir, ".bonsai", "local", "messages", b.folder, b.id+".md"),
+			briefFile(b.id, b.id, b.from, b.to, "2026-10-15T03:00:00.000Z", "  actions: 10"))
+	}
+	writeFile(t, filepath.Join(dir, ".bonsai", "local", "log", "w-2026-10-15.ndjson"), messageRecords(b1, b2, b3, b4, b7, b8, b9))
+	return dir
+}
+
+// A stopped task holds the unnamed subagent whose brief is for it, on both hook lines, from its first call where its
+// brief was in the call that started it; no other agent, nor the session that briefed it.
+func TestStoppedTaskHoldsABriefedAgent(t *testing.T) {
+	for _, c := range []struct{ name, brief, task, other string }{
+		{"role@task", b5, "T-0004", "T-0001"}, // the brief's own task is T-0001: the address is the one that counts
+		{"role@task#n", b7, "T-0007", "T-0001"},
+		{"no task in the address", b8, "T-0001", "T-0004"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dir := stopBriefs(t)
+			shell := func(id string) string { return tinyFrom(dir, id, "Bash", bash("echo hi")) }
+			read := func(id string) string { return tinyFrom(dir, id, "Read", readOf(dir, "free.txt")) }
+			wantAnswer(t, dir, start(dir, "toolu_01T1", "Your brief: "+c.brief+"."), 0, RuleCallAllowed)
+			stopNote(t, dir, stops.Task, c.other, stopWords)
+			wantSecond(t, dir, read("t1"), 0, "") // another task's stop
+			lift(t, dir, stops.Task, c.other)
+			stopNote(t, dir, stops.Task, c.task, stopWords)
+			s := wantAnswer(t, dir, shell("t1"), 2, RuleStopped)
+			if !strings.Contains(s, "a person stopped the task "+c.task+", which your brief "+c.brief+" is for") ||
+				!strings.Contains(s, stopWords) || !strings.Contains(s, "--thread "+c.brief) {
+				t.Errorf("%s", s)
+			}
+			wantSecond(t, dir, read("t1"), 2, RuleStopped)
+			wantSecond(t, dir, tinyFrom(dir, "t1", "SubagentHandback", in("message", "stopped")), 0, "")
+			// The session that briefed it, and an agent with no brief.
+			wantAnswer(t, dir, hookCall{session: sessA, tool: "Bash", input: bash("echo hi")}.payload(dir), 0, RuleShell)
+			wantAnswer(t, dir, start(dir, "toolu_01T2", "go"), 0, RuleCallAllowed)
+			wantSecond(t, dir, read("t2"), 0, "")
+			// A note of its task that does not read holds it too; lifted, it goes on.
+			writeFile(t, filepath.Join(dir, filepath.FromSlash(stops.Path(stops.Task, c.task))), "{")
+			wantSecond(t, dir, read("t1"), 2, RuleStoppedUnreadable)
+			wantSecond(t, dir, read("t2"), 0, "")
+			lift(t, dir, stops.Task, c.task)
+			wantSecond(t, dir, read("t1"), 0, "")
+		})
+	}
+}
+
+// The first call of all: a stop set before it holds an agent whose starting call named its brief; one that ties its
+// brief by reading it makes that call, and is held at the next.
+func TestStoppedTaskAtAnAgentsFirstCall(t *testing.T) {
+	for _, second := range []bool{false, true} {
+		dir := stopBriefs(t)
+		stopNote(t, dir, stops.Task, "T-0004", stopWords)
+		call := tinyFrom(dir, "t1", "Bash", bash("echo hi"))
+		if second {
+			call = tinyFrom(dir, "t1", "Read", readOf(dir, "free.txt"))
+		}
+		wantAnswer(t, dir, start(dir, "toolu_01T1", "Your brief: "+b5+"."), 0, RuleCallAllowed)
+		if code, s := runAt(t, dir, call, testNow, second); code != 2 || !strings.Contains(s, "rule: stopped.") {
+			t.Errorf("second line %v: the first call: exit %d: %s", second, code, s)
+		}
+		dir = stopBriefs(t)
+		stopNote(t, dir, stops.Task, "T-0004", stopWords)
+		wantAnswer(t, dir, start(dir, "toolu_01T1", "go"), 0, RuleCallAllowed)
+		if second {
+			wantSecond(t, dir, tinyFrom(dir, "t1", "Read", readOf(dir, ".bonsai/local/messages/tiny-T-0004/"+b5+".md")), 0, "")
+		} else {
+			wantAnswer(t, dir, tinyFrom(dir, "t1", "Bash", bash("bonsai message --show "+b5)), 0, "")
+		}
+		wantAnswer(t, dir, tinyFrom(dir, "t1", "Bash", bash("echo hi")), 2, RuleStopped)
+		wantSecond(t, dir, tinyFrom(dir, "t1", "Read", readOf(dir, "free.txt")), 2, RuleStopped)
+	}
+}
+
+// A brief a SendMessage names ties at the agent's next call, which goes on; the one after is held.
+func TestStoppedTaskAndAResumedAgent(t *testing.T) {
+	dir := stopBriefs(t)
+	read := tinyFrom(dir, "t1", "Read", readOf(dir, "free.txt"))
+	wantAnswer(t, dir, start(dir, "toolu_01T1", "go"), 0, RuleCallAllowed)
+	wantSecond(t, dir, read, 0, "")
+	stopNote(t, dir, stops.Task, "T-0004", stopWords)
+	wantAnswer(t, dir, hookCall{session: sessA, tool: "SendMessage", input: in("to", "t1", "message", "Your brief: "+b5+".")}.payload(dir), 0, RuleCallAllowed)
+	wantSecond(t, dir, read, 0, "")
+	wantSecond(t, dir, read, 2, RuleStopped)
+}
+
+// A nested agent follows its own brief, not its caller's.
+func TestStoppedTaskAndANestedAgent(t *testing.T) {
+	dir := stopBriefs(t)
+	lead := func(tool string, input schema.Object) string {
+		return hookCall{session: sessA, agentID: "l1", agentType: "workflow:lead", tool: tool, use: "toolu_01N1", input: input}.payload(dir)
+	}
+	const lb = "M-2026-10-15-000000b0"
+	writeFile(t, filepath.Join(dir, ".bonsai", "local", "messages", "lead-T-0004", lb+".md"),
+		briefFile(lb, lb, "orchestrator", "lead@T-0004", "2026-10-15T03:00:00.000Z", ""))
+	writeFile(t, filepath.Join(dir, ".bonsai", "local", "log", "w-2026-10-15.ndjson"), messageRecords(lb, b9))
+	wantAnswer(t, dir, hookCall{session: sessA, tool: "Agent", use: "toolu_01L1", input: in("subagent_type", "workflow:lead", "prompt",
+		"Your brief: "+lb+".")}.payload(dir), 0, RuleCallAllowed)
+	wantAnswer(t, dir, lead("Agent", in("subagent_type", "workflow:tiny", "prompt", "Your brief: "+b9+".")), 0, RuleCallAllowed)
+	nested := tinyFrom(dir, "n1", "Read", readOf(dir, "free.txt"))
+	caller := lead("Glob", in("pattern", "*"))
+	stopNote(t, dir, stops.Task, "T-0004", stopWords)
+	wantSecond(t, dir, caller, 2, RuleStopped)
+	wantSecond(t, dir, nested, 0, "")
+	lift(t, dir, stops.Task, "T-0004")
+	stopNote(t, dir, stops.Task, "T-0009", stopWords)
+	wantSecond(t, dir, caller, 0, "")
+	wantSecond(t, dir, nested, 2, RuleStopped)
+}
+
+// A tie that cannot be read holds no one: the brief's file gone where only it names the task, and a state that does
+// not read. The agent is still reached by its id.
+func TestStoppedTaskWithATieThatDoesNotRead(t *testing.T) {
+	dir := stopBriefs(t)
+	read := tinyFrom(dir, "t1", "Read", readOf(dir, "free.txt"))
+	wantAnswer(t, dir, start(dir, "toolu_01T1", "Your brief: "+b8+"."), 0, RuleCallAllowed)
+	stopNote(t, dir, stops.Task, "T-0001", stopWords)
+	wantSecond(t, dir, read, 2, RuleStopped)
+	file := filepath.Join(dir, ".bonsai", "local", "messages", "tiny", b8+".md")
+	writeFile(t, file, "no message")
+	wantSecond(t, dir, read, 0, "")
+	writeFile(t, filepath.Join(dir, ".bonsai", "local", "agents", sessA, "t1.state"), "not a header")
+	wantSecond(t, dir, read, 0, "")
+	stopNote(t, dir, stops.Agent, "t1", stopWords)
+	wantSecond(t, dir, read, 2, RuleStopped)
 }
