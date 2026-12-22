@@ -4,13 +4,10 @@ description: "How an agent runs Bonsai unattended, every refusal by its next ste
 ---
 
 <!-- skills/operating-bonsai/SKILL.md (base:operating-bonsai): the core every agent reads before any bonsai call; no
-template, and no copy of a list. Its frontmatter: base's README.md, "Skill files". It is one of two halves: the
-other, skills/operating-setup/SKILL.md (base:operating-setup), holds linking, updating, editing bonsai.yaml, status
-moves and this machine's settings. A later piece's lines go to the half that holds its subject: a word that changes
-what a project or this machine is set up with (install, settings, labels) to operating-setup; a word an agent uses
-while it works (status, check, the ladder, asks, messages, memory, the guard) here. Bonsai's
-cmd/bonsai/operating_test.go holds every bonsai line in the two to the command table, each to its size, and every
-word of the table to one of them. -->
+template, no copy of a list. Its frontmatter: base's README.md, "Skill files". A word that changes what a project or
+this machine is set up with (install, settings, labels) goes to the other half, base:operating-setup; a word an agent
+uses while it works, here. Bonsai's cmd/bonsai/operating_test.go holds every bonsai line in the two to the command
+table, each to its size, and every word of the table to one of them. -->
 
 # Operating Bonsai
 
@@ -142,6 +139,8 @@ written, `log-failed`, keeps no record, and its word is printed only). Act on th
   same place (`<place> message --show <id>`, or a Read of its file). With no address (no brief tied to you), every
   call is refused and your last reply is your report. A call the guard cannot count is refused the same way: try it
   once more, else report.
+- `stopped`, `stopped-unreadable`: a person stopped your task or you (`bonsai stop`), their words in the refusal.
+  Report by its `next.do`, end the turn; a named session may stop (`stop-by-person`). Only they lift it.
 - `call-refused`: hand the work back to your caller in your report, naming what is left.
 - `role-writes-nothing`: your role changes nothing; put the change in your report.
 - `bonsai-files` (on a shell line): Bonsai's own files (`.bonsai/local/`, the lock, the tables, Bonsai's home) are
@@ -166,6 +165,8 @@ Each lets new code run on the person's machine, takes the guard out, or loosens 
 - consent to code (`--allow-exec`), `bonsai unlink`, a change to Bonsai's own hook lines: where a studio manages the
   project, the person's grant through it; elsewhere the person types it;
 - every loosening of `bonsai.yaml`, and every pack's version (`base:operating-setup`), whoever asks;
+- `bonsai stop <task>` or `--agent <id>`, and `--clear`: it holds every session with that `BONSAI_TASK`, the person's own
+  too; `bonsai stop --list --json` is yours to read;
 - person-only files under `command` mode;
 - Bless where a studio manages the project (elsewhere you raise a floor yourself, by the rule in
   `base:operating-setup`);

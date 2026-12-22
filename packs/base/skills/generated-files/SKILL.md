@@ -123,6 +123,16 @@ cleaned and when cleaning happens. Bonsai deletes only what this skill says it m
 - Cleaned: never by the cleaner: bonsai task removes it; one older than a minute is stale, and the next write takes it over.
 - Rule in bonsai.yaml: none; this kind takes no rule.
 
+### `stops`
+
+- What: a person's stops, one note per stopped task or agent, which the guard and the stop gate read (from Bonsai 1.2.0).
+- Where it lives: .bonsai/local/stops/.
+- Written by: bonsai stop, a person's command, in the main checkout (task-<id>.json, agent-<id>.json).
+- Default: a rebuild: nothing to clean.
+- Never cleaned: any: a stop holds until a person lifts it.
+- Cleaned: never by the cleaner: bonsai stop --clear removes a note.
+- Rule in bonsai.yaml: none; this kind takes no rule.
+
 ### `cache`
 
 - What: the sessions cache: each session log file's spans, by the file's size and modification time, so a run reads again only the log files that changed.

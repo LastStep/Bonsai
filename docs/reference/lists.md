@@ -110,6 +110,9 @@ error words.
 - taskmove: move.needs[]
 - taskmove: via
 - taskmove: error.next.who
+- stop: command
+- stop: stops[].kind
+- stop: error.next.who
 
 ## Exit codes
 
@@ -169,7 +172,7 @@ error words.
 | `plan-changed` | person | update, bonsai pack or bonsai task was given --expect with a fingerprint the plan built now does not have: something the preview showed would now come out differently, so nothing was written (exit 4); the next step is to read the preview again and run it with the fingerprint it prints |
 | `pack-downgrade` | person | bonsai pack set was asked to move a pack to a release tag whose version sorts below the locked one, without --downgrade: nothing was written (exit 4); the next step is the same line with --downgrade, when going back is meant (a commit, a branch or a tag with no version number is never judged a downgrade) |
 | `pack-needs` | person | bonsai pack set or add was asked for a pack version this machine cannot run: its bonsai/pack.yaml is in a pack format this Bonsai does not read, or its needs.claude_code is newer than the Claude Code here; nothing was written (exit 4). Only bonsai pack refuses for a need: check and status warn (claude-code-old) |
-| `person-command` | person | an agent's session (one of the agent markers set: CLAUDE_CODE_CHILD_SESSION, AI_AGENT, PI_CODING_AGENT, CODEX_THREAD_ID, GEMINI_CLI, CURSOR_AGENT, OPENCODE, GOOSE_TERMINAL) ran a command only a person runs: init or update with --allow-exec, unlink, an update that changes or takes out Bonsai's guard or stop line, or an init or update that would record another base branch, or settings for the checks looser than the ones this machine accepted; an agent may run one only in a project in command mode, under a running task whose bonsai.allows a person gave bonsai.yaml and .bonsai/lock.json. Two no grant opens: settings set and labels attach or detach, and a --yes (bonsai pack remove, pack set or add, update or init) whose plan takes protections away, a pack taken out or a deny rule or protected path dropped. Nothing was written |
+| `person-command` | person | an agent's session (one of the agent markers set: CLAUDE_CODE_CHILD_SESSION, AI_AGENT, PI_CODING_AGENT, CODEX_THREAD_ID, GEMINI_CLI, CURSOR_AGENT, OPENCODE, GOOSE_TERMINAL) ran a command only a person runs: init or update with --allow-exec, unlink, an update that changes or takes out Bonsai's guard or stop line, or an init or update that would record another base branch, or settings for the checks looser than the ones this machine accepted; an agent may run one only in a project in command mode, under a running task whose bonsai.allows a person gave bonsai.yaml and .bonsai/lock.json. Three no grant opens: settings set and labels attach or detach, stop (but its --list), and a --yes (bonsai pack remove, pack set or add, update or init) whose plan takes protections away, a pack taken out or a deny rule or protected path dropped. Nothing was written |
 | `test-build` | agent | a test build of Bonsai (stamped with its hook lines' place and a scratch folder) was asked to link, update, unlink or run the ladder outside its scratch folder, or was stamped with one of the two only: it writes nothing there |
 | `ask-not-open` | agent | bonsai answer or ask --resolve names a key that has no ask, or whose ask is already answered or resolved, or ask --status names a key that has no ask: the message says which, and nothing was written (exit 4) |
 | `answer-own-session` | person | the session that filed the ask tried to answer it: only a person, or a session that did not ask, answers (contract section 9.3), and nothing was written (exit 4) |
@@ -194,7 +197,7 @@ error words.
 | `bug-id-taken` | agent | bonsai bug add --number names an id a bug file holds already, or --was an old id carried over already: an id is one bug's, never reused, and nothing was written (exit 4) |
 | `bug-busy` | agent | another bonsai bug held the bug lock (.bonsai/local/bug.lock) for longer than the wait: run the command again in a few seconds; a lock older than a minute is taken over. Nothing was written (exit 3) |
 | `commit-not-found` | agent | bonsai bug fix --commit names a commit the repository does not hold, or a name that is not a commit's hex name: nothing was written (exit 2) |
-| `task-not-found` | agent | bonsai task names an id that no task file in the main checkout's task folder has, or that two files share: nothing was written (exit 4) |
+| `task-not-found` | agent | bonsai task names an id that no task file in the main checkout's task folder has, or that two files share, or bonsai stop one that none has: nothing was written (exit 4) |
 | `task-unreadable` | agent | bonsai task found the task's file but cannot read it under its format (bonsai check names what is wrong): nothing was written (exit 4) |
 | `transition` | agent | bonsai task move or lane asks for a move the task kind never makes: out of done or cut, to the status (or lane) it holds, to a status the kind does not have, or a lane change on a done or cut task (contract section 10.2). Nothing was written (exit 4) |
 | `approve-first` | person | bonsai task move to running, verify or done in an approve_first lane (or a lane no pack defines), and the task has not read approved since it last read todo or plan (git history, each move a commit, and the file as it stands; contract section 6): a person approves it first. Nothing was written (exit 4) |
@@ -547,6 +550,7 @@ error words.
 | `bugs` | the bugs page's place (documents.bugs, work/bugs.md by default) | the bugs page, one row per bug file | bonsai check --write, from the bug files (documents.bug), only while the page carries its generated marker or is missing with bug files there; a hand-kept register without the marker is never written | a rebuild: nothing to clean | - | never: the page is rebuilt whole, and the bug files it comes from are committed documents, never cleaned | no |
 | `bug-lock` | .bonsai/local/bug.lock | the lock bonsai bug holds while it writes a bug file (an add takes the next free bug id under it; from Bonsai 1.1.0) | every writing subcommand of bonsai bug (add, fix, wontfix, watch, reopen, edit), in the main checkout, removed when the write ends | a rebuild: nothing to clean | - | never by the cleaner: bonsai bug removes it; one older than a minute is stale, and the next write takes it over | no |
 | `task-lock` | .bonsai/local/task.lock | the lock bonsai task holds while it reads and writes a task file (from Bonsai 1.2.0) | bonsai task move and bonsai task lane with --yes, in the main checkout, removed when the write ends | a rebuild: nothing to clean | - | never by the cleaner: bonsai task removes it; one older than a minute is stale, and the next write takes it over | no |
+| `stops` | .bonsai/local/stops/ | a person's stops, one note per stopped task or agent, which the guard and the stop gate read (from Bonsai 1.2.0) | bonsai stop, a person's command, in the main checkout (task-<id>.json, agent-<id>.json) | a rebuild: nothing to clean | any: a stop holds until a person lifts it | never by the cleaner: bonsai stop --clear removes a note | no |
 | `cache` | .bonsai/local/cache/sessions.json | the sessions cache: each session log file's spans, by the file's size and modification time, so a run reads again only the log files that changed | bonsai check (and check --write, and bonsai status, which runs it), rewritten whole when a log file changed | a rebuild: nothing to clean | - | never by the cleaner: it is rebuilt from the log; deleting it is safe and costs only one slower run, which reads the whole log and writes it again | no |
 
 ## Bonsai's document kinds
@@ -710,6 +714,7 @@ Values, in order: `source`, `name`, `plugins`, `owner`.
 | `spawn` | an agent was started (Claude Code only): the subagent's id and type, its parent (the agent that started it, or session for the person's own session) and the tool_use_id of the call that started it, so the tree of agents survives a cleaned state file |
 | `bug` | bonsai bug wrote a bug file: the target is the bug's id, the kind its subcommand (add, fix, wontfix, watch, reopen, edit), the reason what changed (a move as its two statuses, a carry-over with its old id), and the task and role whoever ran it, so every move of a bug is on the log with who made it |
 | `task` | bonsai task move or bonsai task lane wrote a task file (Bonsai 1.2.0): the target is the task's id, the kind its subcommand (move, lane), the reason the move as its two values (verify to done; none for no lane) with why and a chat move's words after it, the text who wrote it (person, or an agent's address) and the studio's request id when there is one, the source how it came (terminal, chat, desk), and the task and role whoever ran it, so every task move is on the log with who made it and how |
+| `halt` | bonsai stop wrote or lifted a person's stop (Bonsai 1.2.0): the target is the task's or the agent's id, the kind its subcommand (stop, clear), the reason the person's words, the text what it names and who wrote it (task, by person), so every stop is on the log beside the guard's refusals (rule stopped); stop itself is the agent's finished turn, above |
 | `usage` | an agent's token counts at its end (Claude Code only): one record for each model in its transcript, its totals over the whole transcript in usage and the model in model; kind unknown with its reason when the transcript could not be read |
 
 ## Log categories
@@ -765,7 +770,7 @@ Values, in order: `source`, `name`, `plugins`, `owner`.
 | `delete-unsplit` | deny | a shell call's line the delete check cannot split (a quote or bracket left open, nesting past three levels) that holds a delete word, or whose runner words run past the walk's bound |
 | `delete-named` | allow | a shell call whose deletes and moves all name what they take, none of it guarded |
 | `move-unnamed` | allow | a shell call's git mv whose operands come from a loop's variable, xargs or a pipeline: git moves only what it tracks and keeps both sides in the next commit, so rung 0 judges what moved after the fact; what it names is still judged, a named destination folder with everything below it and each literal word of the loop's list (bash's for ... in, PowerShell's foreach and a literal list piped into ForEach-Object) (delete-protected), and plain mv and every delete fed the same way stay delete-unnamed; text printf or echo writes into xargs is not read as names |
-| `person-command` | deny | bonsai with --allow-exec, bonsai unlink, or a line that unsets or changes an agent marker (CLAUDE_CODE_CHILD_SESSION, AI_AGENT or another of the list the error code person-command names): a person's commands, allowed to an agent only in a project in command mode under a running task's grant of bonsai.yaml and .bonsai/lock.json; and bonsai pack remove --yes, which no grant opens |
+| `person-command` | deny | bonsai with --allow-exec, bonsai unlink, or a line that unsets or changes an agent marker (CLAUDE_CODE_CHILD_SESSION, AI_AGENT or another of the list the error code person-command names): a person's commands, allowed to an agent only in a project in command mode under a running task's grant of bonsai.yaml and .bonsai/lock.json; and bonsai pack remove --yes and bonsai stop (but its --list), which no grant opens |
 | `home-command` | deny | bonsai settings set, bonsai labels attach or detach: never in an agent session |
 | `bonsai-command` | allow | a bonsai command an agent may run: init, update, and pack set and pack add with --yes judged as an edit of bonsai.yaml and the lock, every other word free (a pack line with no --yes, and pack outdated, among them) |
 | `shell-not-judged` | allow | a Bash, PowerShell or Monitor call whose line changes nothing the guard judges: no delete or move, no bonsai command, every agent marker left as it is |
@@ -780,6 +785,8 @@ Values, in order: `source`, `name`, `plugins`, `owner`.
 | `role-unbacked` | allow | an agent's type names a declared role, but no Agent, Task or Skill call the guard allowed for that role started it, so it is held as a type no pack declares: it changes nothing, calls no one, and runs on a helper's budget (a record beside its first call's own) |
 | `roles-from-files` | allow | the main checkout's HEAD holds neither bonsai.yaml nor the lock, so an agent's role facts and limits were read from the files as they stand (a record beside the call's own) |
 | `second-line-fault` | allow | the guard's second line could not read or decide (its input, bonsai.yaml, the lock, the roles as committed, an agent's state, its own time limit) and lets the call through, as its line does while bonsai is missing |
+| `stopped` | deny | a person stopped the task the session's BONSAI_TASK names, or the agent the hook payload names (bonsai stop), on both hook lines: every call but its report, reading its brief and the hand-back, in budget-exempt's exact forms; the refusal gives the person's words. A session naming neither is never stopped |
+| `stopped-unreadable` | deny | the note of a stop of that task or agent (.bonsai/local/stops/) is there but does not read, or the notes' folder does not: held as stopped is, that task's sessions or that agent alone where the note is the fault |
 | `bad-input` | deny | the hook's payload cannot be read (for the stop gate, or it is not a Stop payload, or bonsai hook stop's command line holds what it does not take: blocked with no record) |
 | `bad-glob` | deny | a glob on a list is not a glob the guard reads |
 | `bad-path` | deny | the guard cannot tell where the path leads: its symbolic links loop or run past 64, it runs through a junction or link that does not resolve or into /proc (Linux), or Windows cannot name it |
@@ -812,6 +819,7 @@ Values, in order: `source`, `name`, `plugins`, `owner`.
 | `stop-rung-not-green` | deny | the stop gate: a rung of the floor or of the task's bonsai.ladder is not green in the result |
 | `stop-proven` | allow | the stop gate: a green local ladder result proves the checkout's HEAD, with the floor and the task's rungs green: the session ends |
 | `stop-budget` | allow | the stop gate: a named session whose budget is spent has written its report: it may stop, its ladder red or not (the stall stops) |
+| `stop-by-person` | allow | the stop gate: a person stopped the session's task (bonsai stop), or its stop's note does not read: the session ends, its ladder red or not, as the guard refuses its every call but its report |
 
 ## The guard's floor
 
@@ -1451,5 +1459,29 @@ Values: `terminal`, `chat`, `desk`, `null`.
 - Closed list.
 - Defined in: formats/schemas/taskmove.schema.json (`error.next.who`).
 - Printed in a project by: `bonsai check --schema bonsai.taskmove`.
+
+Values: `agent`, `person`.
+
+## stop: command
+
+- Closed list.
+- Defined in: formats/schemas/stop.schema.json (`command`).
+- Printed in a project by: `bonsai check --schema bonsai.stop`.
+
+Values: `stop`, `clear`, `list`, `null`.
+
+## stop: stops[].kind
+
+- Closed list.
+- Defined in: formats/schemas/stop.schema.json (`stops[].kind`).
+- Printed in a project by: `bonsai check --schema bonsai.stop`.
+
+Values: `task`, `agent`.
+
+## stop: error.next.who
+
+- Closed list.
+- Defined in: formats/schemas/stop.schema.json (`error.next.who`).
+- Printed in a project by: `bonsai check --schema bonsai.stop`.
 
 Values: `agent`, `person`.
