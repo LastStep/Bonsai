@@ -776,6 +776,11 @@ server still speaks spool/1 (§15).
 >   carry-over with its old id; the fields an edit changed), `text` its title, `task` and `role` whoever ran it. Every
 >   move of a bug is `bonsai bug`'s, so every one is on the log with who made it; the record has no from or to fields.
 
+> **Changed 22 Dec (plan P-T-6039, stage 4):** one more event, an addition to the open list: `halt`, a person's stop
+> set or lifted by `bonsai stop` (§10.7); `target` the task's or the agent's id, `kind` its subcommand (`stop`,
+> `clear`), `reason` the person's words (redacted), `text` what it names and who wrote it (`task, by person`). `stop`
+> stays the agent's finished turn.
+
 ### 8.3 Claude Code's events (Claude Code only)
 
 | Claude Code hook | `event` |
@@ -1130,6 +1135,27 @@ Door 2 skips the queue's checks (`actions_off` to `not_from_queue`) and `stale_s
   results, §3), and over the studio's home (token, journal, sidecars, locks). The sandbox is not on in WSL yet (§9.5),
   so a script can still reach them: a tripwire until it is.
 - **Without the studio**, approvals rest on trust, and `status --json` says `status_writes: agents`.
+
+### 10.7 A person's stop (`bonsai stop`, 1.2.0; plan P-T-6039, stage 4)
+
+- **What it does.** `bonsai stop <task> [--why TEXT]` stops every session whose `BONSAI_TASK` names the task, and the
+  agents inside it; `bonsai stop --agent <id>` the one subagent of that id; `--clear` lifts one; `--list` shows them.
+  With `--json` it prints `bonsai.stop/1` (set 15). It ends no process: the studio's Stop button runs it first, then
+  ends the session.
+- **Whose.** A person's: refused in an agent's session by the command and by the guard (`person-command`), whatever a
+  task grants, and where xargs or a line the guard cannot split could make it one. `--list` reads only: anyone's.
+- **Where.** One note a target under the main checkout's `.bonsai/local/stops/` (§3's generated kind `stops`: never
+  cleaned, only cleared), walled from agents by the floor. Its form is Bonsai's own. Each stop set or lifted is a `halt`
+  record in the log (§8.2).
+- **The guard** (`stopped`), on both hook lines and before any other judgment: refuses a stopped agent's every call but
+  its report, reading its brief and the hand-back (`budget-exempt`'s exact forms), with the person's words and "stop
+  and report". A note that is there but does not read is held as a stop (`stopped-unreadable`), of that target alone;
+  the folder itself unreadable holds every session that names a task and every subagent. A session that names no task
+  is never stopped: the person's own is one, unless they set `BONSAI_TASK`.
+- **The stop gate** lets a session whose task is stopped end, its ladder red or not (`stop-by-person`).
+- **What it cannot do.** An agent that makes no tool call is not reached. A subagent of a session that names no task is
+  reached by its id only (`bonsai agents`). Where the lock declares no role there is no second hook line, so tools the
+  first does not match (a read, a search) go on.
 
 ## 11. The ladder result (`bonsai.ladder/1`)
 
