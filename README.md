@@ -57,19 +57,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\get-bonsai.ps1
 **Or one line at a time:**
 
 > [!NOTE]
-> These lines install 1.1.1. For another release or a pre-release, put its version from the
-> [releases page](https://github.com/LastStep/Bonsai/releases) (`1.0.0-rc.1`) in place of `1.1.1` on every line.
+> These lines install 1.2.0. For another release or a pre-release, put its version from the
+> [releases page](https://github.com/LastStep/Bonsai/releases) (`1.0.0-rc.1`) in place of `1.2.0` on every line.
 
 <details>
 <summary>Linux and WSL</summary>
 
 ```bash
 cd "$(mktemp -d)"
-curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.1.1/bonsai_1.1.1_linux_amd64.tar.gz
-curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.1.1/checksums.txt
+curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.2.0/bonsai_1.2.0_linux_amd64.tar.gz
+curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.2.0/checksums.txt
 sha256sum -c --ignore-missing checksums.txt
-gh attestation verify bonsai_1.1.1_linux_amd64.tar.gz -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.1.1 --deny-self-hosted-runners
-tar -xzf bonsai_1.1.1_linux_amd64.tar.gz
+gh attestation verify bonsai_1.2.0_linux_amd64.tar.gz -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.2.0 --deny-self-hosted-runners
+tar -xzf bonsai_1.2.0_linux_amd64.tar.gz
 sh install.sh
 ```
 
@@ -80,11 +80,11 @@ sh install.sh
 
 ```powershell
 cd (New-Item -ItemType Directory (Join-Path $env:TEMP ("bonsai-" + [guid]::NewGuid())))
-curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.1.1/bonsai_1.1.1_windows_amd64.zip
-curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.1.1/checksums.txt
-(Get-FileHash bonsai_1.1.1_windows_amd64.zip -Algorithm SHA256).Hash -eq ((Select-String -Path checksums.txt -SimpleMatch bonsai_1.1.1_windows_amd64.zip).Line -split ' ')[0]
-gh attestation verify bonsai_1.1.1_windows_amd64.zip -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.1.1 --deny-self-hosted-runners
-Expand-Archive bonsai_1.1.1_windows_amd64.zip -DestinationPath . -Force
+curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.2.0/bonsai_1.2.0_windows_amd64.zip
+curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.2.0/checksums.txt
+(Get-FileHash bonsai_1.2.0_windows_amd64.zip -Algorithm SHA256).Hash -eq ((Select-String -Path checksums.txt -SimpleMatch bonsai_1.2.0_windows_amd64.zip).Line -split ' ')[0]
+gh attestation verify bonsai_1.2.0_windows_amd64.zip -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.2.0 --deny-self-hosted-runners
+Expand-Archive bonsai_1.2.0_windows_amd64.zip -DestinationPath . -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
@@ -106,7 +106,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    mkdir demo && cd demo && git init -b main
    ```
 
-2. Link it to Bonsai's own pack, `base`. Its ref is a release tag (`base-v1.1.1`) or a 40-character
+2. Link it to Bonsai's own pack, `base`. Its ref is a release tag (`base-v1.3.0`) or a 40-character
    commit; until the tag exists, take `main`'s commit, the first word the first line prints:
 
    ```bash
@@ -187,7 +187,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    ```
 
    Start it: in a terminal of your own, `bonsai task move T-0001 running --yes` (from Bonsai 1.2.0, the one way a task's
-   status changes; on 1.1.1, edit the `status:` line instead).
+   status changes).
 
    Run `bonsai check --write` once more: it clears the warning that the tables lag behind the new task. Commit
    everything (`git add -A && git commit -m "first rung"`: a climb needs a clean tree), then climb:

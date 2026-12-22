@@ -21,7 +21,7 @@ env:                                         # the pins every job reads
   # after the archive's SHA-256 matches the one written beside it (the check job's matrix, below). To move it: set the
   # new version here, then set each matrix entry's bonsai_file and bonsai_sha256 to that release's archive names and
   # their lines in the release's checksums.txt (the release page lists it); move all three together.
-  BONSAI_VERSION: "1.1.1"
+  BONSAI_VERSION: "1.2.0"
   CLAUDE_CODE_VERSION: "2.1.300"             # the Claude Code whose claude plugin validate checks the pack
 
 jobs:                                        # check, validate, then release
@@ -30,12 +30,12 @@ jobs:                                        # check, validate, then release
       matrix:                                # the systems it runs on, each with its bonsai archive
         include:                             # one entry per system
           - os: ubuntu-latest                # Linux
-            bonsai_file: bonsai_1.1.1_linux_amd64.tar.gz   # the release archive's file name, from checksums.txt
-            bonsai_sha256: "a5e73b31c8b8d38b1a2dd6dd8c10f7564bfd2989e68ff028dbf5882d5377c520"   # its SHA-256 line there
+            bonsai_file: bonsai_1.2.0_linux_amd64.tar.gz   # the release archive's file name, from checksums.txt
+            bonsai_sha256: "263e7eb48b3add6f9c9e62cc33e05b7e11d1f878fac09b73586df2e3b0f62acf"   # its SHA-256 line there
             bonsai_exe: ""                   # the program's suffix: none on Linux
           - os: windows-latest               # Windows (its Git Bash)
-            bonsai_file: bonsai_1.1.1_windows_amd64.zip    # the release archive's file name, from checksums.txt
-            bonsai_sha256: "b1ea3abed50c8796715172392b5376ed6f4ecee51300d5b7714ba66ca0ccb19f"   # its SHA-256 line there
+            bonsai_file: bonsai_1.2.0_windows_amd64.zip    # the release archive's file name, from checksums.txt
+            bonsai_sha256: "b9c7cd941beadb78505585591239e5556532bd04ceec889c9bee29a73aa70bee"   # its SHA-256 line there
             bonsai_exe: ".exe"               # the program's suffix on Windows
     runs-on: ${{ matrix.os }}                # this run's system
     defaults:                                # for every step of the job
