@@ -363,7 +363,7 @@ func (c *call) bugFields() (bugs.Fields, *engine.Error) {
 
 // bugByOf is who writes, from --by or the environment.
 func (c *call) bugByOf() (string, *engine.Error) {
-	by, e := bugs.By(c.value("--by"), os.Getenv)
+	by, e := bugs.By(c.value("--by"), "writes the bug", os.Getenv)
 	if e != nil {
 		return "", bugError(e)
 	}

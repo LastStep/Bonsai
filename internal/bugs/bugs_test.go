@@ -275,8 +275,9 @@ func TestBy(t *testing.T) {
 		{"person", map[string]string{"AI_AGENT": "x"}, "", "bad-value"},
 		{"a\nb", map[string]string{}, "", "bad-value"},
 	} {
-		got, e := By(c.by, env(c.env))
-		if got != c.want || (e == nil) != (c.code == "") || (e != nil && e.Code != c.code) {
+		got, e := By(c.by, "moves the task", env(c.env))
+		if got != c.want || (e == nil) != (c.code == "") || (e != nil && e.Code != c.code) ||
+			(e != nil && e.Code == "missing-value" && !strings.Contains(e.What, "must say who moves the task:")) {
 			t.Errorf("By(%q, %v) = %q, %v; want %q, %s", c.by, c.env, got, e, c.want, c.code)
 		}
 	}

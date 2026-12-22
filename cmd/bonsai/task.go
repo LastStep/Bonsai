@@ -209,7 +209,11 @@ func runTask(c *call, sub string) int {
 	// writes: a preview in an agent's session with no address shows none.
 	writer, whoErr := "person", (*bugs.Error)(nil)
 	if via != taskmove.ViaChat {
-		writer, whoErr = bugs.By(c.value("--by"), os.Getenv)
+		does := "moves the task"
+		if sub == taskmove.SubLane {
+			does = "changes the task's lane"
+		}
+		writer, whoErr = bugs.By(c.value("--by"), does, os.Getenv)
 	} else if b := c.value("--by"); b != "" && b != "person" {
 		return c.refuse(c.flagError("--by %s with --via chat: a chat move is the person's (leave --by out)", engine.ASCII(b)))
 	}

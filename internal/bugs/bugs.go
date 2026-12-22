@@ -185,8 +185,9 @@ func Find(entries []Entry, key string) (*Entry, *Error) {
 
 // By is who writes: by as given (an agent's address, or person), else BONSAI_ROLE and BONSAI_TASK (role@task, or the
 // role), else person in a person's terminal (no agent marker set). An agent's session with neither is refused: an
-// agent says who it is with --by, and never writes person.
-func By(by string, getenv func(string) string) (string, *Error) {
+// agent says who it is with --by, and never writes person. does is what the refusal says the writer does (writes the
+// bug, moves the task).
+func By(by, does string, getenv func(string) string) (string, *Error) {
 	marker, _ := format.AgentMarker(getenv)
 	if by == "" {
 		if role := getenv("BONSAI_ROLE"); role != "" {
@@ -197,7 +198,7 @@ func By(by string, getenv func(string) string) (string, *Error) {
 		}
 		if marker != "" {
 			return "", refuse("missing-value", 2, "give your own address, as your brief's to names it: --by <role>@<task> (or --by <role>)",
-				"an agent's session (%s is set) must say who writes the bug: no --by, and no BONSAI_ROLE", marker)
+				"an agent's session (%s is set) must say who %s: no --by, and no BONSAI_ROLE", marker, does)
 		}
 		return "person", nil
 	}

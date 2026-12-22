@@ -230,7 +230,8 @@ func TestBugRefusals(t *testing.T) {
 	}
 	// An agent's session must say who writes.
 	t.Setenv("CLAUDE_CODE_CHILD_SESSION", "1")
-	if doc := c.bugDoc(2, "bug", "add", "--title", "x"); errorIn(doc, "buglist").String("code") != "missing-value" {
+	if doc := c.bugDoc(2, "bug", "add", "--title", "x"); errorIn(doc, "buglist").String("code") != "missing-value" ||
+		!strings.Contains(errorIn(doc, "buglist").String("message"), "must say who writes the bug:") {
 		t.Errorf("an agent with no --by: %s", schema.Show(doc))
 	}
 	if doc := c.bugDoc(2, "bug", "add", "--title", "x", "--by", "person"); errorIn(doc, "buglist").String("code") != "bad-value" {

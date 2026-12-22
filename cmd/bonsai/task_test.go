@@ -199,7 +199,8 @@ func TestTaskMovePersonsMoveInAnAgentSession(t *testing.T) {
 		t.Fatal("a person's move was written in an agent's session")
 	}
 	// An agent's move in an agent's session needs its address to write.
-	if code, d := c.taskJSON("move", "T-0901", "plan", "--yes"); code != 2 || errCode(d) != "missing-value" {
+	if code, d := c.taskJSON("move", "T-0901", "plan", "--yes"); code != 2 || errCode(d) != "missing-value" ||
+		!strings.Contains(d.Error.Message, "must say who moves the task:") {
 		t.Fatalf("an agent's move with no address: %d %+v", code, d.Error)
 	}
 	t.Setenv("CLAUDE_CODE_CHILD_SESSION", "")
@@ -273,6 +274,10 @@ func TestTaskLaneAndNoLane(t *testing.T) {
 	}
 	if code, d := c2.taskJSON("lane", "T-0901", "none", "--by", "orchestrator", "--yes"); code != 4 || errCode(d) != "person-only" {
 		t.Fatalf("light to none by an agent: %d %+v", code, d.Error)
+	}
+	if code, d := c2.taskJSON("lane", "T-0901", "full", "--yes"); code != 2 || errCode(d) != "missing-value" ||
+		!strings.Contains(d.Error.Message, "must say who changes the task's lane:") {
+		t.Fatalf("an agent's lane change with no address: %d %+v", code, d.Error)
 	}
 	if code, d := c2.taskJSON("lane", "T-0901", "full", "--from", "light", "--by", "orchestrator", "--yes"); code != 0 {
 		t.Fatalf("light to full by an agent: %d %+v", code, d.Error)
