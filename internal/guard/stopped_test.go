@@ -4,11 +4,15 @@ package guard
 // session untouched, a note that does not read, both hook lines, and bonsai stop itself refused to an agent.
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
+	"github.com/LastStep/Bonsai/internal/agents"
 	"github.com/LastStep/Bonsai/internal/schema"
 	"github.com/LastStep/Bonsai/internal/stops"
 	"github.com/LastStep/Bonsai/internal/testpack"
@@ -331,4 +335,231 @@ func TestStoppedTaskWithATieThatDoesNotRead(t *testing.T) {
 	wantSecond(t, dir, read, 0, "")
 	stopNote(t, dir, stops.Agent, "t1", stopWords)
 	wantSecond(t, dir, read, 2, RuleStopped)
+}
+
+// callLines counts the calls file's lines of an agent of sessA.
+func callLines(t *testing.T, dir, key string) int64 {
+	t.Helper()
+	n, err := agents.Store{Main: dir}.Calls(sessA, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// rewrittenNoted counts the session's records that say a calls file was rewritten.
+func rewrittenNoted(t *testing.T, dir string) int {
+	t.Helper()
+	n := 0
+	for _, r := range sessionRecords(t, dir, hookCall{session: sessA}.payload(dir)) {
+		if r.String("rule") == RuleStateUnreadable && strings.Contains(r.String("text"), "it was rewritten") {
+			n++
+		}
+	}
+	return n
+}
+
+// stopCase is one way an agent is stopped, its calls made at a time of the test's.
+type stopCase struct {
+	typ                            string // the agent's type; "" for workflow:tiny
+	name, key, kind, target, brief string
+	agent                          bool
+	kv                             []string
+}
+
+var stopCases = []stopCase{
+	{name: "a subagent by its brief's task", key: "t1", kind: stops.Task, target: "T-0004", brief: b5, agent: true},
+	{name: "a subagent by its id", key: "t1", kind: stops.Agent, target: "t1", brief: b5, agent: true},
+	{name: "a subagent with no brief by its id", key: "t1", kind: stops.Agent, target: "t1", agent: true, typ: "workflow:fragile"},
+	{name: "a named session", key: sessA, kind: stops.Task, target: "T-0004", kv: []string{workspace.TaskEnv, "T-0004", RoleEnv, "fragile"}},
+}
+
+func (c stopCase) agentType() string {
+	if c.typ == "" {
+		return "workflow:tiny"
+	}
+	return c.typ
+}
+
+// project gives the case's project, its agent started; at runs one call of it at testNow plus after, and wants rule
+// ("" for allowed).
+func (c stopCase) project(t *testing.T) string {
+	t.Helper()
+	dir := stopBriefs(t)
+	if c.agent {
+		wantAnswer(t, dir, hookCall{session: sessA, tool: "Agent", use: "toolu_01T1", input: in("subagent_type", c.agentType(),
+			"prompt", "go "+c.brief)}.payload(dir), 0, RuleCallAllowed)
+	}
+	return dir
+}
+
+func (c stopCase) at(t *testing.T, dir string, after time.Duration, second bool, rule string) string {
+	t.Helper()
+	tool, input := "Bash", bash("echo hi")
+	if second {
+		tool, input = "Read", readOf(dir, "free.txt")
+	}
+	h := hookCall{session: sessA, tool: tool, input: input}
+	if c.agent {
+		h.agentID, h.agentType = c.key, c.agentType()
+	}
+	code, s := runAt(t, dir, h.payload(dir), testNow.Add(after), second, c.kv...)
+	if (code == 0) != (rule == "") || rule != "" && !strings.Contains(s, "rule: "+rule+".") {
+		t.Fatalf("%s at +%s, second line %v: exit %d, want %q: %s", c.name, after, second, code, rule, s)
+	}
+	return s
+}
+
+// A stop lifted lets its agent go on, however long after its first call (past firstCallRun, where a calls file with no
+// line reads as rewritten): stopped at its first call, in mid-run, twice. Every call, refused or not, has its line.
+func TestAStopLiftedLeavesTheCountTrue(t *testing.T) {
+	for _, c := range stopCases {
+		for _, second := range []bool{false, true} {
+			dir := c.project(t)
+			stopNote(t, dir, c.kind, c.target, stopWords)
+			c.at(t, dir, 0, second, RuleStopped) // its first call of all
+			lift(t, dir, c.kind, c.target)
+			c.at(t, dir, time.Minute, second, "")
+			stopNote(t, dir, c.kind, c.target, stopWords) // in mid-run, a second stop
+			c.at(t, dir, 2*time.Minute, second, RuleStopped)
+			lift(t, dir, c.kind, c.target)
+			c.at(t, dir, 24*time.Hour, second, "") // neither role has a limit of minutes
+			if n := callLines(t, dir, c.key); n != 4 {
+				t.Errorf("%s, second line %v: %d call lines, want 4", c.name, second, n)
+			}
+			if n := rewrittenNoted(t, dir); n != 0 {
+				t.Errorf("%s, second line %v: %d records of a rewritten calls file, and none was", c.name, second, n)
+			}
+			// Stopped in mid-run only.
+			dir = c.project(t)
+			c.at(t, dir, 0, second, "")
+			stopNote(t, dir, c.kind, c.target, stopWords)
+			c.at(t, dir, time.Minute, second, RuleStopped)
+			lift(t, dir, c.kind, c.target)
+			c.at(t, dir, 2*time.Minute, second, "")
+			if n := callLines(t, dir, c.key); n != 3 {
+				t.Errorf("%s, second line %v, in mid-run: %d call lines, want 3", c.name, second, n)
+			}
+		}
+	}
+}
+
+// A stop hides no count: its refused calls spend the agent's actions, and the time stopped its minutes.
+func TestAStopSpendsTheBudget(t *testing.T) {
+	c := stopCase{name: "actions", key: "t1", kind: stops.Agent, target: "t1", brief: b1, agent: true} // b1: 3 actions
+	dir := c.project(t)
+	stopNote(t, dir, c.kind, c.target, stopWords)
+	for i := 0; i < 3; i++ {
+		c.at(t, dir, time.Minute, false, RuleStopped)
+	}
+	lift(t, dir, c.kind, c.target)
+	if s := c.at(t, dir, 2*time.Minute, false, RuleBudgetSpent); !strings.Contains(s, "actions: 4 of 3") {
+		t.Errorf("%s", s)
+	}
+	// Past it while stopped: the refusal stays the stop's, with the person's words; lifted, it is the budget's.
+	dir = c.project(t)
+	stopNote(t, dir, c.kind, c.target, stopWords)
+	for i := 0; i < 6; i++ {
+		c.at(t, dir, time.Minute, false, RuleStopped)
+	}
+	lift(t, dir, c.kind, c.target)
+	if s := c.at(t, dir, 2*time.Minute, false, RuleBudgetSpent); !strings.Contains(s, "actions: 4 of 3") {
+		t.Errorf("%s", s)
+	}
+	// A lead's 180 minutes, by the clock.
+	for _, k := range []struct {
+		lifted time.Duration
+		code   int
+	}{{2 * time.Hour, 0}, {4 * time.Hour, 2}} {
+		dir = stopBriefs(t)
+		started(t, dir, sessA, "workflow:lead")
+		call := hookCall{session: sessA, agentID: "l1", agentType: "workflow:lead", tool: "Bash", input: bash("echo hi")}.payload(dir)
+		stopNote(t, dir, stops.Agent, "l1", stopWords)
+		if code, s := runAt(t, dir, call, testNow, false); code != 2 || !strings.Contains(s, "rule: stopped.") {
+			t.Fatalf("exit %d: %s", code, s)
+		}
+		lift(t, dir, stops.Agent, "l1")
+		code, s := runAt(t, dir, call, testNow.Add(k.lifted), false)
+		if code != k.code || code == 2 && !strings.Contains(s, "minutes: ") {
+			t.Errorf("lifted after %s: exit %d: %s", k.lifted, code, s)
+		}
+	}
+}
+
+// Calls side by side while stopped lose no line, an agent's first ones among them. Each is refused, but for an agent
+// held through its brief: of its first calls, those judged before the tie is written may go on, and the next is held.
+func TestCallsSideBySideWhileStopped(t *testing.T) {
+	for _, c := range stopCases {
+		dir := c.project(t)
+		stopNote(t, dir, c.kind, c.target, stopWords)
+		h := hookCall{session: sessA, tool: "Bash", input: bash("echo hi")}
+		if c.agent {
+			h.agentID, h.agentType = c.key, c.agentType()
+		}
+		p := h.payload(dir)
+		const n = 3 // within tiny's own 3 actions: calls judged before the brief's tie is written are held to the role's default
+		codes := make([]int, n)
+		var wg sync.WaitGroup
+		for i := 0; i < n; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				var stderr bytes.Buffer
+				codes[i] = Main(Options{Stdin: strings.NewReader(p), Stderr: &stderr, Getenv: env(dir, c.kv...), Budget: untimed,
+					Now: func() time.Time { return testNow }})
+			}()
+		}
+		wg.Wait()
+		refused := 0
+		for _, code := range codes {
+			if code == 2 {
+				refused++
+			}
+		}
+		if refused == 0 || refused != n && !(c.agent && c.kind == stops.Task) {
+			t.Errorf("%s: %d of %d calls refused", c.name, refused, n)
+		}
+		if got := callLines(t, dir, c.key); got != n {
+			t.Errorf("%s: %d call lines, want %d", c.name, got, n)
+		}
+		c.at(t, dir, time.Second, false, RuleStopped)
+		lift(t, dir, c.kind, c.target)
+		c.at(t, dir, time.Minute, false, "")
+	}
+}
+
+// A calls file really rewritten or removed is caught still, for an agent once stopped: at its next stopped call, and
+// where it is rewritten during the stop and the stop lifted before any call.
+func TestARewriteDuringAStopIsCaught(t *testing.T) {
+	for _, c := range stopCases {
+		for _, how := range []string{"emptied", "removed"} {
+			for _, seenStopped := range []bool{true, false} {
+				dir := c.project(t)
+				stopNote(t, dir, c.kind, c.target, stopWords)
+				c.at(t, dir, 0, false, RuleStopped)
+				c.at(t, dir, time.Second, false, RuleStopped)
+				file := filepath.Join(dir, ".bonsai", "local", "agents", sessA, c.key+".calls")
+				if _, err := os.Stat(file); err != nil {
+					t.Fatal(err)
+				}
+				if how == "removed" {
+					if err := os.Remove(file); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					writeFile(t, file, "")
+				}
+				if seenStopped {
+					c.at(t, dir, time.Minute, false, RuleStopped)
+					if n := rewrittenNoted(t, dir); n != 1 {
+						t.Errorf("%s, %s: %d records of the rewrite at the stopped call, want 1", c.name, how, n)
+					}
+				}
+				lift(t, dir, c.kind, c.target)
+				if s := c.at(t, dir, 2*time.Minute, false, RuleBudgetSpent); !strings.Contains(s, "it was rewritten") {
+					t.Errorf("%s, %s: %s", c.name, how, s)
+				}
+			}
+		}
+	}
 }

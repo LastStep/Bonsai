@@ -10,7 +10,8 @@ package guard
 //   - the one subagent whose id the payload carries, stopped by it.
 //
 // A brief named in the call that started the agent ties at the agent's first call, before this judgment, so a stop set
-// earlier holds it from that very call. One it ties by reading it, or by a SendMessage's offer, ties while that call is
+// earlier holds it from that very call; calls made side by side with that first one, judged before its tie is written,
+// may go on once, and the next is held (the guard waits on no other call's write). One it ties by reading it, or by a SendMessage's offer, ties while that call is
 // counted, after this judgment: that call goes on and the next is held. An agent that ties no brief (it was given
 // none, or another agent tied it first) is reached by its id, or its session's BONSAI_TASK. A nested agent with a brief
 // of its own is held by that brief's task, not its caller's; one with none goes on while its caller is held.
@@ -25,6 +26,14 @@ package guard
 //
 // What a held agent may still do (exempt, budget.go's own exact forms): its report, reading its brief, the hand-back.
 // Those go on to the usual judgment. Everything else is refused with the person's words (stopped).
+//
+// A refused call is counted as any other refused call is (countStopped, budget.go's count): its line is appended, so
+// the calls file holds every call the guard saw, an agent's first among them, and the look for a rewritten one
+// (callsRewritten) stays as it is and reads true once the stop is lifted. It runs on the stopped calls too, so a calls
+// file rewritten or removed while its agent is stopped is caught at its next call, stopped or not. A stop so resets and
+// hides no count: a stopped agent's calls spend its actions, and the time it is stopped counts against its minutes
+// (they run since its window's start, by the clock; a pause would be a state of its own to keep and to forge). An agent
+// past its budget when its stop is lifted is refused as any is, until its caller writes it a newer brief.
 //
 // It fails closed, on that target alone: a note there that does not read holds as a stop does (stopped-unreadable).
 // The second line passes the tools the first judges, as it does everywhere (decide), so a call is refused once. In a
@@ -73,6 +82,7 @@ func (j *judge) stopped(in *hookin.Payload) (d Decision, held bool) {
 		if ok {
 			return Decision{}, false
 		}
+		j.countStopped(in)
 		if err != nil {
 			return deny(RuleStoppedUnreadable, "stop note unreadable: "+stops.Path(t.kind, t.target)+" cannot be read as a stop of "+
 				t.shown+t.target+t.how+" ("+oneLine(stops.FaultWords(err))+"), so it is held as stopped", next+"; a person lifts it with "+
@@ -85,6 +95,15 @@ func (j *judge) stopped(in *hookin.Payload) (d Decision, held bool) {
 		return deny(RuleStopped, "a person stopped "+t.shown+t.target+t.how+" ("+oneLine(n.At)+"); "+words, next), true
 	}
 	return Decision{}, false
+}
+
+// countStopped counts a call a stop refuses, where its caller's calls are counted (this file's comment). The refusal
+// stays the stop's, whatever the count finds: a budget found spent is on the agent's state for its later calls. A brief
+// the call would have read ties nothing, since the call does not run.
+func (j *judge) countStopped(in *hookin.Payload) {
+	if rr, w, err := j.stopCaller(in); err == nil && w != nil && w.counted {
+		rr.count(w, nil)
+	}
 }
 
 // stopCaller finds whose call this is, as the roles do (resolve), once: the roles' run is kept for the call's own

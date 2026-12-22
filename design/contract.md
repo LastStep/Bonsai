@@ -1138,28 +1138,32 @@ Door 2 skips the queue's checks (`actions_off` to `not_from_queue`) and `stale_s
 
 ### 10.7 A person's stop (`bonsai stop`, 1.2.0; plan P-T-6039, stage 4)
 
-- **What it does.** `bonsai stop <task> [--why TEXT]` stops every session whose `BONSAI_TASK` names the task, with
-  the agents inside it, and every subagent whose tied brief is for it (its `to` is `<role>@<task>` or
-  `<role>@<task>#<n>`, or, naming no task, the brief's own `task`); `bonsai stop --agent <id>` the one subagent of
-  that id; `--clear` lifts one; `--list` shows them. With `--json` it prints `bonsai.stop/1` (set 15). It ends no
-  process: the studio's Stop button runs it first, then ends the session.
+- **What it does.** `bonsai stop <task> [--why TEXT]` stops every session whose `BONSAI_TASK` names the task, with the
+  agents inside it, and every subagent whose tied brief is for it (its `to` is `<role>@<task>` or `<role>@<task>#<n>`,
+  or, naming no task, the brief's own `task`); `bonsai stop --agent <id>` the one subagent of that id; `--clear` lifts
+  one; `--list` shows them. With `--json` it prints `bonsai.stop/1` (set 15). It ends no process: the studio's Stop
+  button runs it first, then ends the session.
 - **Whose.** A person's: refused in an agent's session by the command and by the guard (`person-command`), whatever a
   task grants, and where xargs or a line the guard cannot split could make it one. `--list` reads only: anyone's.
 - **Where.** One note a target under the main checkout's `.bonsai/local/stops/` (§3's generated kind `stops`: never
-  cleaned, only cleared), walled from agents by the floor. Its form is Bonsai's own. Each stop set or lifted is a `halt`
-  record in the log (§8.2).
+  cleaned, only cleared), walled by the floor as all of `.bonsai/local/` is (the file tools and a delete in every
+  project; the other shell writes the guard reads where the lock declares roles). Its form is Bonsai's own. Each stop
+  set or lifted is a `halt` record in the log (§8.2).
 - **The guard** (`stopped`), on both hook lines and before any other judgment: refuses a stopped agent's every call but
-  its report, reading its brief and the hand-back (`budget-exempt`'s exact forms), with the person's words and "stop
-  and report". A note that is there but does not read is held as a stop (`stopped-unreadable`), of that target alone;
-  the folder itself unreadable holds every session that names a task and every subagent. A brief named in the call that
-  starts an agent holds it from its first call; one it ties by reading it, or by a SendMessage, from the call after. A
-  nested agent follows its own brief; the session that briefed a stopped agent goes on. A session that names no task
-  is never stopped: the person's own is one, unless they set `BONSAI_TASK`.
+  its report, reading its brief and the hand-back (`budget-exempt`'s exact forms), with the person's words and "stop and
+  report". A note that is there but does not read is held as a stop (`stopped-unreadable`), of that target alone; the
+  folder itself unreadable holds every session that names a task and every subagent. A brief named in the call that
+  starts an agent holds it from its first call (others side by side with that one may go on once); one it ties by
+  reading it, or by a SendMessage, from the call after. A nested agent follows its own brief; the session that briefed a
+  stopped agent goes on. A refused call is counted as any refused call is: a stopped agent's calls and the time it is
+  stopped count against its budget, so a stop resets and hides no count, and one past its budget when the stop is lifted
+  needs a newer brief. A session that names no task is never stopped: the person's own is one, unless they set
+  `BONSAI_TASK`.
 - **The stop gate** lets a session whose task is stopped end, its ladder red or not (`stop-by-person`).
-- **What it cannot do.** An agent that makes no tool call is not reached. A subagent that tied no brief (it was
-  given none, or another agent tied it first), or whose tie cannot be read, in a session that names no task, is reached
-  by its id only (`bonsai agents`). Where the lock declares no role there is no second hook line, so tools the
-  first does not match (a read, a search) go on.
+- **What it cannot do.** An agent that makes no tool call is not reached. A subagent that tied no brief (it was given
+  none, or another agent tied it first), or whose tie cannot be read, in a session that names no task, is reached by its
+  id only (`bonsai agents`). Where the lock declares no role there is no second hook line, so tools the first does not
+  match (a read, a search) go on.
 
 ## 11. The ladder result (`bonsai.ladder/1`)
 
