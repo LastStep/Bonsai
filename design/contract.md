@@ -308,10 +308,10 @@ the workspace id; `bonsai status` shows the same (Bonsai spec §6).
 **What it is for.** One unit of work: what it is, where it stands, when it is done. Decision 1: "Bonsai owns a small,
 versioned core task format as part of how agents work (id, title, status, done-when, run report) ... Trinetra reads it
 and adds its own fields as labels". The 7 Oct rule gives the actions on it to the studio (§10).
-**Written by** agents, who create tasks and set the fields agents may set, and the studio's write path (status moves,
-lane changes, grants; §10). In a managed workspace **a task file changes only in the main checkout** (§10.1), so the
+**Written by** agents, who create tasks and set the fields agents may set, `bonsai task move` and `bonsai task lane`
+(status moves and lane changes, from Bonsai 1.2.0; §10) and the studio's write path (grants; §10). In a managed workspace **a task file changes only in the main checkout** (§10.1), so the
 Desk, which reads the main checkout, sees every move. In a workspace the studio does not manage, agents edit task files
-themselves. **Read by** Bonsai (checks, the guard, the gate, the runner), the studio, the statusline, agents.
+themselves, all but the status and lane lines (§10.1). **Read by** Bonsai (checks, the guard, the gate, the runner), the studio, the statusline, agents.
 **Lives** in the folder the workspace declares for tasks (§7.3), one markdown file per task, named `<id>-<slug>.md`.
 
 ### 4.1 Core fields (format 1)
@@ -580,11 +580,11 @@ lanes:
   (`internal/workspace/moves.go`); `status --json` prints it (`moves`, §10.2, §12).
 
 **Changing a lane** (`lanes.md`: "The Producer assigns the lane; Rohan can override it"). A lane is set when the task is
-created. In a managed workspace it then changes only through the studio's write path: to a stricter lane by anyone, to
-a looser one only by a person (§10.2). The guard refuses a hand edit, and the Desk's check flags a loosening no
-person's move backs. In an unmanaged workspace a lane change is words, like `close: person`.
+created. From Bonsai 1.2.0 it then changes only by `bonsai task lane`, in every workspace (§10.2): to a stricter lane
+by anyone, to a looser one, or one as strict, only by a person. The guard refuses a hand edit, and in a managed
+workspace the Desk's check flags a loosening no person's move backs.
 
-**Who checks:** the studio's write path at every move (managed); Bonsai's guard against hand edits (managed);
+**Who checks:** `bonsai task` at every move and lane change; Bonsai's guard against hand edits;
 `bonsai check` in every workspace for `approve_first`, from git history. In a checkout without full history (a shallow
 CI clone) `bonsai check` says "history not available" for that rule, never "passed".
 
@@ -781,6 +781,9 @@ server still speaks spool/1 (§15).
 > `clear`), `reason` the person's words (redacted), `text` what it names and who wrote it (`task, by person`). `stop`
 > stays the agent's finished turn.
 
+> **Changed 22 Dec (plan P-T-6039, stage 3):** one more event, an addition to the open list (formats set 15): `task`, a
+> task file written by `bonsai task move` or `bonsai task lane` (§10.2, which gives its fields).
+
 ### 8.3 Claude Code's events (Claude Code only)
 
 | Claude Code hook | `event` |
@@ -891,6 +894,12 @@ agents and the Desk both use, checked against Bonsai's format"; a project withou
 replaces Q3 ("Bonsai applies it at once") and decision 5's "Trinetra writes only labels". What stays of Q3: taps are
 instant.
 
+> **Changed 22 Dec (plan P-T-6039; the director's "A" of 21 Dec):** from Bonsai 1.2.0 Bonsai has a task command,
+> `bonsai task move` and `bonsai task lane`, the one way a task's status and lane change, in every project, with or
+> without the studio (§10.1, §10.2). The 7 Oct words above stay as what was decided then; for tasks, "no task-status
+> command" no longer holds. The studio still decides when a move is made, commits it, grants paths and dispatches
+> agents, and Bonsai still moves nothing by itself.
+
 ### 10.1 One write path, two doors
 
 From Bonsai 1.2.0 (plan P-T-6039, stage 3) a task's status and lane are written by Bonsai's own command, `bonsai task
@@ -962,7 +971,8 @@ For tasks, with the lane rules of §6:
   `blocked`); to `done` in a `close: agent` lane; a lane change to a stricter lane. In an `approve_first` lane, a move
   to `running`, `verify` or `done` needs the task to have read `approved` since it last read `todo` or `plan`.
 - **Never:** out of `done` or `cut` (`transition`).
-- Moving to `blocked` needs `--why`, which fills `blocked_by`; leaving `blocked` empties it.
+- Moving to `blocked` needs `--why`, which fills `blocked_by`; leaving `blocked` empties it (a `blocked_by` written as
+  a list, which only a format 0 file can hold, is left as written).
 - A task with no lane has no lane rules (§6): an agent's close, no approval before running. A lane change is made
   only while the task is open.
 - **Where the rules live** (Bonsai 1.2.0, formats set 15): one move table in Bonsai (`internal/workspace/documents.go`,
@@ -1092,7 +1102,8 @@ Door 2 skips the queue's checks (`actions_off` to `not_from_queue`) and `stale_s
 
 ### 10.6 What proves a move was a person's
 
-- **At apply time.** A person's move is applied only from a tap in the server's queue, or from chat under question C.
+- **At apply time.** A person's move is applied only from a tap in the server's queue, from chat under question C, or,
+  from Bonsai 1.2.0, by the person in a terminal of their own (`bonsai task`, below).
   **A tap is not proof it was Rohan:** the PC holds the Desk's act capability, and agents in WSL reach the Desk as the
   PC (Rohan, 6 Oct; spec 2026-09-29 §8). Question D decides what a PC tap may do, and whether the Desk shows which
   device tapped.
