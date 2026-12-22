@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.2.0] - YYYY-MM-DD
+## [1.2.0] - 2026-12-22
 
 > A task moves by command, in every project, and a person can halt the agents working one. Formats set 15 adds
 > `bonsai.taskmove/1` and `bonsai.stop/1`, new fields in `status --json` and two log events (`task`, `halt`); every
