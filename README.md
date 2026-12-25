@@ -106,7 +106,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
    mkdir demo && cd demo && git init -b main
    ```
 
-2. Link it to Bonsai's own pack, `base`. Its ref is a release tag (`base-v1.3.0`) or a 40-character
+2. Link it to Bonsai's own pack, `base`. Its ref is a release tag (`base-v1.4.0`) or a 40-character
    commit; until the tag exists, take `main`'s commit, the first word the first line prints:
 
    ```bash

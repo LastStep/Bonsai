@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Packs
+- **base 1.4.0's comment standard** (T-6049), already released: the skill `base:code-comments` says a comment in code
+  tells only what the code cannot show (why it is so, a limit from outside, a trap), and base's block tells every
+  session to open it before writing, changing or reviewing code. It needs no newer Bonsai. The workflow pack's 1.3.0
+  holds work to it.
+
 ## [1.2.0] - 2026-12-22
 
 > A task moves by command, in every project, and a person can halt the agents working one. Formats set 15 adds
