@@ -10,6 +10,8 @@
   budgets, the guard, and the steps that stay the person's), and `base:operating-setup`, opened to link, update, edit
   `bonsai.yaml`, work where `status_command` is set and set up this machine. From base 1.3.0 they name `bonsai task`
   and `bonsai stop`, so base needs Bonsai 1.2.0 or later.
+- **The standard for comments in code**, `base:code-comments`, opened before writing, changing or reviewing code: a
+  comment says only what the code cannot show. From base 1.4.0.
 - **The walls**: deny rules that stop agents reading the files that commonly hold keys, tokens and logins, and
   editing the person's own Claude Code files and the files whose change starts code.
 - **Bonsai's five labels** (`bonsai.allows`, `bonsai.wants`, `bonsai.ladder`, `bonsai.branch`, `bonsai.priority`), whose definitions a
@@ -70,6 +72,7 @@ Each file in `skills/` has its row here, and each row names a file there (Bonsai
 | `skills/ci/SKILL.md` | `base:ci`: a GitHub Actions workflow a project copies to `.github/workflows/bonsai.yml`, running `bonsai check` with no pack fetched; every key commented |
 | `skills/operating-bonsai/SKILL.md` | `base:operating-bonsai`, the core every agent reads before any `bonsai` call: every command by its `--json` and each refusal by its next step: status, check, the ladder, asks, briefs and reports, budgets, the guard and the person's gates. No template; Bonsai's `cmd/bonsai/operating_test.go` holds every `bonsai` line in it and in `operating-setup` to the command table |
 | `skills/operating-setup/SKILL.md` | `base:operating-setup`, opened to link (`init`), update, edit `bonsai.yaml` (and change a pack's version), work where `status_command` is set and set up this machine. No template; the same test holds it, and holds each of the two to its size |
+| `skills/code-comments/SKILL.md` | `base:code-comments`, the standard for comments in code in any language: when to write one, with a good and a bad example each for why, a limit and a trap, how to read one, and what the standard does not cover. No template |
 
 ### How each kind of file documents itself
 
@@ -78,8 +81,8 @@ Each file in `skills/` has its row here, and each row names a file there (Bonsai
   table and the template's fields equal, both ways, and, for a Bonsai format, equal to the format's schema, with each
   allowed-values cell that lists values equal to the schema's list. A file made from a template keeps only the
   pointer comment on its `format:` line (`# fields: bonsai check --schema bonsai.task; how to fill: skill base:task`).
-- **A skill that is no template** (generated-files, ci, operating-bonsai, operating-setup): an HTML comment after the frontmatter, or the generator's
-  note, saying what it is and where its fields are documented.
+- **A skill that is no template** (generated-files, ci, operating-bonsai, operating-setup, code-comments): an HTML
+  comment after the frontmatter, or the generator's note, saying what it is and where its fields are documented.
 - **A YAML file** (`pack.yaml`, `labels.yaml`): a short header, and a `#` comment on every key.
 - **`block.md`**: its leading HTML comment. **`plugin.json`**: this page.
 
