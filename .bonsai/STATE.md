@@ -9,13 +9,16 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 25 Dec 2026 (the director present).
 
-## 25 Dec: a comment standard in the packs, landed, waiting for the director's tags
+## 25 Dec: a comment standard in the packs, released: base 1.4.0 and workflow 1.3.0
 
 - **`base:code-comments`** (`T-6049`, done, `cf9f28e5`): a comment says only what the code cannot show; one sentence in base's
   block. base 1.4.0. **The workflow pack holds work to it** (`T-6050`, done, `81007ed` in its repository): the builder opens it,
   the verifier's tests lens fails a breach, the orchestrator reads for it where no verifier runs. workflow 1.3.0, needs base 1.4.0.
-- **Next:** the director tags `base-v1.4.0` and the workflow repo's `v1.3.0`; then each linked project moves with `bonsai pack
-  set`, Bonsai's own among them, and README.md's link example takes the new tag.
+- **Tagged by the director:** `base-v1.4.0` at `cf9f28e5`, the workflow repo's `v1.3.0` at `81007ed`. **Bonsai's own repo is on
+  both** (`T-6051`, done, `64294459`): plugins installed and loaded, `base:code-comments` opens in a session.
+- **The changelog's entry** and README's link example at `base-v1.4.0` (`T-6052`, done, `91dd27b8`). **Nothing is running.**
+- **The director's, any time:** the studio, ZEN, ZenGarden-AI-API and LinkSink are still on base 1.3.0 and workflow 1.2.0;
+  each moves with `bonsai pack set --all` (previewed clean 25 Dec), its commit, then `bonsai update` for the plugins.
 - **Decided by the director (25 Dec):** a breach fails the work; Bonsai's own code follows the standard for new and changed
   code, no sweep; `bonsai check` warnings for long comment blocks and ids wait about a week of real use, and are built only if
   breaches still get through.
@@ -32,7 +35,7 @@ Rewritten, never appended (`base:state`). Last rewritten 25 Dec 2026 (the direct
   restarted session) and, by the director, ZEN, the studio, ZenGarden-AI-API and LinkSink. The marketplaces
   `bonsai-bonsai-91f717db`, `cc9fd1fd` and `57c7dc9a` can go once nothing uses them (a person's step).
 - **The floors** (`T-6048`, done): go_tests **5456**, go_tests_tagged **2565**, at `3c2c5dfc`, CI green.
-- **Nothing is running.** The open bugs are in `records/bugs.md`.
+- The open bugs are in `records/bugs.md`.
 - **Filed, open:** BUG-160 (GNU parallel unread by the guard), 161 (PowerShell `env X=1 bonsai`, not reproduced), 162 (a
   secret in `--why` reaches the task file), 163 (first calls side by side judged by the role's default budget), 164 (rung 0's
   reason in command mode).
