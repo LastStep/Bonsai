@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6050
 title: "The workflow pack holds work to base:code-comments: builder, verifier's lens, orchestrator's read; workflow 1.3.0"
-status: todo
+status: done
 lane: light
 done_when:
   - "the builder's role opens base:code-comments before its first edit and reads its own added comments before it reports"
@@ -13,8 +13,8 @@ done_when:
 depends_on: [T-6049]
 blocked_by: null
 created: 2026-12-25
-started: null
-finished: null
+started: 2026-12-25
+finished: 2026-12-25
 labels:
   bonsai.ladder: []
   bonsai.allows: []

@@ -5,6 +5,8 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6050 | The workflow pack holds work to base:code-comments: builder, verifier's lens, orchestrator's read; workflow 1.3.0 | done | light | 2026-12-25 | 2026-12-25 |
+| T-6049 | A comment standard in base: the skill base:code-comments, one sentence in base's block, base 1.4.0 | done | light | 2026-12-25 | 2026-12-25 |
 | T-6048 | The floors raised to 1.2.0's counts (go_tests, go_tests_tagged) | done | light | 2026-12-22 | 2026-12-22 |
 | T-6047 | Bonsai's own repo on base 1.3.0 and workflow 1.2.0, the lock written by Bonsai 1.2.0 | done | light | 2026-12-22 | 2026-12-22 |
 | T-6046 | base 1.3.0 and workflow 1.2.0 ready to tag: their pins, the pack template and the install page at the published Bonsai 1.2.0 | done | light | 2026-12-22 | 2026-12-22 |

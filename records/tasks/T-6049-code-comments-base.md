@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6049
 title: "A comment standard in base: the skill base:code-comments, one sentence in base's block, base 1.4.0"
-status: running
+status: done
 lane: light
 done_when:
   - "packs/base/skills/code-comments/SKILL.md holds every rule named under Scope, with a good and a bad example each for why, limit and trap, and what the standard does not cover; it names no person, project or server"
@@ -14,7 +14,7 @@ depends_on: []
 blocked_by: null
 created: 2026-12-25
 started: 2026-12-25
-finished: null
+finished: 2026-12-25
 labels:
   bonsai.ladder: []
   bonsai.allows: ["packs/base/bonsai/pack.yaml"]

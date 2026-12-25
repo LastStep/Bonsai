@@ -1,13 +1,24 @@
 ---
 format: bonsai.state/1   # fields: bonsai check --schema bonsai.state; how to fill: skill base:state
-updated: 2026-12-22
+updated: 2026-12-25
 updated_by: orchestrator (opus)
 labels: {}
 ---
 
 # Bonsai: where it stands
 
-Rewritten, never appended (`base:state`). Last rewritten 22 Dec 2026 (the director present).
+Rewritten, never appended (`base:state`). Last rewritten 25 Dec 2026 (the director present).
+
+## 25 Dec: a comment standard in the packs, landed, waiting for the director's tags
+
+- **`base:code-comments`** (`T-6049`, done, `cf9f28e5`): a comment says only what the code cannot show; one sentence in base's
+  block. base 1.4.0. **The workflow pack holds work to it** (`T-6050`, done, `81007ed` in its repository): the builder opens it,
+  the verifier's tests lens fails a breach, the orchestrator reads for it where no verifier runs. workflow 1.3.0, needs base 1.4.0.
+- **Next:** the director tags `base-v1.4.0` and the workflow repo's `v1.3.0`; then each linked project moves with `bonsai pack
+  set`, Bonsai's own among them, and README.md's link example takes the new tag.
+- **Decided by the director (25 Dec):** a breach fails the work; Bonsai's own code follows the standard for new and changed
+  code, no sweep; `bonsai check` warnings for long comment blocks and ids wait about a week of real use, and are built only if
+  breaches still get through.
 
 ## 22 Dec: Bonsai 1.2.0, base 1.3.0 and workflow 1.2.0 released: a task moves by command
 
@@ -21,7 +32,7 @@ Rewritten, never appended (`base:state`). Last rewritten 22 Dec 2026 (the direct
   restarted session) and, by the director, ZEN, the studio, ZenGarden-AI-API and LinkSink. The marketplaces
   `bonsai-bonsai-91f717db`, `cc9fd1fd` and `57c7dc9a` can go once nothing uses them (a person's step).
 - **The floors** (`T-6048`, done): go_tests **5456**, go_tests_tagged **2565**, at `3c2c5dfc`, CI green.
-- **Nothing is running.** Next is the director's to choose; the open bugs are in `records/bugs.md`.
+- **Nothing is running.** The open bugs are in `records/bugs.md`.
 - **Filed, open:** BUG-160 (GNU parallel unread by the guard), 161 (PowerShell `env X=1 bonsai`, not reproduced), 162 (a
   secret in `--why` reaches the task file), 163 (first calls side by side judged by the role's default budget), 164 (rung 0's
   reason in command mode).
