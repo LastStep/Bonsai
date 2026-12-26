@@ -155,10 +155,6 @@
       "sha256": "1250dd1c1e4e0c7f68a7d347352b87d3fcb627ecb89f0c4294b8fdfe99ff8ef8"
     },
     {
-      "path": "active-task/named-verify/main/work/tasks/T-0902-also-running.md",
-      "sha256": "34955e64e1b6bfdc9c7bac5847e89533b9ec94c82901fe4592c417c3f2ec82a5"
-    },
-    {
       "path": "active-task/named/case.json",
       "sha256": "9c14943e8603fdd00f148270a514e13ca7136016e0ea542809ab9b685bde69a2"
     },
