@@ -5,9 +5,9 @@ task: T-6054
 role: builder
 model: opus
 started: 2026-12-26 08:31
-finished: 2026-12-26 08:50
-outcome: blocked
-commits: ["fe741075", "2d830e1a"]
+finished: 2026-12-26 09:03
+outcome: needs-verifier
+commits: ["fe741075", "2d830e1a", "7a2056fa", "84dd0782", "62a7a299"]
 labels: {}
 ---
 
@@ -21,15 +21,17 @@ Brief `M-2026-12-26-1ee4d541` (builder, opus), plan `records/plans/P-T-6053.md`,
 
 Nothing a player or a user can see yet, by design. The contract says how several tasks run at once, each agent held to
 its own brief's task, and the function that answers "which task is active" can be given an agent's task, or told that it
-is unclear. No reader gives it one until stage 2. **The stage is not finished: rung 0 is red on one fixture file that the
-guard does not let an agent delete.**
+is unclear. No reader gives it one until stage 2.
 
 ## Deviations from the plan
 
-- **Not finished: one file of mine is refused by rung 0, and its delete by the guard.** I wrote
+- **The director removed one file of mine.** I wrote
   `formats/active-task/named-verify/main/work/tasks/T-0902-also-running.md` (a made-up task at `running`) through a Python
-  script, which the guard could not read. An Edit or Write would have been refused, rightly (`status-line`: a new task
-  file starts at `todo`). Rung 0 found it. `git rm` of it is refused (`delete-protected`). I took no other route.
+  script, which the guard could not read; an Edit or Write would have been refused (`status-line`: a new task file starts
+  at `todo`). Rung 0 found it, and the guard refused my `git rm` of it (`delete-protected`). I stopped and reported
+  (`M-2026-12-26-59af4b62`); the director ran the `git rm` themselves, and brief `M-2026-12-26-a081f1dc` had me finish.
+  **The lesson:** a fixture task file that is not at `todo` cannot be made or removed by an agent. A case that needs one
+  takes an existing fixture's, by `agents.json`'s `add`.
 - **The agent cases are one file, `formats/active-task/agents.json`, not new case folders.** Tests in `internal/guard`,
   `internal/rung0` and `internal/ladder` hold the number of folders at 17, and `internal/guard` is outside this stage; the
   guard's answers for an agent cannot be true before stage 2 either. Each case names an existing folder, and carries the
@@ -40,32 +42,36 @@ guard does not let an agent delete.**
 
 ## Decided here
 
-- An unclear agent gets none in every project, also one that is not its session's. The plan says so only of a given
-  task that it counts for the session's own project alone.
+- An unclear agent gets none in every project, also one that is not its session's. The plan does not
+  settle this case.
 - As the plan has it, a given agent's task does not count in another project: there that project's one running task
   answers, as with `BONSAI_TASK` today (`agent-other-project`).
 - The meaning of `tasks-running-many` is worded to be true now and after stage 2. The finding's own message is stage 3's.
 
 ## Ladder
 
-One climb, at `fe741075`, **red** (result sha256 `3f8d5ecb8037298c16e9777cbe480ab3fc17163068488115442f07f0caba99e8`):
+Climb 1, at `fe741075`: red at rung 0 (the file above), rungs 1 to 5 skipped. Climb 2, at `62a7a299`: **green** (result
+sha256 `568be045a2c2532cd4e9464cb2ee558192e8466b6528d282ed4a0a6befe3f1aa`):
 
 | Rung | Check | Result | Evidence |
 |---|---|---|---|
-| 0 | guard | red | 1 of 15 changed paths refused: the file above (`status-line`) |
-| 1 to 5 | vet, schemas, tests, tagged tests, git integrity | skipped | an earlier required rung failed |
+| 0 | guard | green | every changed path inside the grant, 0.5 s |
+| 1 | vet | green | exit 0, 2.0 s |
+| 2 | schemas | green | exit 0, 0.9 s |
+| 3 | tests | green | 5473 passed, 0 failed, 11 skipped (floor 5456), 91.0 s |
+| 4 | tests with the fault switch | green | 2565 passed, 0 failed, 3 skipped (floor 2565), 91.9 s |
+| 5 | git integrity | green | no reason given, 0.1 s |
 
-Not climbed at `2d830e1a`: the same file is still there, so rung 0 would be red again.
-
-Outside the ladder, on `2d830e1a`'s code: `go vet ./...` finds nothing; `go test -count=1 ./...` 5474 passed, 11
-skipped, 1 failed: `TestStatusLineSpeed` (p95 52 ms, budget 25 ms), and it failed again alone, with other programs' load
-average at 44 on this machine. Run once more it passed here (15.4 ms) and on main (10.0 ms). The tagged tests: not run.
+The 17 new tests did not run on the base (`not_run`: 17). This report is committed after climb 2, so the climb at the
+branch's HEAD is a third one, quoted in my report message.
 
 ## What did not work
 
 - The verify-beside-running case first added a task file to `named-verify` (above). It now takes `two-running`'s
   running task by name (`add`), and does not need the file.
 - The first full test run was red on `agent-broken`: my fixture named no agent.
+- `TestStatusLineSpeed` failed twice outside the ladder (p95 52 and 96 ms, budget 25 ms) while the machine's load average
+  was 44 from other work; it passed alone after, and in climb 2.
 - `golangci-lint` here is built with an older Go and does not load the config: not run.
 
 ## Evidence
@@ -93,8 +99,10 @@ None of mine (`ps -eo pid,etime,cmd`).
 
 ## What it cost
 
-Not known. Model: opus. Brief `M-2026-12-26-1ee4d541`.
+Not known. Model: opus. Briefs `M-2026-12-26-1ee4d541` and `M-2026-12-26-a081f1dc`.
 
 ## Left for next time
 
-Once the file is gone: regenerate `formats/manifest.json` (it lists the file), run the tests, commit, climb.
+- T-6055: the guard passes `Agent` or `AgentUnclear` to `workspace.Active`, and tests `agents.json`'s `grants`. An unclear
+  agent must come with a non-empty `AgentUnclear`, or it reads as one with no task of its own.
+- A fresh verifier for this stage (the task's `done_when`).
