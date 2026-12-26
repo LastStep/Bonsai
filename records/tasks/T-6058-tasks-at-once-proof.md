@@ -19,7 +19,6 @@ labels:
   bonsai.allows: ["CLAUDE.md"]
   bonsai.wants: []
   workflow.model: opus
-  bonsai.priority: next
 ---
 
 # Tasks at once, stage 5: the live run of two builders, the end verifier, the pre-release for the director
