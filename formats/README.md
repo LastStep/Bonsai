@@ -605,6 +605,7 @@ gate never are.
 | `case` | The case's name, one word with hyphens. |
 | `about` | One sentence: what the case tests. |
 | `folder` | The fixture's folder under `active-task/`. |
+| `add` | Files of other fixtures the case holds too, by path under `active-task/`: `<another folder>/<path>` is copied to `<path>` in this case's copy, before any repository is made, and replaces no file. `[]` for none. |
 | `task`, `env` | As in `case.json`, for this case. |
 | `agent` | The task fixed for the calling subagent, or `null`. |
 | `unclear` | `true` when the subagent's task is unclear (`agent` is then `null`); a reader's test gives its own words for why. |

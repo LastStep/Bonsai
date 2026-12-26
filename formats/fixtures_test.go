@@ -271,7 +271,7 @@ func checkAgentCases(t *testing.T, folders map[string]schema.Object, reasons, us
 	for i, a := range list {
 		o := mustObject(t, a, fmt.Sprintf("agents.json cases[%d]", i))
 		where := "agents.json " + o.String("case")
-		fields(t, o, where, "case", "about", "folder", "task", "env", "agent", "unclear", "id", "how", "why", "grants")
+		fields(t, o, where, "case", "about", "folder", "add", "task", "env", "agent", "unclear", "id", "how", "why", "grants")
 		if o.String("case") <= last {
 			t.Errorf("%s: out of order, or twice", where)
 		}
@@ -281,6 +281,21 @@ func checkAgentCases(t *testing.T, folders map[string]schema.Object, reasons, us
 		}
 		if folders[o.String("folder")] == nil {
 			t.Errorf("%s: no fixture folder %q", where, o.String("folder"))
+		}
+		add, _ := o.Get("add")
+		added, ok := add.([]any)
+		if !ok {
+			t.Errorf("%s: add is not a list", where)
+		}
+		for _, a := range added {
+			p, _ := a.(string)
+			folder, rest, _ := strings.Cut(p, "/")
+			if _, err := os.Stat(filepath.Join(fixturesDir, filepath.FromSlash(p))); err != nil || folders[folder] == nil || rest == "" {
+				t.Errorf("%s: add names %s, which is no fixture's file", where, schema.Show(a))
+			}
+			if _, err := os.Stat(filepath.Join(fixturesDir, o.String("folder"), filepath.FromSlash(rest))); err == nil {
+				t.Errorf("%s: add's %s would replace the case's own file", where, p)
+			}
 		}
 		ids := map[string]string{}
 		for _, k := range []string{"task", "env", "agent", "id", "grants"} {

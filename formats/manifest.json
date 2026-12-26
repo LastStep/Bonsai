@@ -4,11 +4,11 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "fa4ef38574da2255ca98e6d603d09e8bdac44c6a3f3e2e379b4f2fede5c94062"
+      "sha256": "e69579e8195890cff58e68dfe8dca67f58ed4f1e82c0bfe8f7a6104980c81d47"
     },
     {
       "path": "active-task/agents.json",
-      "sha256": "4b0bd29d08f11f1109c8f5025638390b3b4d1c9d37c8a6fce7c0275b9d7ea538"
+      "sha256": "2bf1ddb331b242f0167db7c3a1f721e8f555d24e88729aafe5cc0809f6df784b"
     },
     {
       "path": "active-task/answers.json",
@@ -144,7 +144,7 @@
     },
     {
       "path": "active-task/named-verify/case.json",
-      "sha256": "af70fd021ec8d5bde8989af21914ae0354461bfa1c8e92a8c64c0b3898e324fc"
+      "sha256": "e53fe020b4fa4640264349be02f0f25e24f9e533e3bde18b9108aa8e5171ddbf"
     },
     {
       "path": "active-task/named-verify/main/bonsai.yaml",

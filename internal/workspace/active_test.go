@@ -97,11 +97,21 @@ func TestActiveTaskFixtures(t *testing.T) {
 }
 
 // buildFixture copies a fixture's folder to dir and builds the checkouts its case.json lays out; it gives the case, the
-// checkout and the session it names, and that checkout's settings.
-func buildFixture(t *testing.T, name, dir string) (c schema.Object, checkout, session *Checkout, cfg *Config) {
+// checkout and the session it names, and that checkout's settings. add names other fixtures' files the copy holds too.
+func buildFixture(t *testing.T, name, dir string, add ...string) (c schema.Object, checkout, session *Checkout, cfg *Config) {
 	t.Helper()
 	c = readJSON(t, filepath.Join(fixtures, name, "case.json"))
 	copyTree(t, filepath.Join(fixtures, name), dir)
+	for _, p := range add {
+		_, rest, _ := strings.Cut(p, "/")
+		raw, err := os.ReadFile(filepath.Join(fixtures, filepath.FromSlash(p)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(rest)), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	place := map[string]string{}
 	for _, project := range []string{"main", "other"} {
 		p := filepath.Join(dir, project)
@@ -165,7 +175,12 @@ func TestActiveTaskAgentFixtures(t *testing.T) {
 		c := a.(schema.Object)
 		name := c.String("case")
 		t.Run(name, func(t *testing.T) {
-			_, checkout, session, cfg := buildFixture(t, c.String("folder"), filepath.Join(tmp, name))
+			var add []string
+			added, _ := c.Get("add")
+			for _, p := range added.([]any) {
+				add = append(add, p.(string))
+			}
+			_, checkout, session, cfg := buildFixture(t, c.String("folder"), filepath.Join(tmp, name), add...)
 			task, _ := c.Get("task")
 			env, _ := c.Get("env")
 			agent, _ := c.Get("agent")
