@@ -1,13 +1,20 @@
 ---
 format: bonsai.state/1   # fields: bonsai check --schema bonsai.state; how to fill: skill base:state
-updated: 2026-12-25
+updated: 2026-12-26
 updated_by: orchestrator (opus)
 labels: {}
 ---
 
 # Bonsai: where it stands
 
-Rewritten, never appended (`base:state`). Last rewritten 25 Dec 2026 (the director present).
+Rewritten, never appended (`base:state`). Last rewritten 26 Dec 2026 (the director present).
+
+## 26 Dec: several tasks at once, planned; waits for the director's approval
+
+- **`T-6053`** (plan; `records/plans/P-T-6053.md`, PASS from a fresh verifier): each agent's grants, hours and log lines
+  follow its own brief's task, so several tasks can read `running` together. Asked for by the studio on the director's word.
+- **Decided by the director (26 Dec):** only their own session changes a task's `bonsai.allows`; a builder's readable shell
+  writes to task files are refused too. Next on their approval: stage 1. Until it ships, one task `running` at a time.
 
 ## 25 Dec: a comment standard in the packs, released: base 1.4.0 and workflow 1.3.0
 

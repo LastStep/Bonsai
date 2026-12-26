@@ -5,6 +5,7 @@ Active task when none is named: none (no task reads running)
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6053 | Several tasks run at once: each agent's task is its brief's, for grants, hours and the log | plan | full | | |
 | T-6052 | CHANGELOG's Unreleased entry for base 1.4.0; README's link example at base-v1.4.0 | done | light | 2026-12-25 | 2026-12-25 |
 | T-6051 | Bonsai's own repo on base 1.4.0 and workflow 1.3.0 | done | light | 2026-12-25 | 2026-12-25 |
 | T-6050 | The workflow pack holds work to base:code-comments: builder, verifier's lens, orchestrator's read; workflow 1.3.0 | done | light | 2026-12-25 | 2026-12-25 |
