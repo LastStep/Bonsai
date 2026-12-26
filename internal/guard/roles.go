@@ -104,18 +104,18 @@ var briefPattern = sync.OnceValue(func() *regexp.Regexp {
 	return regexp.MustCompile(`M-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}`)
 })
 
-// briefIDs gives the message ids a text names, in order, each once, at most eight.
-func briefIDs(text string) []string {
-	var out []string
+// briefIDs gives the message ids a text names, in order, each once, at most eight; more reports any left out.
+func briefIDs(text string) (ids []string, more bool) {
 	for _, id := range briefPattern().FindAllString(text, -1) {
-		if !listHas(out, id) {
-			out = append(out, id)
-		}
-		if len(out) == 8 {
-			break
+		switch {
+		case listHas(ids, id):
+		case len(ids) == 8:
+			return ids, true
+		default:
+			ids = append(ids, id)
 		}
 	}
-	return out
+	return ids, false
 }
 
 // roleSet is the roles in force, as committed at the main checkout's HEAD (or the files, where HEAD holds neither).
@@ -330,6 +330,8 @@ type who struct {
 	// state can be kept under): each is refused as a call past a budget is (VG round 2's M1: fail closed); "" for none.
 	fault string
 	held  bool // its window was held spent at this call (holdSpent): this call's refusal is the first, in full
+	// waited: this call has waited once already for its own task to be written (ownTask).
+	waited bool
 }
 
 // lead reports a caller of kind lead (a declared lead, a named session of one).
@@ -365,7 +367,8 @@ type roleRun struct {
 	rsErr   error
 	caller  *who
 	now     time.Time
-	climbs  []string // the tasks of the bonsai ladder --task calls this call's shell line runs, as passed
+	climbs  []string               // the tasks of the bonsai ladder --task calls this call's shell line runs, as passed
+	judged  map[string]judgedBrief // each brief judged as a first tie, once a call (firstTie)
 	records []extraRecord
 }
 
@@ -455,8 +458,13 @@ func (rr *roleRun) resolve() (*who, error) {
 		return nil, nil
 	}
 	var picked *agents.Spawn // the allowed call that started a subagent, joined at its first call (pick)
+	join := joinedNone
+	lost := false
 	if keep && in.AgentID != "" {
-		picked = rr.pick(key)
+		picked, join = rr.pick(key)
+		// Calls counted and no state: the state was taken away, so what it held is not known.
+		n, err := rr.store.Calls(in.Session, key)
+		lost = n > 0 || err != nil
 	}
 	h := agents.Header{SessRole: true}
 	switch r := rs.byType(in.AgentType); {
@@ -520,6 +528,9 @@ func (rr *roleRun) resolve() (*who, error) {
 	}
 	if made && held && w.counted {
 		rr.holdSpent(w)
+	}
+	if made && in.AgentID != "" {
+		rr.fixTask(w, picked, join, lost || rr.store.Asides(in.Session, key) > 0)
 	}
 	return w, nil
 }
@@ -597,21 +608,21 @@ func orGeneral(t string) string {
 // there is no meta file to read, the oldest Agent, Task or Skill call of its type not joined to another made at most
 // openCallLife before this call (open calls expire); a meta file that is there but does not read joins it to none. A
 // call already claimed by this agent (its state moved aside and started afresh) is its own again. nil for none.
-func (rr *roleRun) pick(key string) *agents.Spawn {
+func (rr *roleRun) pick(key string) (*agents.Spawn, join) {
 	in := rr.in
 	spawns, err := rr.store.Spawns(in.Session)
 	if err != nil {
 		rr.note(RuleStateUnreadable, "the session's spawn calls cannot be read ("+oneLine(err.Error())+"), so this agent is "+
 			"joined to none")
-		return nil
+		return nil, joinedNone
 	}
 	if sameType(in.AgentType, workflowType) {
 		for i := len(spawns) - 1; i >= 0; i-- {
 			if spawns[i].Tool == "Workflow" {
-				return &spawns[i]
+				return &spawns[i], joinedGuess
 			}
 		}
-		return nil
+		return nil, joinedNone
 	}
 	claim := func(sp *agents.Spawn) bool {
 		if sp.Tool == "Workflow" || !childOf(sp, in.AgentType) {
@@ -629,37 +640,37 @@ func (rr *roleRun) pick(key string) *agents.Spawn {
 		for i := range spawns {
 			if spawns[i].Use == meta.Call {
 				if claim(&spawns[i]) {
-					return &spawns[i]
+					return &spawns[i], joinedByCall
 				}
-				return nil
+				return nil, joinedNone
 			}
 		}
-		return nil
+		return nil, joinedNone
 	case err == nil:
 		callers, ok := rr.callerOf(meta)
 		if !ok {
-			return nil
+			return nil, joinedNone
 		}
 		for i := range spawns {
 			if spawns[i].Tool == "Skill" && listHas(callers, spawns[i].Caller) && claim(&spawns[i]) {
-				return &spawns[i]
+				return &spawns[i], joinedAsFork
 			}
 		}
-		return nil
+		return nil, joinedNone
 	case !errors.Is(err, fs.ErrNotExist):
 		rr.note(RuleStateUnreadable, "Claude Code's meta file for this agent cannot be read ("+oneLine(err.Error())+"), so it "+
 			"is joined to no call")
-		return nil
+		return nil, joinedNone
 	}
 	for i := range spawns {
 		if at, err := agents.ParseStamp(spawns[i].At); err != nil || rr.now.Sub(at) > openCallLife {
 			continue
 		}
 		if claim(&spawns[i]) {
-			return &spawns[i]
+			return &spawns[i], joinedGuess
 		}
 	}
-	return nil
+	return nil, joinedNone
 }
 
 // openCallLife is how long an allowed call stays open to an agent with no meta file to read (pick): a child makes its
@@ -695,7 +706,7 @@ func (rr *roleRun) link(w *who, picked *agents.Spawn) {
 		return // a Workflow script's agents have no brief of their own: no role, so no address
 	}
 	for _, id := range picked.Briefs {
-		if rr.tie(w, id, "the call that started it") {
+		if rr.tie(w, id, tieByStart, nil) {
 			break
 		}
 	}
@@ -784,7 +795,8 @@ func (rr *roleRun) spawnCall(w *who) Decision {
 		if !w.h.SessRole {
 			return refuse("Workflow", "only the person's session runs a Workflow")
 		}
-		rr.addSpawn(w, agents.Spawn{Tool: "Workflow", Type: workflowType, Briefs: briefIDs(in.Script)})
+		ids, more := briefIDs(in.Script)
+		rr.addSpawn(w, agents.Spawn{Tool: "Workflow", Type: workflowType, Briefs: ids, More: more})
 		return allow(RuleCallAllowed, "Workflow")
 	case "SendMessage":
 		c, target := rr.resolveTo(rs, in.To)
@@ -802,8 +814,11 @@ func (rr *roleRun) spawnCall(w *who) Decision {
 					from = r.Role.Name
 				}
 			}
-			for _, id := range briefIDs(in.MessageText) {
-				_ = rr.store.Append(in.Session, target, agents.Event{E: agents.EventOffer, At: agents.StampMilli(rr.now), Brief: id, From: from})
+			ids, more := briefIDs(in.MessageText)
+			_, parent := rr.callerIDs(w)
+			for _, id := range ids {
+				_ = rr.store.Append(in.Session, target, agents.Event{E: agents.EventOffer, At: agents.StampMilli(rr.now), Brief: id,
+					From: from, Parent: parent, Briefs: ids, More: more})
 			}
 		}
 		return allow(RuleCallAllowed, redactTo(in.To))
@@ -817,7 +832,8 @@ func (rr *roleRun) spawnCall(w *who) Decision {
 	if c.role != nil {
 		role = c.role.Role.Name
 	}
-	rr.addSpawn(w, agents.Spawn{Tool: in.Tool, Type: t, Role: role, Name: in.AgentName, Briefs: briefIDs(in.AgentPrompt)})
+	ids, more := briefIDs(in.AgentPrompt)
+	rr.addSpawn(w, agents.Spawn{Tool: in.Tool, Type: t, Role: role, Name: in.AgentName, Briefs: ids, More: more})
 	shownType := t
 	if shownType == "" {
 		shownType = generalType
@@ -833,17 +849,21 @@ func redactTo(to string) string {
 	return oneLine(to)
 }
 
+// callerIDs gives the calling agent's id, "" for the person's session, and the name a link or a spawn record gives it.
+func (rr *roleRun) callerIDs(w *who) (caller, parent string) {
+	switch {
+	case w.h.SessRole:
+		return "", "session"
+	case rr.in.AgentID != "":
+		return rr.in.AgentID, rr.in.AgentID
+	}
+	return w.key, w.key // a named session: its own id
+}
+
 // addSpawn keeps an allowed Agent, Task or Workflow call for the session; one that cannot be kept is noted.
 func (rr *roleRun) addSpawn(w *who, sp agents.Spawn) {
 	sp.At, sp.Use = agents.StampMilli(rr.now), rr.in.ToolUseID
-	switch {
-	case w.h.SessRole:
-		sp.Parent = "session"
-	case rr.in.AgentID != "":
-		sp.Caller, sp.Parent = rr.in.AgentID, rr.in.AgentID
-	default:
-		sp.Caller, sp.Parent = w.key, w.key // a named session: its own id
-	}
+	sp.Caller, sp.Parent = rr.callerIDs(w)
 	if hookin.ID(sp.Use) == "" {
 		rr.note(RuleStateUnreadable, "the call has no tool_use_id the guard can keep, so the agent it starts is joined to none")
 		return

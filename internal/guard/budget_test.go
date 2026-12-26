@@ -347,8 +347,8 @@ func TestCallsSideBySideLoseNoCount(t *testing.T) {
 		t.Errorf("%d calls counted, want 12", n)
 	}
 	raw, _ := os.ReadFile(filepath.Join(dir, ".bonsai", "local", "agents", sessA, "p1.state"))
-	if strings.Count(string(raw), "\n") != 2 || strings.Count(string(raw), `"e":"link"`) != 1 {
-		t.Errorf("the state holds %d lines, want its header and its one link line:\n%s", strings.Count(string(raw), "\n"), raw)
+	if strings.Count(string(raw), "\n") != 3 || strings.Count(string(raw), `"e":"link"`) != 1 || strings.Count(string(raw), `"e":"task"`) != 1 {
+		t.Errorf("the state holds %d lines, want its header, its one link line and its one task line:\n%s", strings.Count(string(raw), "\n"), raw)
 	}
 }
 

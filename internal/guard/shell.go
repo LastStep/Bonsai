@@ -866,11 +866,12 @@ func (r *delRun) judge(a delAct, x delExec) {
 			}
 		}
 	}
-	// A role that changes nothing deletes and moves nothing inside a linked project (rolecmds.go), after the floor's
-	// own judgment of each path above.
-	if rs := r.j.roleShell(); rs.changesNothing() {
-		for _, op := range append(append([]delOp(nil), a.ops...), a.dests...) {
-			if r.writePath(rs, x, writeTarget{op: op, word: a.word}, true); r.deny != nil {
+	// A role that changes nothing deletes and moves nothing inside a linked project, and no agent a task file
+	// (rolecmds.go), after the floor's own judgment of each path above.
+	if rs := r.j.roleShell(); rs.changesNothing() || rs.agent() && !a.cached {
+		for i, op := range append(append([]delOp(nil), a.ops...), a.dests...) {
+			t := writeTarget{op: op, word: a.word, holds: i < len(a.ops), taskOnly: !rs.changesNothing()}
+			if r.writePath(rs, x, t, true); r.deny != nil {
 				return
 			}
 		}

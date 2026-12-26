@@ -282,7 +282,11 @@ func (j *judge) form(c change, abs string, chain []*linkedProject) (Decision, *l
 			if yes, why := j.grantOf(g).grants(rel, caseInsensitive(g.root)); yes {
 				outcome = RuleGranted
 			} else {
-				return j.refuseHit(c, h, why), j.recordIn(h.x.chain)
+				d := j.refuseHit(c, h, why)
+				if next := j.grantOf(g).next; next != "" {
+					d.Next = next
+				}
+				return d, j.recordIn(h.x.chain)
 			}
 		} else {
 			return j.refuseHit(c, h, "no task can grant it"), j.recordIn(h.x.chain)

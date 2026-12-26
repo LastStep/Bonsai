@@ -63,12 +63,13 @@ func (rr *roleRun) skillCall(w *who) Decision {
 				"report (bonsai message --kind report), naming what is left")
 		}
 	}
+	ids, more := briefIDs(args)
 	for _, t := range forks {
 		role := ""
 		if c := rr.resolveCallee(rs, t); c.role != nil {
 			role = c.role.Role.Name
 		}
-		rr.addSpawn(w, agents.Spawn{Tool: "Skill", Type: t, Role: role, Briefs: briefIDs(args)})
+		rr.addSpawn(w, agents.Spawn{Tool: "Skill", Type: t, Role: role, Briefs: ids, More: more})
 	}
 	return allow(RuleCallAllowed, orGeneral(forks[0]))
 }

@@ -137,8 +137,7 @@ func (j *judge) briefTask(in *hookin.Payload) (task, id string) {
 	if tie == nil {
 		return "", ""
 	}
-	if _, at, ok := strings.Cut(tie.To, "@"); ok {
-		task, _, _ = strings.Cut(at, "#")
+	if task, ok := addressTask(tie.To); ok {
 		return task, tie.Brief
 	}
 	b, why := readBrief(rr.main, tie.Brief)

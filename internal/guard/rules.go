@@ -28,6 +28,7 @@ const (
 	RuleTaskOutsideMain = "task-outside-main"
 	RuleStatusLine      = "status-line"
 	RuleLaneLine        = "lane-line"
+	RuleAllowsLine      = "allows-line"
 	RuleGrantPersonOnly = "grant-person-only"
 	RuleOutsideLabel    = "outside-label"
 	RuleBadFormat       = "bad-format"
@@ -141,6 +142,9 @@ var Rules = []Rule{
 		"starts at todo) or a bug file's (bonsai bug alone moves a bug; a new bug file starts at open); command mode: of a " +
 		"pack's declared document's (a new document may start at its kind's first status only)"},
 	{RuleLaneLine, false, "every mode: an edit of a task's lane line (bonsai task lane alone changes it)"},
+	{RuleAllowsLine, false, "every mode, from any caller but the person's session: an edit that changes a task's bonsai.allows " +
+		"(format 0: allows_assets) or its id, a new task file whose list is not empty, and one whose list cannot be read before or " +
+		"after; where the lock declares roles, a shell write onto a file in the task folder of any checkout of the project too"},
 	{RuleGrantPersonOnly, false, "command mode: an edit that puts a person-only path into a task's bonsai.allows"},
 	{RuleOutsideLabel, false, "command mode: an edit that sets a label whose definition reads set_by: outside"},
 	{RuleBadFormat, false, "command mode: a write of a task, run report, STATE or bug file that fails its format"},

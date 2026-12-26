@@ -15,7 +15,8 @@ package guard
 // tie), and no other agent tied it (an exclusive tie file). Anything else ties nothing, with a guard record saying why
 // (brief-not-tied). A brief ties at the agent's first call from its starting call's prompt (link, roles.go), when a
 // SendMessage resuming it names one (an offer, tried at its next call), and when it reads one (bonsai message --show
-// <id> as any command of its line, briefReads, or a Read of the brief's file). Its budget is then in force, each limit the brief's value up to the max in
+// <id> as any command of its line, briefReads, or a Read of the brief's file), each but the first within the agent's
+// own task (agenttask.go's laterTie). Its budget is then in force, each limit the brief's value up to the max in
 // force, else the role's default, counted afresh from the tie.
 //
 // Past a limit (more minutes, actions or red runs than its value): every call is refused (budget-spent) but three
@@ -226,65 +227,104 @@ func (rr *roleRun) address(w *who) string {
 	return ""
 }
 
-// tie ties a brief to the agent if it is sound (this file's comment), saying how it was named; true when it is tied
-// to it (now, or already). A brief that ties nothing is noted (brief-not-tied).
-func (rr *roleRun) tie(w *who, id, how string) bool {
-	in := rr.in
-	not := func(why string) bool {
-		rr.note(RuleBriefNotTied, fmt.Sprintf("the brief %s, named by %s, ties nothing: %s", id, how, why))
-		return false
-	}
+// How a brief came to be tied (tie), as a record says it.
+const (
+	tieByStart = "the call that started it"
+	tieByOffer = "a SendMessage resuming this agent"
+	tieByRead  = "this agent's read of it"
+)
+
+// judgeBrief says why a brief is not sound for the agent (this file's comment), "" when it is: tied is the brief it
+// has tied now, nil to judge it as a first tie. The brief is given wherever it reads, sound or not.
+func (rr *roleRun) judgeBrief(w *who, id string, tied *agents.Event) (*brief, string) {
 	if w.h.Role == "" || w.h.SessRole {
-		return not("an agent of a type no pack declares has no address, so no brief is to it")
+		return nil, "an agent of a type no pack declares has no address, so no brief is to it"
 	}
 	b, why := readBrief(rr.main, id)
 	switch {
 	case why != "":
-		return not(why)
+		return nil, why
 	case b.kind != format.KindBrief:
-		return not("it is a " + b.kind + ", not a brief")
+		return b, "it is a " + b.kind + ", not a brief"
+	}
+	switch {
+	case tied != nil && tied.Brief == id:
+		return b, ""
+	case tied != nil:
+		old, why := readBrief(rr.main, tied.Brief)
+		switch {
+		case why != "":
+			return b, "the brief tied now cannot be read to compare (" + why + ")"
+		case b.to != tied.To:
+			return b, "it is to " + quote(b.to, 60) + ", not to this agent's address " + quote(tied.To, 60)
+		case b.thread != old.thread:
+			return b, "it is in another thread than the brief tied now"
+		case !b.created.After(old.created):
+			return b, "it was not written after the brief tied now"
+		}
+	case w.h.Named:
+		if want := rr.address(w); b.to != want {
+			return b, "it is to " + quote(b.to, 60) + ", not to this named session's address " + quote(want, 60)
+		}
+	case roleOf(b.to) != w.h.Role:
+		return b, "it is to " + quote(b.to, 60) + ", not to this agent's role " + quote(w.h.Role, 40)
+	}
+	rs, err := rr.roles()
+	if err != nil {
+		return b, "the roles in force cannot be read (" + oneLine(err.Error()) + ")"
+	}
+	from := rs.byType(roleOf(b.from))
+	switch {
+	case from == nil:
+		return b, "its from " + quote(b.from, 60) + " names no role the lock declares"
+	case from.Role.Session:
+	case from.Role.Kind == "lead" && w.h.Kind == "helper":
+	default:
+		return b, "its from " + quote(b.from, 60) + " is a role that may not call this agent's"
+	}
+	if !messageRecorded(rr.main, rr.in.Session, b) {
+		return b, "the log holds no message record of it, so bonsai message did not write it"
+	}
+	return b, ""
+}
+
+// tie ties a brief to the agent if it is sound (judgeBrief) and fits its own task (laterTie); true when it is tied to
+// it (now, or already). by says how it was named, offer the SendMessage's for tieByOffer. A brief that ties nothing is
+// noted (brief-not-tied).
+func (rr *roleRun) tie(w *who, id, by string, offer *agents.Event) bool {
+	in := rr.in
+	not := func(why string) bool {
+		rr.note(RuleBriefNotTied, fmt.Sprintf("the brief %s, named by %s, ties nothing: %s", id, by, why))
+		return false
 	}
 	var tied *agents.Event
 	if w.st != nil {
 		tied = w.st.Window().Tie
 	}
+	var b *brief
+	why := ""
+	if tied == nil {
+		b, why = rr.firstTie(w, id)
+	} else {
+		b, why = rr.judgeBrief(w, id, tied)
+	}
 	switch {
+	case why != "":
+		return not(why)
 	case tied != nil && tied.Brief == id:
+		if in.AgentID != "" && by == tieByOffer {
+			_ = rr.laterTie(w, b, by, offer) // tied by a read, which gave no task: its caller's message may
+		}
 		return true
-	case tied != nil:
-		old, why := readBrief(rr.main, tied.Brief)
-		switch {
-		case why != "":
-			return not("the brief tied now cannot be read to compare (" + why + ")")
-		case b.to != tied.To:
-			return not("it is to " + quote(b.to, 60) + ", not to this agent's address " + quote(tied.To, 60))
-		case b.thread != old.thread:
-			return not("it is in another thread than the brief tied now")
-		case !b.created.After(old.created):
-			return not("it was not written after the brief tied now")
+	}
+	if in.AgentID != "" && by != tieByStart {
+		if why := rr.laterTie(w, b, by, offer); why != "" {
+			return not(why)
 		}
-	case w.h.Named:
-		if want := rr.address(w); b.to != want {
-			return not("it is to " + quote(b.to, 60) + ", not to this named session's address " + quote(want, 60))
-		}
-	case roleOf(b.to) != w.h.Role:
-		return not("it is to " + quote(b.to, 60) + ", not to this agent's role " + quote(w.h.Role, 40))
 	}
 	rs, err := rr.roles()
 	if err != nil {
 		return not("the roles in force cannot be read (" + oneLine(err.Error()) + ")")
-	}
-	from := rs.byType(roleOf(b.from))
-	switch {
-	case from == nil:
-		return not("its from " + quote(b.from, 60) + " names no role the lock declares")
-	case from.Role.Session:
-	case from.Role.Kind == "lead" && w.h.Kind == "helper":
-	default:
-		return not("its from " + quote(b.from, 60) + " is a role that may not call this agent's")
-	}
-	if !messageRecorded(rr.main, in.Session, b) {
-		return not("the log holds no message record of it, so bonsai message did not write it")
 	}
 	ok, err := rr.store.Tie(id, in.Session, w.key)
 	switch {
@@ -347,12 +387,12 @@ func (rr *roleRun) count(w *who, reads []string) counted {
 	}
 	if w.st != nil {
 		for _, o := range w.st.Offers() {
-			rr.tie(w, o.Brief, "a SendMessage resuming this agent")
+			rr.tie(w, o.Brief, tieByOffer, &o)
 			_ = rr.store.Append(in.Session, w.key, agents.Event{E: agents.EventTried, At: agents.StampMilli(rr.now), Brief: o.Brief})
 		}
 	}
 	for _, id := range reads {
-		rr.tie(w, id, "this agent's read of it")
+		rr.tie(w, id, tieByRead, nil)
 	}
 	if st, err := rr.store.Read(in.Session, w.key); err == nil {
 		w.st = st

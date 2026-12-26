@@ -126,8 +126,51 @@ func TestTheGuardFixtures(t *testing.T) {
 	}
 }
 
+// agentCase is one case of agents.json (formats/README.md).
+type agentCase struct {
+	Case    string   `json:"case"`
+	Folder  string   `json:"folder"`
+	Add     []string `json:"add"`
+	Task    *string  `json:"task"`
+	Env     *string  `json:"env"`
+	Agent   *string  `json:"agent"`
+	Unclear bool     `json:"unclear"`
+	Grants  *string  `json:"grants"`
+}
+
+// Each case of a subagent's own task, on the state the guard itself writes: a lead started on a brief for the case's
+// task, or on one that does not read where it is unclear.
+func TestTheGuardOnTheAgentCases(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(fixtureDir, "agents.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Cases []agentCase `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Cases) != 15 {
+		t.Fatalf("%d cases, want 15", len(doc.Cases))
+	}
+	for _, a := range doc.Cases {
+		if a.Task != nil {
+			continue // the function's alone: the guard takes no --task
+		}
+		for _, mode := range []string{"agents", "command"} {
+			t.Run(a.Case+"/"+mode, func(t *testing.T) { runFixture(t, a.Folder, mode, a.Grants, &a) })
+		}
+	}
+}
+
 // guardFixture builds one case and checks the guard's answer (this file's comment).
 func guardFixture(t *testing.T, name, mode string, grants *string) {
+	runFixture(t, name, mode, grants, nil)
+}
+
+// runFixture builds a folder's case and probes it, as a lead of the case's own task where agent is given.
+func runFixture(t *testing.T, name, mode string, grants *string, agent *agentCase) {
 	raw, err := os.ReadFile(filepath.Join(fixtureDir, name, "case.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -150,6 +193,18 @@ func guardFixture(t *testing.T, name, mode string, grants *string) {
 		}
 		dir := filepath.Join(tmp, p)
 		copyTree(t, src, dir)
+		if agent != nil {
+			writeFile(t, filepath.Join(dir, ".bonsai", "lock.json"), string(rolesLock(t, fixtureRoles)))
+			for _, from := range agent.Add {
+				if _, rel, _ := strings.Cut(from, "/"); strings.HasPrefix(rel, p+"/") {
+					b, err := os.ReadFile(filepath.Join(fixtureDir, filepath.FromSlash(from)))
+					if err != nil {
+						t.Fatal(err)
+					}
+					writeFile(t, filepath.Join(tmp, filepath.FromSlash(rel)), string(b))
+				}
+			}
+		}
 		testpack.Git(t, dir, "init", "-q")
 		if c.Layout == "worktree" && p == "main" {
 			testpack.Git(t, dir, "add", "-A")
@@ -180,6 +235,14 @@ func guardFixture(t *testing.T, name, mode string, grants *string) {
 	if c.Env != nil {
 		kv = []string{workspace.TaskEnv, *c.Env}
 	}
+	call := func(tool string, input schema.Object) string { return toolPayload("fx", session, tool, input) }
+	if agent != nil {
+		kv = nil
+		if agent.Env != nil {
+			kv = []string{workspace.TaskEnv, *agent.Env}
+		}
+		call = startFixtureAgent(t, folders["main"], session, agent, kv)
+	}
 	// The globs every task of the case grants (main's, other's and the worktree's copies), and one no task grants.
 	globs := []string{"assets/granted-by-no-task/**"}
 	for _, dir := range folders {
@@ -205,7 +268,7 @@ func guardFixture(t *testing.T, name, mode string, grants *string) {
 	}
 	for _, g := range globs {
 		rel := strings.TrimSuffix(g, "**") + "probe.txt"
-		in := toolPayload("fx", session, "Write", schemaFile(filepath.Join(checkout, filepath.FromSlash(rel)), "probe\n"))
+		in := call("Write", schemaFile(filepath.Join(checkout, filepath.FromSlash(rel)), "probe\n"))
 		code, stderr := guardRun(t, env(session, kv...), strings.NewReader(in), untimed)
 		switch {
 		case listHas(want, g):
@@ -220,6 +283,27 @@ func guardFixture(t *testing.T, name, mode string, grants *string) {
 			t.Errorf("%s: the refusal does not say why no task grants it: %s", rel, stderr)
 		}
 	}
+}
+
+// startFixtureAgent starts a lead on the case's brief and gives its calls.
+func startFixtureAgent(t *testing.T, main, session string, a *agentCase, kv []string) func(string, schema.Object) string {
+	t.Helper()
+	const id, brief, use = "fxa1", "M-2026-10-15-000000f1", "toolu_01FX"
+	transcripts := t.TempDir()
+	if !a.Unclear {
+		body := strings.Replace(briefFile(brief, brief, "orchestrator", "lead@"+*a.Agent, "2026-10-15T03:00:00.000Z", ""), "task: T-0001", "task: "+*a.Agent, 1)
+		writeFile(t, filepath.Join(main, ".bonsai", "local", "messages", "lead-"+*a.Agent, brief+".md"), body)
+		writeFile(t, filepath.Join(main, ".bonsai", "local", "log", "w-2026-10-15.ndjson"), messageRecords(brief))
+	}
+	call := func(agentID, typ, tool, use string, input schema.Object) string {
+		return hookCall{session: sessA, agentID: agentID, agentType: typ, tool: tool, use: use,
+			transcript: filepath.ToSlash(filepath.Join(transcripts, sessA+".jsonl")), input: input}.payload(session)
+	}
+	if code, s := guardRun(t, env(session, kv...), strings.NewReader(call("", "", "Agent", use, in("subagent_type", leadType, "prompt", "Your brief is "+brief))), untimed); code != 0 {
+		t.Fatalf("the Agent call: %s", s)
+	}
+	metaFile(t, transcripts, sessA, id, leadType, "", use)
+	return func(tool string, input schema.Object) string { return call(id, leadType, tool, "", input) }
 }
 
 // schemaFile is a Write's tool_input.

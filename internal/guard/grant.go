@@ -8,7 +8,8 @@ package guard
 //
 // The active task is contract §13's one function (workspace.Active), given the task folder of the grantor's lists
 // (its verified main checkout's bonsai.yaml, documents.task) and read in the main checkout; BONSAI_TASK counts only
-// when the grantor is the session's own project (a worktree of it counts as it: one main checkout). The guard is a
+// when the grantor is the session's own project (a worktree of it counts as it: one main checkout), and so does a
+// subagent's own task (agenttask.go); a subagent whose task is unclear gets no grant in any project. The guard is a
 // hook and takes no --task. A task that is named but missing, named twice or broken, two tasks running, a broken file
 // beside one running, or none: no grant. A task file that does not read gives none (the function's answer); a task
 // folder that cannot be read gives none too, with its reason.
@@ -37,6 +38,7 @@ type taskGrant struct {
 	task  string   // the active task's id, "" when none counts
 	globs []string // its bonsai.allows while it reads running
 	why   string   // why nothing is granted: ASCII words that follow "and"; "" when globs may grant
+	next  string   // a refusal's next step, for a subagent held to its own task; "" for the rule's
 }
 
 // grants says whether the project's task grants rel (relative to the project's folder); when not, why.
@@ -59,6 +61,9 @@ func (j *judge) grantOf(p *linkedProject) *taskGrant {
 		return p.grant
 	}
 	g := j.readGrant(p)
+	if own := j.agentTask(); own.Unclear() || own.ID != "" && j.sameProject(p, j.session) {
+		g.next = agentNext(own)
+	}
 	p.grant = g
 	return g
 }
@@ -75,8 +80,9 @@ func (j *judge) readGrant(p *linkedProject) *taskGrant {
 	if dir == "" {
 		return &taskGrant{why: "no task can grant it: bonsai.yaml names no task folder (documents.task)"}
 	}
+	own := j.agentTask()
 	at, err := workspace.Active(workspace.ActiveInput{Main: j.local(p).Main, TaskDir: dir, Env: j.getenv(workspace.TaskEnv),
-		EnvCounts: j.sameProject(p, j.session)})
+		EnvCounts: j.sameProject(p, j.session), Agent: own.ID, AgentUnclear: own.Unclear(), AgentWhy: own.Why})
 	switch {
 	case err != nil:
 		return &taskGrant{why: "no task can grant it: the task folder " + quote(dir, 60) + " cannot be read (" + oneLine(err.Error()) + ")"}

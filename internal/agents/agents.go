@@ -141,13 +141,14 @@ type Header struct {
 const (
 	EventLink     = "link"     // the call that started it: Parent, Call, Briefs
 	EventTie      = "tie"      // a brief tied: Brief, To, Thread, Limits, Calls (the window starts after them)
-	EventOffer    = "offer"    // a newer brief named by a SendMessage resuming it: Brief, From (the sender's role)
+	EventOffer    = "offer"    // a newer brief named by a SendMessage resuming it: Brief, From (the sender's role), Parent (the sender, as a link names a caller), Briefs (every one the message names)
 	EventClimb    = "climb"    // the guard passed a bonsai ladder --task <Task>: its result is read at a later call
 	EventRed      = "red"      // a climb's result read red: N, the count in a row
 	EventReset    = "reset"    // a climb's result read green: the count back to 0
 	EventSpent    = "spent"    // past a limit: Measure, Count, Of
 	EventReported = "reported" // its report call passed the guard past its budget: a note only, which the stop gate never trusts (it finds the report itself, ReportAfter)
 	EventTried    = "tried"    // an offered brief was tried at a later call (tied or not): Brief
+	EventTask     = "task"     // a subagent's own task, read through OwnTask alone: one of Task, Rule and Why
 )
 
 // Event is one line of an agent's state after its header.
@@ -168,6 +169,9 @@ type Event struct {
 	Measure string   `json:"measure,omitempty"`
 	Count   int64    `json:"count,omitempty"`
 	Of      int64    `json:"of,omitempty"`
+	Rule    bool     `json:"rule,omitempty"`
+	Why     string   `json:"why,omitempty"`
+	More    bool     `json:"more,omitempty"` // the text named more briefs than Briefs holds
 }
 
 // Stamp writes a time as the state files keep it: UTC, to the second. StampMilli writes one to the millisecond (an
@@ -527,14 +531,15 @@ func (st *State) Offers() []Event {
 // Spawn is one Agent, Task or Workflow call the guard allowed from a session.
 type Spawn struct {
 	At     string   `json:"at"`
-	Tool   string   `json:"tool"`   // Agent, Task or Workflow
-	Use    string   `json:"use"`    // its tool_use_id
-	Caller string   `json:"caller"` // the calling agent's id; "" for the person's session; a named session's own id
-	Parent string   `json:"parent"` // as a spawn record names it: "session", the calling agent's id, a named session's id
-	Type   string   `json:"type"`   // the agent type a child of it carries (Claude Code's, as measured): the type asked
-	Role   string   `json:"role"`   // the declared role that type plays, by name; "" for an undeclared type
-	Name   string   `json:"name"`   // the name it gave, ""
-	Briefs []string `json:"briefs"` // the brief ids its prompt names, in order
+	Tool   string   `json:"tool"`           // Agent, Task or Workflow
+	Use    string   `json:"use"`            // its tool_use_id
+	Caller string   `json:"caller"`         // the calling agent's id; "" for the person's session; a named session's own id
+	Parent string   `json:"parent"`         // as a spawn record names it: "session", the calling agent's id, a named session's id
+	Type   string   `json:"type"`           // the agent type a child of it carries (Claude Code's, as measured): the type asked
+	Role   string   `json:"role"`           // the declared role that type plays, by name; "" for an undeclared type
+	Name   string   `json:"name"`           // the name it gave, ""
+	Briefs []string `json:"briefs"`         // the brief ids its prompt names, in order
+	More   bool     `json:"more,omitempty"` // its prompt names more briefs than Briefs holds
 }
 
 // AddSpawn records a spawn call of a session.
@@ -547,7 +552,9 @@ func (s Store) AddSpawn(session string, sp Spawn) error {
 		return err
 	}
 	if len(line)+1 > maxLine {
-		sp.Briefs = sp.Briefs[:min(len(sp.Briefs), 4)]
+		if len(sp.Briefs) > 4 {
+			sp.Briefs, sp.More = sp.Briefs[:4], true
+		}
 		if line, err = json.Marshal(sp); err != nil {
 			return err
 		}

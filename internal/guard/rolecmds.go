@@ -375,11 +375,13 @@ var (
 // writeTarget is one path a command writes, and whether it may be a folder its sources land in (cp, ln, Copy-Item:
 // dest/<a source's name> is judged too).
 type writeTarget struct {
-	op      delOp
-	srcs    []delOp
-	destDir bool
-	word    string // the write word, as a refusal names it
-	attr    bool   // a change of its permissions, owner, ACL or attributes (attrwords.go): judged by what it reaches too
+	op       delOp
+	srcs     []delOp
+	destDir  bool
+	word     string // the write word, as a refusal names it
+	holds    bool   // the path is taken away with all it holds (rm, mv's source)
+	taskOnly bool   // judged as a task file alone: the delete check has judged the rest
+	attr     bool   // a change of its permissions, owner, ACL or attributes (attrwords.go): judged by what it reaches too
 }
 
 // writeTargets gives the paths a write word writes (this file's comment), for a command whose program name and
@@ -689,6 +691,45 @@ func (s *shellRole) mayWrite(dir, p, word string, role, attr, lost bool) Decisio
 	return allow(RuleShell, "")
 }
 
+// taskWrite refuses an agent's shell write onto a file in the task folder of any checkout of the session's project
+// (allows-line), and onto the folder itself, since cp and mv put files there under names the line may not give. holds
+// is for a path taken away with all it holds: a folder above the task folder counts too. mayWrite has answered for a
+// path whose forms do not read.
+func (s *shellRole) taskWrite(dir, p, word string, holds bool) Decision {
+	j := s.rr.j
+	forms, err := pathForms(dir, dir, p)
+	if err != nil {
+		return allow(RuleShell, "")
+	}
+	for _, abs := range forms {
+		if devicePath(abs) || adminShare(abs) != "" {
+			continue
+		}
+		for _, proj := range j.chain(abs) {
+			if !j.sameProject(proj, j.session) && (proj.id() == "" || proj.id() != j.session.id()) {
+				continue
+			}
+			rel, ok := relTo(proj.root, abs)
+			if !ok {
+				continue
+			}
+			rel = strings.ToLower(rel) // stricter where names keep their case: only another folder's twin is refused too
+			for _, p := range []*linkedProject{proj, j.session} {
+				folder := strings.ToLower(docPlace(j.listsOf(p).cfg, "task"))
+				if folder == "" || rel != folder && !strings.HasPrefix(rel, folder+"/") && !(holds && strings.HasPrefix(folder, rel+"/")) {
+					continue
+				}
+				d := deny(RuleAllowsLine, fmt.Sprintf("%s refused: %s writes %s, in the project's task folder, and no agent changes "+
+					"a task file by a shell line", s.rr.in.Tool, word, quote(rel, 120)), "move a task with bonsai task; "+
+					"change a task file's text with the file tools; "+allowsNext)
+				d.Target = target(j.session, []string{abs})
+				return d
+			}
+		}
+	}
+	return allow(RuleShell, "")
+}
+
 // writes judges the paths a write word writes, in each folder the command may run in: every path for Bonsai's own
 // files first, then every path for a role that changes nothing.
 func (r *delRun) writes(rs *shellRole, x delExec, ts []writeTarget) {
@@ -745,9 +786,17 @@ func (r *delRun) writePath(rs *shellRole, x delExec, t writeTarget, role bool) {
 		// same judgement, its own words (mayWrite's lost).
 		lost := (x.dirs.unknown || op.away) && !delIsAbs(text)
 		for _, dir := range dirs {
-			if d := rs.mayWrite(dir, text, word, role, t.attr, lost && !slices.Contains(x.dirs.known, dir)); !d.Allow {
-				r.refuse(d)
-				return
+			if !t.taskOnly {
+				if d := rs.mayWrite(dir, text, word, role, t.attr, lost && !slices.Contains(x.dirs.known, dir)); !d.Allow {
+					r.refuse(d)
+					return
+				}
+			}
+			if role && !t.attr {
+				if d := rs.taskWrite(dir, text, word, t.holds); !d.Allow {
+					r.refuse(d)
+					return
+				}
 			}
 			if !t.attr || role {
 				continue

@@ -14,8 +14,8 @@ package guard
 //     checkout's task files are where bonsai task writes, each move logged. In agents mode, then, rung 0 passes a move
 //     there; in command mode the tripwires that follow (tripwire.go) still refuse one until it is committed (and, where
 //     the base has an upstream, pushed), and rung 0's next step says so, never to undo it (internal/rung0).
-//     A shell write onto a status line (sed) is not judged (a shell write, question A); bonsai check's history checks
-//     catch a forbidden move after the fact.
+//     An agent's shell write onto a task file is refused where the guard can read it (rolecmds.go's taskWrite); the
+//     person's session's is not judged, and bonsai check's history checks catch a forbidden move after the fact.
 //   - taskPersonForm: a subagent's call (its hook payload carries agent_id: an unnamed subagent shares its session's
 //     environment, so only the guard can tell it) of bonsai task move or lane with --yes in a person's form is refused
 //     (task-person-form): --via (a chat move), --request (the bridge's), or a person's move, which the guard tells by
@@ -30,6 +30,7 @@ import (
 	"io/fs"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/LastStep/Bonsai/internal/workspace"
@@ -70,6 +71,10 @@ func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 			return j.tripTask(c, x, RuleStatusLine, "the guard cannot tell what the change leaves in the task's status line (a "+
 				"delete or move, a NotebookEdit, or an old_string not in the file as written)", taskStep(before)), false
 		}
+		if (exists || c.del) && !j.personsCall() {
+			// A move onto a name not there yet reads as a delete of it: what lands there is not known.
+			return j.tripAllows(c, x, "the guard cannot tell what the change leaves in that list"), false
+		}
 		return Decision{}, true
 	}
 	af := readDoc(after)
@@ -77,7 +82,7 @@ func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 		if first := bonsaiDocKinds()["task"].Statuses; af.hasStatus && len(first) > 0 && af.status != first[0] {
 			return j.tripTask(c, x, RuleStatusLine, fmt.Sprintf("a new task starts at %s, not %s", quote(first[0], 40), quote(af.status, 40)), taskNext), false
 		}
-		return Decision{}, true
+		return j.allowsLine(c, x, nil, after)
 	}
 	bf := readDoc(before)
 	if bf.status != af.status {
@@ -86,7 +91,62 @@ func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 	if bf.lane != af.lane {
 		return j.tripTask(c, x, RuleLaneLine, fmt.Sprintf("it changes the task's lane line (%s to %s)", quote(bf.lane, 40), quote(af.lane, 40)), taskStep(before)), false
 	}
+	return j.allowsLine(c, x, before, after)
+}
+
+// personsCall reports a call by the person's own session. Rung 0's judge has no caller, and an environment that names
+// nothing, so its finished work reads as one and allows-line never meets it.
+func (j *judge) personsCall() bool {
+	if j.role != nil && j.role.caller != nil {
+		return j.role.caller.h.SessRole
+	}
+	return j.agentID == "" && j.getenv(RoleEnv) == ""
+}
+
+// allowsLine is the rule allows-line on a file tool's edit of a task file; before is nil for a new one.
+func (j *judge) allowsLine(c change, x judged, before, after []byte) (Decision, bool) {
+	if j.personsCall() {
+		return Decision{}, true
+	}
+	list := func(raw []byte) (id string, allows []string, ok bool) {
+		t, err := workspace.ReadTask(raw)
+		if err != nil {
+			return "", nil, false
+		}
+		allows, ok = t.Allows()
+		return t.ID, allows, ok
+	}
+	id, now, ok := list(after)
+	switch {
+	case !ok:
+		return j.tripAllows(c, x, "that list cannot be read in what the change leaves"), false
+	case before == nil && len(now) > 0:
+		return j.tripAllows(c, x, "a new task file made by an agent grants nothing"), false
+	case before == nil:
+		return Decision{}, true
+	}
+	was, had, ok := list(before)
+	switch {
+	case !ok:
+		return j.tripAllows(c, x, "that list cannot be read in the file as it stands"), false
+	case !slices.Equal(had, now):
+		return j.tripAllows(c, x, "the change alters it"), false
+	case was != id:
+		// An agent's grants are its task's by id: another file renamed to it would bring its own list.
+		return j.tripAllows(c, x, fmt.Sprintf("the change gives the list to another task (its id, %s to %s)", quote(was, 40), quote(id, 40))), false
+	}
 	return Decision{}, true
+}
+
+// allowsNext is the next step of allows-line.
+const allowsNext = "leave the task's bonsai.allows as it is, and name the path you need in your report: the person's " +
+	"session changes the list"
+
+func (j *judge) tripAllows(c change, x judged, why string) Decision {
+	d := deny(RuleAllowsLine, fmt.Sprintf("%s of %s refused: only the person's session changes what a task grants (its "+
+		"bonsai.allows), and %s", c.tool, quote(x.rel, 120), why), allowsNext)
+	d.Target = target(j.recordIn(x.chain), []string{x.abs})
+	return d
 }
 
 // tripTask is the refusal of a task's status or lane line: in every mode, with its next step.
