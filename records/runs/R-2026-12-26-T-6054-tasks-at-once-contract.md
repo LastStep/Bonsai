@@ -5,9 +5,9 @@ task: T-6054
 role: builder
 model: opus
 started: 2026-12-26 08:31
-finished: 2026-12-26 09:03
+finished: 2026-12-26 09:19
 outcome: needs-verifier
-commits: ["fe741075", "2d830e1a", "7a2056fa", "84dd0782", "62a7a299"]
+commits: ["fe741075", "2d830e1a", "7a2056fa", "84dd0782", "62a7a299", "f76884ec", "fd991fb3"]
 labels: {}
 ---
 
@@ -99,10 +99,21 @@ None of mine (`ps -eo pid,etime,cmd`).
 
 ## What it cost
 
-Not known. Model: opus. Briefs `M-2026-12-26-1ee4d541` and `M-2026-12-26-a081f1dc`.
+Not known. Model: opus. Briefs `M-2026-12-26-1ee4d541`, `M-2026-12-26-a081f1dc` and `M-2026-12-26-fb540d72`.
 
 ## Left for next time
 
 - T-6055: the guard passes `Agent` or `AgentUnclear` to `workspace.Active`, and tests `agents.json`'s `grants`. An unclear
-  agent must come with a non-empty `AgentUnclear`, or it reads as one with no task of its own.
-- A fresh verifier for this stage (the task's `done_when`).
+  agent is `AgentUnclear: true`, its words in `AgentWhy`.
+- The verifier's word on the diff from `f76884ec`.
+
+## Verifier
+
+FAIL at `f76884ec` (`M-2026-12-26-0e5b880a`, a fresh verifier, opus): two blockers, three lesser points. All five fixed in
+`fd991fb3`, by brief `M-2026-12-26-fb540d72`:
+- **An unclear agent with no reason given got the running task.** Unclear is now a fact of its own (`AgentUnclear`), its
+  words beside it (`AgentWhy`). `TestAnUnclearAgentGetsNoneWithNoReasonGiven` is red with the reason asked for again.
+- **Comments that retold the code:** the two on test helpers are gone, and `active.go`'s header no longer lists the
+  steps; it points to contract section 13.
+- **The contract, section 13:** a fixed task counts only in the session's own project; no agent ties a brief by reading
+  it before its own task is written; the decisions row holds the new definition.
