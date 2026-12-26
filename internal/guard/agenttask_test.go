@@ -451,6 +451,25 @@ func TestAnothersBriefReadGivesNothing(t *testing.T) {
 	c.grants("b2", leadType, "b")
 }
 
+// The second brief of an agent's own starting call is its own to tie by reading it.
+func TestAReadTiesASecondBriefOfItsOwnStart(t *testing.T) {
+	c := newCrew(t, "running", "running")
+	first, second := c.brief("lead@T-0001"), c.brief("lead@T-0001")
+	file := filepath.Join(c.dir, ".bonsai", "local", "messages", "lead-T-0001", second+".md")
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, file, strings.Replace(string(raw), "thread: "+second, "thread: "+first, 1))
+	c.spawn("", "", "b1", leadType, "Your briefs are "+first+" and "+second+".")
+	c.grants("b1", leadType, "a")
+	wantAnswer(t, c.dir, c.call("b1", leadType, "Bash", bash("bonsai message --show "+second)), 0, "")
+	if tie := stateOf(t, c.dir, sessA, "b1").Window().Tie; tie == nil || tie.Brief != second {
+		t.Errorf("its tie %+v", tie)
+	}
+	c.grants("b1", leadType, "a")
+}
+
 // With no task line written, a subagent's read ties nothing.
 func TestAReadTiesNothingBeforeTheTaskLine(t *testing.T) {
 	c := newCrew(t, "running", "todo")

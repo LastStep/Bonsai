@@ -103,7 +103,7 @@ func (j *judge) personsCall() bool {
 	return j.agentID == "" && j.getenv(RoleEnv) == ""
 }
 
-// allowsLine is the rule allows-line on a file tool's edit of a task file; before is nil for a new one.
+// before is nil for a new file.
 func (j *judge) allowsLine(c change, x judged, before, after []byte) (Decision, bool) {
 	if j.personsCall() {
 		return Decision{}, true
@@ -138,7 +138,6 @@ func (j *judge) allowsLine(c change, x judged, before, after []byte) (Decision, 
 	return Decision{}, true
 }
 
-// allowsNext is the next step of allows-line.
 const allowsNext = "leave the task's bonsai.allows as it is, and name the path you need in your report: the person's " +
 	"session changes the list"
 

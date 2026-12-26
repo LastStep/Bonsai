@@ -139,7 +139,6 @@ func (rr *roleRun) briefsTask(w *who, ids []string, more bool, parent string) (t
 	return "", "its brief " + from + " is for " + task + ", and its caller has no task of its own to hand on"
 }
 
-// judgedBrief is one brief judged as a first tie.
 type judgedBrief struct {
 	b   *brief
 	why string
@@ -273,7 +272,6 @@ func (j *judge) agentTask() agents.OwnTask {
 	return j.role.ownTask(j.role.caller)
 }
 
-// agentNext is the next step of a refusal for want of a grant, for a subagent with its own task or an unclear one.
 func agentNext(own agents.OwnTask) string {
 	switch {
 	case own.Pending:
