@@ -9,12 +9,12 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 26 Dec 2026 (the director present).
 
-## 26 Dec: several tasks at once, planned; waits for the director's approval
+## 26 Dec: several tasks at once, approved; stage 1 of 5 being built
 
-- **`T-6053`** (plan; `records/plans/P-T-6053.md`, PASS from a fresh verifier): each agent's grants, hours and log lines
+- **`T-6053`** (approved; `records/plans/P-T-6053.md`; stages `T-6054` to `T-6058`; PASS from a fresh verifier): each agent's grants, hours and log lines
   follow its own brief's task, so several tasks can read `running` together. Asked for by the studio on the director's word.
 - **Decided by the director (26 Dec):** only their own session changes a task's `bonsai.allows`; a builder's readable shell
-  writes to task files are refused too. Next on their approval: stage 1. Until it ships, one task `running` at a time.
+  writes to task files are refused too. Until it ships, one task `running` at a time.
 
 ## 25 Dec: a comment standard in the packs, released: base 1.4.0 and workflow 1.3.0
 

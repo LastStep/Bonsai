@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6053
 title: "Several tasks run at once: each agent's task is its brief's, for grants, hours and the log"
-status: plan
+status: approved
 lane: full
 done_when:
   - "the plan records/plans/P-T-6053.md reviewed by a fresh Opus agent and approved by the director"
