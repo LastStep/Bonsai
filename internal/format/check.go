@@ -113,7 +113,7 @@ var CheckWords = []Word{
 	{Word: "task-depends-missing", Kind: "finding", Who: "agent", Means: "a task's depends_on names a task that no file in the task folder holds"},
 	{Word: "task-depends-cycle", Kind: "finding", Who: "agent", Means: "tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one"},
 	{Word: "task-depends-cut", Kind: "warning", Who: "agent", Means: "a task's depends_on names a task that is cut"},
-	{Word: "tasks-running-many", Kind: "warning", Who: "agent", Means: "two or more tasks read running, so Bonsai counts none as the active task and no task's bonsai.allows grants anything (contract section 13)"},
+	{Word: "tasks-running-many", Kind: "warning", Who: "agent", Means: "two or more tasks read running, so none is the active task where nothing names one: a session or an agent with no task of its own gets no grant (contract section 13)"},
 	{Word: "task-running-parked", Kind: "warning", Who: "agent", Means: "a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority"},
 }
 

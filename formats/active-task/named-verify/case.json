@@ -1,5 +1,5 @@
 {
-  "about": "--task and BONSAI_TASK name a task at verify: it is active, named; the guard grants nothing (it honours grants only while the task reads running), and rung 0 judges against its grants.",
+  "about": "--task and BONSAI_TASK name a task at verify, beside one running: the named one is active, named; the guard grants nothing (it honours grants only while the task reads running), and rung 0 judges against its grants.",
   "layout": "plain",
   "checkout": "main",
   "session": "main",

@@ -83,40 +83,7 @@ func TestActiveTaskFixtures(t *testing.T) {
 		ans := a.(schema.Object)
 		name := ans.String("case")
 		t.Run(name, func(t *testing.T) {
-			c := readJSON(t, filepath.Join(fixtures, name, "case.json"))
-			dir := filepath.Join(tmp, name)
-			copyTree(t, filepath.Join(fixtures, name), dir)
-			place := map[string]string{}
-			for _, project := range []string{"main", "other"} {
-				p := filepath.Join(dir, project)
-				if _, err := os.Stat(p); err != nil {
-					continue
-				}
-				testpack.Git(t, p, "init", "-q")
-				testpack.Git(t, p, "add", "-A")
-				testpack.Git(t, p, "commit", "-q", "-m", "the fixture")
-				place[project] = p
-			}
-			if c.String("layout") == "worktree" {
-				wt := filepath.Join(dir, "wt")
-				testpack.Git(t, place["main"], "worktree", "add", "-q", "-b", "task", wt)
-				if _, err := os.Stat(filepath.Join(dir, "worktree")); err == nil {
-					copyTree(t, filepath.Join(dir, "worktree"), wt)
-				}
-				place["worktree"] = wt
-			}
-			checkout, err := Find(place[c.String("checkout")])
-			if err != nil {
-				t.Fatal(err)
-			}
-			session, err := Find(place[c.String("session")])
-			if err != nil {
-				t.Fatal(err)
-			}
-			cfg, err := LoadConfigFull(checkout.Main)
-			if err != nil {
-				t.Fatal(err)
-			}
+			c, checkout, session, cfg := buildFixture(t, name, filepath.Join(tmp, name))
 			task, _ := c.Get("task")
 			env, _ := c.Get("env")
 			got, err := Active(ActiveInput{Main: checkout.Main, TaskDir: cfg.Full.Documents.Task, Task: text(task), Env: text(env),
@@ -124,19 +91,122 @@ func TestActiveTaskFixtures(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			id, _ := ans.Get("id")
-			how, _ := ans.Get("how")
-			why, _ := ans.Get("why")
-			if got.ID != text(id) || got.How != text(how) || got.Why != text(why) {
-				t.Errorf("got id %q how %q why %q (%s), want %v %v %v", got.ID, got.How, got.Why, got.Sentence(), id, how, why)
+			checkAnswer(t, got, ans)
+		})
+	}
+}
+
+// buildFixture copies a fixture's folder to dir and builds the checkouts its case.json lays out; it gives the case, the
+// checkout and the session it names, and that checkout's settings.
+func buildFixture(t *testing.T, name, dir string) (c schema.Object, checkout, session *Checkout, cfg *Config) {
+	t.Helper()
+	c = readJSON(t, filepath.Join(fixtures, name, "case.json"))
+	copyTree(t, filepath.Join(fixtures, name), dir)
+	place := map[string]string{}
+	for _, project := range []string{"main", "other"} {
+		p := filepath.Join(dir, project)
+		if _, err := os.Stat(p); err != nil {
+			continue
+		}
+		testpack.Git(t, p, "init", "-q")
+		testpack.Git(t, p, "add", "-A")
+		testpack.Git(t, p, "commit", "-q", "-m", "the fixture")
+		place[project] = p
+	}
+	if c.String("layout") == "worktree" {
+		wt := filepath.Join(dir, "wt")
+		testpack.Git(t, place["main"], "worktree", "add", "-q", "-b", "task", wt)
+		if _, err := os.Stat(filepath.Join(dir, "worktree")); err == nil {
+			copyTree(t, filepath.Join(dir, "worktree"), wt)
+		}
+		place["worktree"] = wt
+	}
+	var err error
+	if checkout, err = Find(place[c.String("checkout")]); err != nil {
+		t.Fatal(err)
+	}
+	if session, err = Find(place[c.String("session")]); err != nil {
+		t.Fatal(err)
+	}
+	if cfg, err = LoadConfigFull(checkout.Main); err != nil {
+		t.Fatal(err)
+	}
+	return c, checkout, session, cfg
+}
+
+func checkAnswer(t *testing.T, got ActiveTask, ans schema.Object) {
+	t.Helper()
+	id, _ := ans.Get("id")
+	how, _ := ans.Get("how")
+	why, _ := ans.Get("why")
+	if got.ID != text(id) || got.How != text(how) || got.Why != text(why) {
+		t.Errorf("got id %q how %q why %q (%s), want %v %v %v", got.ID, got.How, got.Why, got.Sentence(), id, how, why)
+	}
+	if (got.ID == "") == (got.Sentence() == "") || (got.ID != "") != (got.Task != nil && got.File != "") {
+		t.Errorf("an answer's parts disagree: %+v %q", got, got.Sentence())
+	}
+	if doc := got.Object(); doc.String("id") != text(id) {
+		t.Errorf("status's object %s", schema.Show(doc))
+	}
+}
+
+func TestActiveTaskAgentFixtures(t *testing.T) {
+	tmp := t.TempDir()
+	if r, err := filepath.EvalSymlinks(tmp); err == nil {
+		tmp = r
+	}
+	testpack.Isolate(t, tmp)
+	section, _ := readJSON(t, filepath.Join(fixtures, "agents.json")).Get("cases")
+	list, _ := section.([]any)
+	if len(list) != 15 {
+		t.Fatalf("agents.json holds %d cases, want 15", len(list))
+	}
+	for _, a := range list {
+		c := a.(schema.Object)
+		name := c.String("case")
+		t.Run(name, func(t *testing.T) {
+			_, checkout, session, cfg := buildFixture(t, c.String("folder"), filepath.Join(tmp, name))
+			task, _ := c.Get("task")
+			env, _ := c.Get("env")
+			agent, _ := c.Get("agent")
+			in := ActiveInput{Main: checkout.Main, TaskDir: cfg.Full.Documents.Task, Task: text(task), Env: text(env),
+				EnvCounts: samePlace(checkout.Main, session.Main), Agent: text(agent)}
+			if unclear, _ := c.Get("unclear"); unclear == true {
+				in.AgentUnclear = "its briefs name T-0901 and T-0902"
 			}
-			if (got.ID == "") == (got.Sentence() == "") || (got.ID != "") != (got.Task != nil && got.File != "") {
-				t.Errorf("an answer's parts disagree: %+v %q", got, got.Sentence())
+			got, err := Active(in)
+			if err != nil {
+				t.Fatal(err)
 			}
-			if doc := got.Object(); doc.String("id") != text(id) {
-				t.Errorf("status's object %s", schema.Show(doc))
+			checkAnswer(t, got, c)
+			if in.AgentUnclear != "" && got.Sentence() != "no active task: this agent's own task is unclear (its briefs name T-0901 and T-0902)" {
+				t.Errorf("the sentence: %q", got.Sentence())
+			}
+			granted := ""
+			if got.Task != nil && got.Task.Status == "running" {
+				granted = got.ID
+			}
+			if want, _ := c.Get("grants"); granted != text(want) {
+				t.Errorf("the task whose grants would count is %q, want %v", granted, want)
 			}
 		})
+	}
+}
+
+func TestNamedDifferSaysWhoNamedWhat(t *testing.T) {
+	for _, c := range []struct {
+		in   ActiveInput
+		want string
+	}{
+		{ActiveInput{Task: "T-0901", Env: "T-0902"}, "--task T-0901, BONSAI_TASK T-0902"},
+		{ActiveInput{Env: "T-0901", Agent: "T-0902"}, "BONSAI_TASK T-0901, the agent's own T-0902"},
+		{ActiveInput{Task: "T-0901", Agent: "T-0902"}, "--task T-0901, the agent's own T-0902"},
+		{ActiveInput{Task: "T-0901", Env: "T-0901", Agent: "T-0902"}, "--task T-0901, the agent's own T-0902"},
+	} {
+		c.in.Main, c.in.TaskDir, c.in.EnvCounts = t.TempDir(), "tasks", true
+		if a, err := Active(c.in); err != nil || a.Why != ReasonNamedDiffer || a.Sentence() != "no active task: the tasks named for this call differ ("+c.want+")" {
+			t.Errorf("%+v: %v %q", c.in, err, a.Sentence())
+		}
 	}
 }
 

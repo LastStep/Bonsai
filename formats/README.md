@@ -37,6 +37,7 @@ formats/
   trick/run-1/<case>/case.md          a run report for its recorded time and bonsai.run/1's schema (set 11)
   active-task/<case>/       one of contract §13's fixtures: case.json and the project folders it names
   active-task/answers.json  every reader's answer for every fixture (below)
+  active-task/agents.json   the cases of a subagent's own task, each on one of those fixtures, with its answers (set 16)
 ```
 
 ## The schemas
@@ -593,15 +594,34 @@ order (sorted by name), each starting with `case`, the folder's name:
 | `rung0` | `grants`: the task whose grants rung 0 judges the diff against, at any status, or `null`: the function's task when it is named. |
 | `stop_gate` | `engages` (the gate engages only for a task the environment names, for the session's own project), `task` (`ok`, or `blocks` when the named task is missing, twice or does not parse; `null` when the gate does not engage) and `ladder` (where the gate reads the ladder result, which must prove the session's own checkout's HEAD: the main checkout's `.bonsai/local/ladder/<task id>.json`, by path in the case folder; `null` unless `task` is `ok`). A gate that does not engage allows. |
 
+**`agents.json`** (set 16) holds the cases of a subagent's own task (contract §13, "An agent's own task"). A case is one
+of the folders above with an agent's task given, so a folder's files serve several; its folder's `case.json` gives
+`layout`, `checkout` and `session`, and never `task` or `env`, which the case names itself. The file holds `about`, then
+`cases`, sorted by `case`. The readers given an agent's task are the function and the guard; the ladder and the stop
+gate never are.
+
+| Field | Meaning |
+|---|---|
+| `case` | The case's name, one word with hyphens. |
+| `about` | One sentence: what the case tests. |
+| `folder` | The fixture's folder under `active-task/`. |
+| `task`, `env` | As in `case.json`, for this case. |
+| `agent` | The task fixed for the calling subagent, or `null`. |
+| `unclear` | `true` when the subagent's task is unclear (`agent` is then `null`); a reader's test gives its own words for why. |
+| `id`, `how`, `why` | The function's answer, as in `answers.json`'s `function`. |
+| `grants` | The guard's answer, as in `answers.json`'s `guard`: the function's task while it reads `running`, else `null`. A case with a `task` is the function's alone, since the guard takes no `--task`: `null`. |
+
 ### Why there is none
 
-The reasons the active-task function gives when there is no active task, by short code, their one home. When a task
-is named, its reasons come first, in this order; when none is named, a task file that does not parse comes before
+The reasons the active-task function gives when there is no active task, by short code, their one home. An agent whose
+own task is unclear comes before all else. When a task
+is named, its reasons come next, in this order; when none is named, a task file that does not parse comes before
 the count of running tasks (that file could be the running one).
 
 | Code | There is none because |
 |---|---|
-| `named-differ` | `--task` and `BONSAI_TASK` name different tasks. |
+| `agent-unclear` | The caller is a subagent whose own task is unclear. It never falls through to a named or a running task. |
+| `named-differ` | Two of `--task`, `BONSAI_TASK` and an agent's own task name different tasks. |
 | `named-missing` | No task file has the named id. A named task that is missing never falls through to the running task. |
 | `named-duplicate` | Two or more task files have the named id: an id resolves to exactly one file. |
 | `named-broken` | The named task's file does not parse under its format. |
@@ -650,8 +670,8 @@ home's (above); that the schemas
 home-folder path, a WSL drive path, a path from a home folder's tilde, a Windows drive letter, an email address or a
 tailnet host name. `fixtures_test.go` checks the active-task fixtures and `answers.json` against the tables above:
 every case has its `case.json` and the folders it names, none holds a `.git`, every section answers every case once in
-order, every field has its form, every reason is in the table and every reason in the table is given, and rung 0's
-answer is the function's named task. `compare_test.go` is the schema-compare test (below). Run them with `go test
+order, every field has its form, every reason is in the table and every reason in the table is given (in `answers.json` or
+`agents.json`), rung 0's answer is the function's named task, and `agents.json`'s cases agree with the folders they name. `compare_test.go` is the schema-compare test (below). Run them with `go test
 ./formats/`. Bonsai's reader (`internal/reader`) is held to every case's two outcomes by its own tests, and reads every
 task file and `bonsai.yaml` of the fixtures as `case.json` says; from set 8, `internal/format`'s `TestMessageTrickFiles`
 holds the message reader (`format.ReadMessage`) to each message case's third outcome.

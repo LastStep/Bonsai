@@ -280,7 +280,7 @@ error words.
 | `task-depends-missing` | finding | agent | - | a task's depends_on names a task that no file in the task folder holds |
 | `task-depends-cycle` | finding | agent | - | tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one |
 | `task-depends-cut` | warning | agent | - | a task's depends_on names a task that is cut |
-| `tasks-running-many` | warning | agent | - | two or more tasks read running, so Bonsai counts none as the active task and no task's bonsai.allows grants anything (contract section 13) |
+| `tasks-running-many` | warning | agent | - | two or more tasks read running, so none is the active task where nothing names one: a session or an agent with no task of its own gets no grant (contract section 13) |
 | `task-running-parked` | warning | agent | - | a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority |
 
 ## Check words about the ladder's shape
@@ -522,7 +522,8 @@ error words.
 
 | Code | Means |
 |---|---|
-| `named-differ` | `--task` and `BONSAI_TASK` name different tasks. |
+| `agent-unclear` | The caller is a subagent whose own task is unclear. It never falls through to a named or a running task. |
+| `named-differ` | Two of `--task`, `BONSAI_TASK` and an agent's own task name different tasks. |
 | `named-missing` | No task file has the named id. A named task that is missing never falls through to the running task. |
 | `named-duplicate` | Two or more task files have the named id: an id resolves to exactly one file. |
 | `named-broken` | The named task's file does not parse under its format. |

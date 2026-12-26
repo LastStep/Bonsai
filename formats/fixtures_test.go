@@ -232,9 +232,10 @@ func TestFixturesAndAnswers(t *testing.T) {
 			t.Errorf("answers.json: %s answers\n  %v\nwant every case folder once, in order\n  %v", section, named, cases)
 		}
 	}
+	checkAgentCases(t, inputs, reasons, used)
 	for _, code := range sortedKeys(reasons) {
 		if !used[code] {
-			t.Errorf("README.md lists the reason %s, which no case's function answer gives", code)
+			t.Errorf("README.md lists the reason %s, which no case's answer gives", code)
 		}
 	}
 	// Rung 0 judges against the named task's grants: its answer is the function's id when the function names it.
@@ -252,6 +253,61 @@ func TestFixturesAndAnswers(t *testing.T) {
 				t.Errorf("answers.json rung0 (%s): grants %s, want the function's named task %s", o.String("case"),
 					schema.Show(g), schema.Show(want))
 			}
+		}
+	}
+}
+
+// checkAgentCases holds agents.json to README.md's table, and marks the reasons its answers give as used.
+func checkAgentCases(t *testing.T, folders map[string]schema.Object, reasons, used map[string]bool) {
+	t.Helper()
+	doc := mustObject(t, readJSON(t, fixturesDir+"/agents.json"), "agents.json")
+	fields(t, doc, "agents.json", "about", "cases")
+	v, _ := doc.Get("cases")
+	list, _ := v.([]any)
+	if len(list) == 0 {
+		t.Fatal("agents.json holds no case")
+	}
+	last := ""
+	for i, a := range list {
+		o := mustObject(t, a, fmt.Sprintf("agents.json cases[%d]", i))
+		where := "agents.json " + o.String("case")
+		fields(t, o, where, "case", "about", "folder", "task", "env", "agent", "unclear", "id", "how", "why", "grants")
+		if o.String("case") <= last {
+			t.Errorf("%s: out of order, or twice", where)
+		}
+		last = o.String("case")
+		if o.String("about") == "" {
+			t.Errorf("%s: no about", where)
+		}
+		if folders[o.String("folder")] == nil {
+			t.Errorf("%s: no fixture folder %q", where, o.String("folder"))
+		}
+		ids := map[string]string{}
+		for _, k := range []string{"task", "env", "agent", "id", "grants"} {
+			v, _ := o.Get(k)
+			ids[k] = idOrNull(t, v, where+" "+k)
+		}
+		unclear, _ := o.Get("unclear")
+		how, _ := o.Get("how")
+		why, _ := o.Get("why")
+		reason, _ := why.(string)
+		switch {
+		case unclear != true && unclear != false:
+			t.Errorf("%s: unclear %s, want true or false", where, schema.Show(unclear))
+		case (unclear == true) != (ids["agent"] == ""):
+			t.Errorf("%s: an agent's task is given or unclear, one of the two", where)
+		case (unclear == true) != (reason == "agent-unclear"):
+			t.Errorf("%s: unclear %s with the reason %q", where, schema.Show(unclear), reason)
+		}
+		switch {
+		case ids["id"] != "" && (how != "named" && how != "running" || why != nil):
+			t.Errorf("%s: an active task has a how and why null", where)
+		case ids["id"] == "" && (how != nil || !reasons[reason]):
+			t.Errorf("%s: none has how null and a reason from README.md's table, not %s", where, schema.Show(why))
+		}
+		used[reason] = true
+		if ids["grants"] != "" && (ids["grants"] != ids["id"] || ids["task"] != "") {
+			t.Errorf("%s: the guard grants only by the function's task, and takes no --task", where)
 		}
 	}
 }

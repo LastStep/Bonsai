@@ -1,10 +1,14 @@
 {
   "about": "The formats set's manifest: the set version and the SHA-256 of every file's raw bytes in formats/, all but this file and the Go files, sorted by path. Every field is described in README.md.",
-  "set": 15,
+  "set": 16,
   "files": [
     {
       "path": "README.md",
-      "sha256": "c30ed9db9cf5cc36ea9ad5d08066dddcad4f4fa8c19df7ffd2b5364ec9bd92f0"
+      "sha256": "fa4ef38574da2255ca98e6d603d09e8bdac44c6a3f3e2e379b4f2fede5c94062"
+    },
+    {
+      "path": "active-task/agents.json",
+      "sha256": "4b0bd29d08f11f1109c8f5025638390b3b4d1c9d37c8a6fce7c0275b9d7ea538"
     },
     {
       "path": "active-task/answers.json",
@@ -140,7 +144,7 @@
     },
     {
       "path": "active-task/named-verify/case.json",
-      "sha256": "e53fe020b4fa4640264349be02f0f25e24f9e533e3bde18b9108aa8e5171ddbf"
+      "sha256": "af70fd021ec8d5bde8989af21914ae0354461bfa1c8e92a8c64c0b3898e324fc"
     },
     {
       "path": "active-task/named-verify/main/bonsai.yaml",
@@ -149,6 +153,10 @@
     {
       "path": "active-task/named-verify/main/work/tasks/T-0901-verify.md",
       "sha256": "1250dd1c1e4e0c7f68a7d347352b87d3fcb627ecb89f0c4294b8fdfe99ff8ef8"
+    },
+    {
+      "path": "active-task/named-verify/main/work/tasks/T-0902-also-running.md",
+      "sha256": "34955e64e1b6bfdc9c7bac5847e89533b9ec94c82901fe4592c417c3f2ec82a5"
     },
     {
       "path": "active-task/named/case.json",
@@ -544,7 +552,7 @@
     },
     {
       "path": "schemas/log.schema.json",
-      "sha256": "5b6717c8a5ebc73bfad4140af0c129186f5da7078d0a1a808c9d4566b6f2fbfe"
+      "sha256": "b714b8f1c97e7f8a51a6c15b76e7120a0c54439aa31772afd04d36d41f0b644c"
     },
     {
       "path": "schemas/logs.schema.json",
@@ -580,7 +588,7 @@
     },
     {
       "path": "schemas/sessions.schema.json",
-      "sha256": "ac84d851c179e898f91a5bf4a1e5ecd533b22ef07b84f6705acfc433d139d834"
+      "sha256": "604665022a4282bee98443aed532586aa42a42f42cb94643f25aeb4d86b3289c"
     },
     {
       "path": "schemas/settings.schema.json",

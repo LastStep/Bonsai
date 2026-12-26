@@ -180,7 +180,7 @@
       ]
     },
     "task": {
-      "description": "The task the session's environment names (BONSAI_TASK), raw, as given and redacted like every free-text field; null when unset. For a ladder record, the result's task. The recorder decides nothing from it. Today's spool field: task_env. For message, the message's task.",
+      "description": "The task the session's environment names (BONSAI_TASK), raw, as given and redacted like every free-text field; null when unset. For a ladder record, the result's task. On a subagent's record (Claude Code only, set 16), the agent's own task where one is fixed (contract §13: the one its brief names), else the environment's. The recorder decides nothing from it. Today's spool field: task_env. For message, the message's task.",
       "examples": [
         "T-0901",
         null
@@ -224,7 +224,7 @@
       ]
     },
     "target": {
-      "description": "What the tool acted on, redacted, at most 200 characters; a path outside the checkout is null, never written. For session_start and subagent_start the active task the recorder found (contract §13), or null; for clean the project-relative path deleted; for ask the ask's key; for ladder the result's project-relative path. For message, the message's id (bonsai.message/1). For bug, the bug's id (bonsai.bug/1). For task, the task's id (bonsai.task/1).",
+      "description": "What the tool acted on, redacted, at most 200 characters; a path outside the checkout is null, never written. For session_start and subagent_start the active task the recorder found (contract §13), or null; for the record of a subagent's end (set 16), the agent's own task (contract §13): its id, none when it is unclear, or null when it has none of its own and the session's rule applies; for clean the project-relative path deleted; for ask the ask's key; for ladder the result's project-relative path. For message, the message's id (bonsai.message/1). For bug, the bug's id (bonsai.bug/1). For task, the task's id (bonsai.task/1).",
       "examples": [
         "src/settings/theme.go",
         null

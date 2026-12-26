@@ -69,7 +69,7 @@
             ]
           },
           "task": {
-            "description": "The row's task, by one rule (contract §7.5): the task named by --task or the environment, if set; else the active task (contract §13) of the checkout or worktree it ran in; else none. As the recorder found it at the start.",
+            "description": "The row's task, by one rule (contract §7.5): the task named by --task or the environment, if set; else the active task (contract §13) of the checkout or worktree it ran in; else none. As the recorder found it at the start. A subagent run's (set 16) is the agent's own task (contract §13: the one its brief names), none when that is unclear, and the session's only when the agent has none of its own.",
             "examples": [
               "T-0901",
               "none"
