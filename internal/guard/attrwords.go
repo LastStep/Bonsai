@@ -406,10 +406,8 @@ func (s *shellRole) bonsaiOwn() []string {
 			s.own = appendNew(s.own, r)
 		}
 	}
-	for _, f := range Floor {
-		if f.Class == RuleBonsaiFiles || f.Glob == ".bonsai/lock.json" {
-			add(filepath.Join(s.rr.main, filepath.FromSlash(strings.TrimSuffix(f.Glob, "/"))))
-		}
+	for _, p := range bonsaiOwnIn(s.rr.main) {
+		add(p)
 	}
 	for _, forms := range s.rr.j.homes() {
 		for _, h := range forms {
@@ -417,6 +415,16 @@ func (s *shellRole) bonsaiOwn() []string {
 		}
 	}
 	return s.own
+}
+
+func bonsaiOwnIn(root string) []string {
+	var out []string
+	for _, f := range Floor {
+		if f.Class == RuleBonsaiFiles || f.Glob == ".bonsai/lock.json" {
+			out = append(out, filepath.Join(root, filepath.FromSlash(strings.TrimSuffix(f.Glob, "/"))))
+		}
+	}
+	return out
 }
 
 // attrReach judges a change of the permissions, owner, ACL or attributes of the path p, read in dir, against Bonsai's
@@ -433,7 +441,7 @@ func (s *shellRole) attrReach(dir, p, word string, glob bool, d shDialect) Decis
 	fold := caseInsensitive(s.rr.main)
 	for _, own := range s.bonsaiOwn() {
 		for _, f := range forms {
-			if !mayReach(f, own, glob, fold, d == shBash) {
+			if !mayReach(f, own, true, glob, fold, d == shBash) {
 				continue
 			}
 			dec := deny(RuleBonsaiFiles, fmt.Sprintf("%s refused: %s changes the permissions, owner, ACL or attributes of %s, "+
@@ -448,33 +456,44 @@ func (s *shellRole) attrReach(dir, p, word string, glob bool, d shDialect) Decis
 	return allow(RuleShell, "")
 }
 
-// mayReach reports whether a path (a glob with glob set) is, holds or lies in the folder own: each of the segments the
-// two share matched, a glob's by path.Match (a pattern that does not read matches: fail closed), letter case folded
-// with fold, and with dots a bash glob's * or ? never stands for a leading dot. A root folder (/, C:/) holds every
+// mayReach reports whether a path (a glob with glob set) is or lies in the folder own or, with tree, holds it: each of
+// the segments the two share matched, a glob's by path.Match (a pattern that does not read matches: fail closed; ** is
+// any number of folders, as zsh reads it, and bash with globstar), letter case folded with fold, and with dots a bash glob's * or ? never stands for a leading dot. A root folder (/, C:/) holds every
 // path under it: its one slash is dropped before the split, which would read it as two empty segments (VG's third
 // check: chmod -R a-w / and icacls C:/ /deny ... passed).
-func mayReach(p, own string, glob, fold, dots bool) bool {
+func mayReach(p, own string, tree, glob, fold, dots bool) bool {
 	split := func(f string) []string {
 		return strings.Split(strings.TrimSuffix(filepath.ToSlash(filepath.Clean(f)), "/"), "/")
 	}
-	ps, owns := split(p), split(own)
-	for i := 0; i < len(ps) && i < len(owns); i++ {
-		a, b := ps[i], owns[i]
-		if fold {
-			a, b = strings.ToLower(a), strings.ToLower(b)
-		}
-		if !glob || !strings.ContainsAny(a, "*?[") {
-			if a != b {
-				return false
-			}
-			continue
-		}
-		if dots && strings.HasPrefix(b, ".") && !strings.HasPrefix(a, ".") {
-			return false
-		}
-		if ok, err := path.Match(a, b); err == nil && !ok {
-			return false
-		}
+	if fold {
+		p, own = strings.ToLower(p), strings.ToLower(own)
 	}
-	return true
+	var walk func(ps, owns []string) bool
+	walk = func(ps, owns []string) bool {
+		switch {
+		case len(owns) == 0:
+			return true
+		case len(ps) == 0:
+			return tree
+		case glob && ps[0] == "**":
+			return walk(ps[1:], owns) || !(dots && strings.HasPrefix(owns[0], ".")) && walk(ps, owns[1:])
+		}
+		return segMayBe(ps[0], owns[0], glob, dots) && walk(ps[1:], owns[1:])
+	}
+	return walk(split(p), split(own))
+}
+
+func segMayBe(a, name string, glob, dots bool) bool {
+	extglob := strings.Contains(a, "(")
+	if !glob || !extglob && !strings.ContainsAny(a, "*?[") {
+		return a == name
+	}
+	if dots && strings.HasPrefix(name, ".") && !strings.HasPrefix(a, ".") {
+		return false
+	}
+	if extglob || strings.Contains(a, "[[") || strings.Contains(a, "[![") || strings.Contains(a, "[^[") {
+		return true // @(x|y) and [[:alpha:]], which path.Match reads as other patterns
+	}
+	ok, err := path.Match(strings.ReplaceAll(a, "[!", "[^"), name)
+	return err != nil || ok
 }

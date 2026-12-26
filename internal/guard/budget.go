@@ -234,8 +234,7 @@ const (
 	tieByRead  = "this agent's read of it"
 )
 
-// judgeBrief says why a brief is not sound for the agent (this file's comment), "" when it is: tied is the brief it
-// has tied now, nil to judge it as a first tie. The brief is given wherever it reads, sound or not.
+// The brief is given wherever it reads, sound or not: a report among the messages named is passed over by its kind.
 func (rr *roleRun) judgeBrief(w *who, id string, tied *agents.Event) (*brief, string) {
 	if w.h.Role == "" || w.h.SessRole {
 		return nil, "an agent of a type no pack declares has no address, so no brief is to it"
@@ -288,9 +287,6 @@ func (rr *roleRun) judgeBrief(w *who, id string, tied *agents.Event) (*brief, st
 	return b, ""
 }
 
-// tie ties a brief to the agent if it is sound (judgeBrief) and fits its own task (laterTie); true when it is tied to
-// it (now, or already). by says how it was named, offer the SendMessage's for tieByOffer. A brief that ties nothing is
-// noted (brief-not-tied).
 func (rr *roleRun) tie(w *who, id, by string, offer *agents.Event) bool {
 	in := rr.in
 	not := func(why string) bool {

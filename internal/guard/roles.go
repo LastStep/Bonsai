@@ -104,7 +104,7 @@ var briefPattern = sync.OnceValue(func() *regexp.Regexp {
 	return regexp.MustCompile(`M-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}`)
 })
 
-// briefIDs gives the message ids a text names, in order, each once, at most eight; more reports any left out.
+// Eight at most: the first call reads each one's file, inside the guard's time.
 func briefIDs(text string) (ids []string, more bool) {
 	for _, id := range briefPattern().FindAllString(text, -1) {
 		switch {
@@ -849,7 +849,6 @@ func redactTo(to string) string {
 	return oneLine(to)
 }
 
-// callerIDs gives the calling agent's id, "" for the person's session, and the name a link or a spawn record gives it.
 func (rr *roleRun) callerIDs(w *who) (caller, parent string) {
 	switch {
 	case w.h.SessRole:

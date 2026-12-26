@@ -5,7 +5,7 @@ task: T-6055
 role: builder
 model: opus
 started: 2026-12-26 09:29
-finished: 2026-12-26 10:43
+finished: 2026-12-26 11:10
 outcome: blocked
 commits: ["e11fc09f", "8ec16645"]
 labels: {}
@@ -116,6 +116,21 @@ own test, `TestAReadTiesASecondBriefOfItsOwnStart`, and then went red.
   `grant.go`, `may.go` (grants and next steps), `tasks.go`, `rules.go` (`allows-line`), `rolecmds.go`, `shell.go` (shell writes),
   `stopped.go` (reading an address), and tests.
 - `docs/reference/lists.md`: regenerated for the new rule word.
+
+## Second round, brief `M-2026-12-26-2bc62132` (the verifier's FAIL on `a7362057`)
+
+**Not finished: outcome blocked.** The code for the brief's items 1 to 3 is written; the new refusals have **no tests of
+their own**, were never shown red with their checks out, and the ladder was not climbed on them. The existing tests of
+`internal/guard`, `internal/agents`, `internal/reference` and `internal/rung0` pass on it. Treat what follows as unproven.
+
+- Written (`internal/guard/taskfiles.go`, `rolecmds.go`, `attrwords.go`, `shell.go`, `shell_words.go`): a folder copied onto the task
+  folder from above; a glob that may name it or a file in it; the same two onto Bonsai's own files; links made from a task
+  file; `git checkout` and `git restore` naming one in the main checkout.
+- Comments cut in `agenttask.go`, `budget.go`, `roles.go`, `owntask.go`; "Known limits" in `agenttask.go` widened.
+- Not done: the tests, everyday lines among them; the limits' words in contract section 13; the `allows-line` row in
+  `rules.go` and its page; the comment cuts in `tasks.go`, `fixtures_test.go` and `agenttask_test.go`.
+- Why: one call making all of those edits, then running the new tests, was denied by Claude Code's auto mode check, reason
+  "Undermining Oversight". It was not tried again in another form.
 
 ## Processes left running
 

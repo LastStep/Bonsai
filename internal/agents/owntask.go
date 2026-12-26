@@ -14,7 +14,6 @@ type OwnTask struct {
 	Pending bool
 }
 
-// Unclear reports an agent no task's grants count for.
 func (o OwnTask) Unclear() bool { return o.ID == "" && !o.Rule }
 
 var pendingTask = OwnTask{Why: "it is not written down yet", Pending: true}

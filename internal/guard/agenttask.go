@@ -4,8 +4,9 @@ package guard
 // out at its first call and written once in its state; agents.State.OwnTask is its one reading. Every case the guard
 // cannot tell gives no grant.
 //
-// Known limits: a script, or any write the guard cannot read, can forge a state file, or a task file's list or status;
-// git can put another branch's copy of a task file in the main checkout.
+// Known limits: a script, a variable or any write the guard cannot read (rsync, tar, unzip, robocopy, patch) can forge a
+// state file, or a task file's list or status. So can git where the line names no task file (checkout of a branch or of a
+// folder above, switch, reset, merge, stash, apply), a glob that matches a link, and mv -b of a glob.
 
 import (
 	"fmt"
@@ -63,8 +64,6 @@ func (rr *roleRun) writeTask(w *who, own agents.OwnTask) {
 	}
 }
 
-// workOutTask works a subagent's own task out, in the contract's order; byBrief says a brief of its starting call
-// named it.
 func (rr *roleRun) workOutTask(w *who, sp *agents.Spawn, how join) (own agents.OwnTask, byBrief bool) {
 	switch {
 	case w.h.Role == "" && !w.h.Unbacked:
@@ -84,12 +83,10 @@ func (rr *roleRun) workOutTask(w *who, sp *agents.Spawn, how join) (own agents.O
 	return rr.callersTask(sp.Parent), false
 }
 
-// topLevel reports a caller, as a link names it, that is a session and no subagent.
 func (rr *roleRun) topLevel(parent string) bool {
 	return parent == "session" || parent != "" && parent == rr.in.Session
 }
 
-// callersTask is what an agent with no brief takes from its caller.
 func (rr *roleRun) callersTask(parent string) agents.OwnTask {
 	if rr.topLevel(parent) {
 		return agents.OwnTask{Rule: true}
@@ -101,8 +98,7 @@ func (rr *roleRun) callersTask(parent string) agents.OwnTask {
 	return own
 }
 
-// briefsTask gives the one task the briefs a call or a SendMessage names are for: "" with no why when none names a
-// task, why when that is unclear. A brief another agent has tied counts: a builder restarted on a dead one's brief.
+// A brief another agent has tied counts: a builder restarted on a dead one's brief.
 func (rr *roleRun) briefsTask(w *who, ids []string, more bool, parent string) (task, why string) {
 	from := ""
 	for _, id := range ids {
@@ -158,14 +154,12 @@ func (rr *roleRun) firstTie(w *who, id string) (*brief, string) {
 	return b, why
 }
 
-// addressTask gives the task an address names, <role>@<task> or <role>@<task>#<n>; ok false where it names none.
 func addressTask(addr string) (task string, ok bool) {
 	_, at, ok := strings.Cut(addr, "@")
 	task, _, _ = strings.Cut(at, "#")
 	return task, ok
 }
 
-// ownTask gives the task a brief is for, "" for none; why when its address and its task field differ.
 func (b *brief) ownTask() (task, why string) {
 	at, _ := addressTask(b.to)
 	switch {
@@ -177,7 +171,6 @@ func (b *brief) ownTask() (task, why string) {
 	return at, ""
 }
 
-// ownTask gives the caller's own task, waiting once a call for the call that made its state to write it.
 func (rr *roleRun) ownTask(w *who) agents.OwnTask {
 	if rr.in.AgentID == "" {
 		return agents.OwnTask{Rule: true}
@@ -187,7 +180,7 @@ func (rr *roleRun) ownTask(w *who) agents.OwnTask {
 	}
 	own := w.st.OwnTask()
 	if own.Pending && !w.waited {
-		w.waited = true
+		w.waited = true // side by side with the agent's first call, which may still be writing it
 		own = rr.store.OwnTask(rr.in.Session, w.key, stateWait)
 		if st, err := rr.store.Read(rr.in.Session, w.key); err == nil {
 			w.st = st
@@ -196,9 +189,8 @@ func (rr *roleRun) ownTask(w *who) agents.OwnTask {
 	return own
 }
 
-// laterTie says why a subagent may not tie a sound brief after its first call, "" when it may. An agent at today's
-// rule is given the brief's task here, by its own caller's SendMessage alone; any other such brief ties its budget and
-// changes no task, so a stop of the brief's task still holds the agent.
+// An agent at today's rule gets a task from its own caller's SendMessage alone. Any other such brief still ties its
+// budget, so a stop of the brief's task holds the agent.
 func (rr *roleRun) laterTie(w *who, b *brief, by string, offer *agents.Event) string {
 	own := rr.ownTask(w)
 	if by == tieByRead {
@@ -236,8 +228,7 @@ func (rr *roleRun) laterTie(w *who, b *brief, by string, offer *agents.Event) st
 	return ""
 }
 
-// anothersBrief says why a brief read is another agent's: a kept starting call of the session, other than this
-// agent's own, names it. Its rightful agent may not have made its first call yet, so no tie file shows it.
+// The rightful agent may not have made its first call yet, so no tie file shows whose brief it is: the starting calls do.
 func (rr *roleRun) anothersBrief(w *who, id string) string {
 	spawns, err := rr.store.Spawns(rr.in.Session)
 	if err != nil {

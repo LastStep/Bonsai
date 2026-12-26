@@ -1668,6 +1668,8 @@ func (r *delRun) git(x delExec) (delExec, []delAct) {
 	gitOps := func(ws []shWord) []delOp { return delOps(ws, x.d, false, true) }
 	dry := func(g delGot) bool { return g.has("n", "dry-run") && !g.has("no-dry-run") }
 	switch words[i].text {
+	case "checkout", "restore":
+		r.gitBack(x, words[i].text, args)
 	case "rm":
 		g := delParse(args, delOpt{short: "fnrq", long: []string{"force", "dry-run", "no-dry-run", "cached",
 			"ignore-unmatch", "sparse", "quiet", "pathspec-file-nul"}, longVal: []string{"pathspec-from-file"}, permute: true})

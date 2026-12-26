@@ -348,7 +348,7 @@ var (
 		switches: []string{"container", "force", "recurse", "passthru", "whatif", "confirm", "verbose", "debug"},
 		aliases:  map[string]string{"pspath": "literalpath", "lp": "literalpath", "wi": "whatif", "cf": "confirm"}, positional: []string{"path", "destination"}}
 	psNewItem = delPSCmdlet{params: []string{"path", "name", "itemtype", "value", "force", "credential", "whatif", "confirm"},
-		switches: []string{"force", "whatif", "confirm", "verbose", "debug"}, aliases: map[string]string{"type": "itemtype", "wi": "whatif", "cf": "confirm"},
+		switches: []string{"force", "whatif", "confirm", "verbose", "debug"}, aliases: map[string]string{"type": "itemtype", "target": "value", "wi": "whatif", "cf": "confirm"},
 		positional: []string{"path"}}
 	psItem = delPSCmdlet{params: []string{"path", "literalpath", "value", "filter", "include", "exclude", "force", "passthru",
 		"credential", "stream", "whatif", "confirm"}, switches: []string{"force", "passthru", "whatif", "confirm", "verbose", "debug"},
@@ -379,9 +379,20 @@ type writeTarget struct {
 	srcs     []delOp
 	destDir  bool
 	word     string // the write word, as a refusal names it
-	holds    bool   // the path is taken away with all it holds (rm, mv's source)
+	tree     bool   // it brings, or takes away, folders with all they hold: a path above a file counts as that file
+	copies   bool   // a source that is a folder brings all it holds (tree)
+	parents  bool   // cp --parents: each source lands under its whole path
+	moved    bool   // a delete's or a move's path (shell.go's judge)
+	link     bool   // what a link is made to (linkSources)
 	taskOnly bool   // judged as a task file alone: the delete check has judged the rest
 	attr     bool   // a change of its permissions, owner, ACL or attributes (attrwords.go): judged by what it reaches too
+}
+
+func (t writeTarget) does() string {
+	if t.link {
+		return "makes a link to"
+	}
+	return "writes"
 }
 
 // writeTargets gives the paths a write word writes (this file's comment), for a command whose program name and
@@ -402,10 +413,21 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 	}
 	copyLike := func(word string, o delOpt) []writeTarget {
 		g := delParse(words, o)
+		as := writeTarget{word: word, copies: word != "ln", parents: word == "cp" && g.has("parents"),
+			tree: word == "cp" && g.has("r", "R", "a", "recursive", "archive")}
+		links := func(srcs, dests []delOp) []writeTarget {
+			symbolic := g.has("s", "symbolic", "symbolic-link")
+			if word != "ln" && !symbolic && !g.has("l", "link") {
+				return nil
+			}
+			return linkSources(word, srcs, dests, !symbolic, as.tree)
+		}
 		if t := g.val("t", "target-directory"); len(t) > 0 {
-			var out []writeTarget
+			out := links(ops(g.ops), ops(t))
 			for _, op := range ops(t) {
-				out = append(out, writeTarget{op: op, srcs: ops(g.ops), destDir: true, word: word})
+				to := as
+				to.op, to.srcs, to.destDir = op, ops(g.ops), true
+				out = append(out, to)
 			}
 			return out
 		}
@@ -414,16 +436,43 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 				// ln with one operand makes the link in the current folder, under the target's name.
 				src := ops(g.ops)
 				if len(src) == 1 {
+					out := links(ops(g.ops), nil)
 					src[0].text = path.Base(strings.ReplaceAll(src[0].text, `\`, "/"))
-					return []writeTarget{{op: src[0], word: word}}
+					return append(out, writeTarget{op: src[0], word: word})
 				}
 			}
 			return nil
 		}
 		dest := ops(g.ops[len(g.ops)-1:])
-		var out []writeTarget
+		srcs := ops(g.ops[:len(g.ops)-1])
+		out := links(srcs, dest)
 		for _, op := range dest {
-			out = append(out, writeTarget{op: op, srcs: ops(g.ops[:len(g.ops)-1]), destDir: !g.has("T", "no-target-directory"), word: word})
+			to := as
+			to.op, to.srcs, to.destDir = op, srcs, !g.has("T", "no-target-directory")
+			out = append(out, to)
+		}
+		return out
+	}
+	cmdCopy := func() []writeTarget {
+		var ws []shWord
+		tree := false
+		for _, w := range words {
+			if opt, _, _ := strings.Cut(strings.ToLower(w.text), ":"); strings.HasPrefix(opt, "/") && !strings.ContainsAny(opt[1:], `/\`) {
+				tree = tree || opt == "/s" || opt == "/e"
+				continue
+			}
+			ws = append(ws, w)
+		}
+		if len(ws) < 2 {
+			return nil
+		}
+		var out []writeTarget
+		srcs := ops(ws[:len(ws)-1])
+		for _, op := range ops(ws[len(ws)-1:]) {
+			out = append(out, writeTarget{op: op, srcs: srcs, destDir: true, word: name})
+			if name == "xcopy" { // it puts what a folder holds straight into the destination
+				out = append(out, writeTarget{op: op, srcs: srcs, copies: true, tree: tree, word: name})
+			}
 		}
 		return out
 	}
@@ -444,7 +493,7 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 			var out []writeTarget
 			srcs := delPSOps(b)
 			for _, op := range ops(b.vals["destination"]) {
-				out = append(out, writeTarget{op: op, srcs: srcs, destDir: true, word: "Copy-Item"})
+				out = append(out, writeTarget{op: op, srcs: srcs, destDir: true, copies: true, tree: b.on["recurse"], word: "Copy-Item"})
 			}
 			return out
 		case "new-item", "ni":
@@ -465,6 +514,11 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 			if len(b.vals["path"]) == 0 {
 				out = append(out, one("New-Item", b.vals["name"])...)
 			}
+			for _, w := range b.vals["itemtype"] {
+				if kind := strings.ToLower(w.text); listHas([]string{"hardlink", "symboliclink", "junction"}, kind) {
+					out = append(out, linkSources("New-Item", ops(b.vals["value"]), ops(b.vals["path"]), kind == "hardlink", false)...)
+				}
+			}
 			return out
 		case "clear-content", "clc", "set-item", "si", "clear-item", "cli":
 			b := delPSBind(words, psItem)
@@ -483,22 +537,25 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 	case d == shCmd && !native:
 		switch name {
 		case "copy", "xcopy":
+			return cmdCopy()
+		case "mklink":
 			var ws []shWord
+			hard := false
 			for _, w := range words {
-				if !strings.HasPrefix(w.text, "/") {
-					ws = append(ws, w)
+				if opt := strings.ToLower(w.text); listHas([]string{"/d", "/h", "/j"}, opt) {
+					hard = hard || opt == "/h"
+					continue
 				}
+				ws = append(ws, w)
 			}
-			if len(ws) < 2 {
+			if len(ws) != 2 {
 				return nil
 			}
-			var out []writeTarget
-			for _, op := range ops(ws[len(ws)-1:]) {
-				out = append(out, writeTarget{op: op, srcs: ops(ws[:len(ws)-1]), destDir: true, word: name})
-			}
-			return out
+			return append(one("mklink", ws[:1]), linkSources("mklink", ops(ws[1:]), ops(ws[:1]), hard, false)...)
 		}
 		return nil
+	case d == shPower && name == "xcopy":
+		return cmdCopy()
 	}
 	switch name {
 	case "tee":
@@ -531,7 +588,7 @@ func writeTargets(name string, native bool, x delExec) []writeTarget {
 		return one("dd of=", outs)
 	case "cp":
 		return copyLike("cp", cpOpts)
-	case "ln":
+	case "ln", "link":
 		return copyLike("ln", lnOpts)
 	case "sed":
 		g := delParse(words, sedOpts)
@@ -691,64 +748,10 @@ func (s *shellRole) mayWrite(dir, p, word string, role, attr, lost bool) Decisio
 	return allow(RuleShell, "")
 }
 
-// taskWrite refuses an agent's shell write onto a file in the task folder of any checkout of the session's project
-// (allows-line), and onto the folder itself, since cp and mv put files there under names the line may not give. holds
-// is for a path taken away with all it holds: a folder above the task folder counts too. mayWrite has answered for a
-// path whose forms do not read.
-func (s *shellRole) taskWrite(dir, p, word string, holds bool) Decision {
-	j := s.rr.j
-	forms, err := pathForms(dir, dir, p)
-	if err != nil {
-		return allow(RuleShell, "")
-	}
-	for _, abs := range forms {
-		if devicePath(abs) || adminShare(abs) != "" {
-			continue
-		}
-		for _, proj := range j.chain(abs) {
-			if !j.sameProject(proj, j.session) && (proj.id() == "" || proj.id() != j.session.id()) {
-				continue
-			}
-			rel, ok := relTo(proj.root, abs)
-			if !ok {
-				continue
-			}
-			rel = strings.ToLower(rel) // stricter where names keep their case: only another folder's twin is refused too
-			for _, p := range []*linkedProject{proj, j.session} {
-				folder := strings.ToLower(docPlace(j.listsOf(p).cfg, "task"))
-				if folder == "" || rel != folder && !strings.HasPrefix(rel, folder+"/") && !(holds && strings.HasPrefix(folder, rel+"/")) {
-					continue
-				}
-				d := deny(RuleAllowsLine, fmt.Sprintf("%s refused: %s writes %s, in the project's task folder, and no agent changes "+
-					"a task file by a shell line", s.rr.in.Tool, word, quote(rel, 120)), "move a task with bonsai task; "+
-					"change a task file's text with the file tools; "+allowsNext)
-				d.Target = target(j.session, []string{abs})
-				return d
-			}
-		}
-	}
-	return allow(RuleShell, "")
-}
-
 // writes judges the paths a write word writes, in each folder the command may run in: every path for Bonsai's own
 // files first, then every path for a role that changes nothing.
 func (r *delRun) writes(rs *shellRole, x delExec, ts []writeTarget) {
-	var all []writeTarget
-	for _, t := range ts {
-		all = append(all, t)
-		if !t.destDir {
-			continue
-		}
-		for _, src := range t.srcs {
-			base := delBase(src.text)
-			if base == "" || src.expand || src.glob {
-				continue
-			}
-			in := t
-			in.op.text = strings.TrimRight(t.op.text, `/\`) + "/" + base
-			all = append(all, in)
-		}
-	}
+	all := r.landings(x, ts)
 	for _, role := range []bool{false, true} {
 		for _, t := range all {
 			if r.writePath(rs, x, t, role); r.deny != nil {
@@ -786,14 +789,21 @@ func (r *delRun) writePath(rs *shellRole, x delExec, t writeTarget, role bool) {
 		// same judgement, its own words (mayWrite's lost).
 		lost := (x.dirs.unknown || op.away) && !delIsAbs(text)
 		for _, dir := range dirs {
-			if !t.taskOnly {
+			glob := op.glob && !op.literal
+			if !t.taskOnly && !(t.link && role) {
 				if d := rs.mayWrite(dir, text, word, role, t.attr, lost && !slices.Contains(x.dirs.known, dir)); !d.Allow {
 					r.refuse(d)
 					return
 				}
 			}
+			if (glob || t.tree) && !t.attr && !(t.link && t.taskOnly) && (!role || t.moved) {
+				if d := rs.ownReach(dir, text, t, glob, x.d == shBash); !d.Allow {
+					r.refuse(d)
+					return
+				}
+			}
 			if role && !t.attr {
-				if d := rs.taskWrite(dir, text, word, t.holds); !d.Allow {
+				if d := rs.taskWrite(dir, text, t, glob, x.d == shBash); !d.Allow {
 					r.refuse(d)
 					return
 				}
