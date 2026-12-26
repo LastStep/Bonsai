@@ -5,17 +5,8 @@ package workspace
 // gate, each doing its own thing with the answer (the guard honours grants only while the task reads running; rung 0
 // judges a named task at any status; the stop gate engages only for a named task).
 //
-// The steps, in this order (contract §13):
-//  0. A subagent's own task, as the guard fixed it from its brief: named, as step 1 has it. Unclear, there is none,
-//     whatever else is named or running and in any project: read as unnamed, it would get the running task's grants.
-//  1. Named. --task, or BONSAI_TASK when the environment counts (only for the session's own project, so a task named
-//     for one project never governs another), or an agent's own, which counts as the environment does. If two of them
-//     name a task and they differ, there is none. The named task is
-//     active if exactly one task file has its id and that file parses under its format; otherwise there is none, with
-//     the reason, and a named task that is missing never falls through to step 2.
-//  2. Running. Else the single task whose status is running.
-//  3. None. Else none: no task running, two or more running, or a task file that does not parse (that file could be
-//     the running one).
+// The steps are contract §13's, in its order. With nothing named, a task file that does not parse makes the answer none,
+// whatever else reads running: that file could be the running one.
 //
 // Tasks are read from the main checkout's task folder (bonsai.yaml's documents.task), never a worktree's own copies.
 // Format-0 and format-1 tasks count alike (format.ReadTask reads both). A task file is one at the folder's top level
@@ -96,7 +87,8 @@ type ActiveInput struct {
 	EnvCounts bool   // this project is the session's own: only then do Env and Agent count (contract §13)
 
 	Agent        string // the calling subagent's own task, "" for none of its own (then the other fields decide)
-	AgentUnclear string // why that task cannot be told, "" when it can: a caller that cannot tell always says why here
+	AgentUnclear bool
+	AgentWhy     string // why it is unclear, for a person; "" where that is not known
 }
 
 // ActiveTask is the answer: the active task and how it was found, or none and why.
@@ -131,8 +123,9 @@ func taskID() *regexp.Regexp {
 // Active finds the active task (contract §13). Its error is a task folder or file that cannot be read at all (not
 // one that does not parse, which is an answer: none): a caller fails closed on it.
 func Active(in ActiveInput) (ActiveTask, error) {
-	if in.AgentUnclear != "" {
-		return ActiveTask{Why: ReasonAgentUnclear, Detail: in.AgentUnclear}, nil
+	// Read as an agent with no task of its own, an unclear one would get the running task's grants.
+	if in.AgentUnclear {
+		return ActiveTask{Why: ReasonAgentUnclear, Detail: in.AgentWhy}, nil
 	}
 	env, agent := "", ""
 	if in.EnvCounts {

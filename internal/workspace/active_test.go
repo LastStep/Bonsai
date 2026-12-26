@@ -96,8 +96,6 @@ func TestActiveTaskFixtures(t *testing.T) {
 	}
 }
 
-// buildFixture copies a fixture's folder to dir and builds the checkouts its case.json lays out; it gives the case, the
-// checkout and the session it names, and that checkout's settings. add names other fixtures' files the copy holds too.
 func buildFixture(t *testing.T, name, dir string, add ...string) (c schema.Object, checkout, session *Checkout, cfg *Config) {
 	t.Helper()
 	c = readJSON(t, filepath.Join(fixtures, name, "case.json"))
@@ -187,14 +185,14 @@ func TestActiveTaskAgentFixtures(t *testing.T) {
 			in := ActiveInput{Main: checkout.Main, TaskDir: cfg.Full.Documents.Task, Task: text(task), Env: text(env),
 				EnvCounts: samePlace(checkout.Main, session.Main), Agent: text(agent)}
 			if unclear, _ := c.Get("unclear"); unclear == true {
-				in.AgentUnclear = "its briefs name T-0901 and T-0902"
+				in.AgentUnclear, in.AgentWhy = true, "its briefs name T-0901 and T-0902"
 			}
 			got, err := Active(in)
 			if err != nil {
 				t.Fatal(err)
 			}
 			checkAnswer(t, got, c)
-			if in.AgentUnclear != "" && got.Sentence() != "no active task: this agent's own task is unclear (its briefs name T-0901 and T-0902)" {
+			if in.AgentUnclear && got.Sentence() != "no active task: this agent's own task is unclear (its briefs name T-0901 and T-0902)" {
 				t.Errorf("the sentence: %q", got.Sentence())
 			}
 			granted := ""
@@ -205,6 +203,24 @@ func TestActiveTaskAgentFixtures(t *testing.T) {
 				t.Errorf("the task whose grants would count is %q, want %v", granted, want)
 			}
 		})
+	}
+}
+
+func TestAnUnclearAgentGetsNoneWithNoReasonGiven(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "one")
+	testpack.Isolate(t, t.TempDir())
+	_, checkout, _, cfg := buildFixture(t, "one-running", dir)
+	for _, in := range []ActiveInput{
+		{AgentUnclear: true, EnvCounts: true},
+		{AgentUnclear: true},
+		{AgentUnclear: true, EnvCounts: true, Env: "T-0901"},
+		{AgentUnclear: true, EnvCounts: true, Agent: "T-0901"},
+	} {
+		in.Main, in.TaskDir = checkout.Main, cfg.Full.Documents.Task
+		if a, err := Active(in); err != nil || a.ID != "" || a.Why != ReasonAgentUnclear ||
+			a.Sentence() != "no active task: this agent's own task is unclear" {
+			t.Errorf("%+v: %v, id %q, %q", in, err, a.ID, a.Sentence())
+		}
 	}
 }
 

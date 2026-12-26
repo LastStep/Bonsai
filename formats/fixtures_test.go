@@ -257,7 +257,6 @@ func TestFixturesAndAnswers(t *testing.T) {
 	}
 }
 
-// checkAgentCases holds agents.json to README.md's table, and marks the reasons its answers give as used.
 func checkAgentCases(t *testing.T, folders map[string]schema.Object, reasons, used map[string]bool) {
 	t.Helper()
 	doc := mustObject(t, readJSON(t, fixturesDir+"/agents.json"), "agents.json")

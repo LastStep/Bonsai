@@ -1312,9 +1312,10 @@ directory, for the stop gate.
 **The definition.** Every reader takes these steps, in this order:
 0. **An agent's own task** (**Claude Code only**; added 26 Dec, plan P-T-6053, for a caller that is a subagent). A
    subagent shares its session's environment, so its task is worked out for it alone and fixed once ("An agent's own
-   task", below). Where one is fixed, it is a named task: step 1 judges it, and it never falls through to step 2. Where
-   it is **unclear**, there is none (`agent-unclear`), for every project and whatever else is named or running. Where
-   today's rule applies to the agent, steps 1 to 3 answer for it as they do for its session.
+   task", below). Where one is fixed, in the session's own project it is a named task: step 1 judges it, and it never
+   falls through to step 2. In another project it does not count, as the environment does not, so steps 2 and 3 answer
+   there. Where it is **unclear**, there is none (`agent-unclear`), for every project and whatever else is named or
+   running. Where today's rule applies to the agent, steps 1 to 3 answer for it as they do for its session.
 1. **Named.** The command was given a task (`--task`), or the environment names one (`BONSAI_TASK`; today
    `TRINETRA_TASK`). **The environment counts only for the session's own project** (the one holding its working
    directory), so a task named for one project never governs another. The named task is active if exactly one task
@@ -1347,8 +1348,9 @@ state, for the guard, the recorder and `bonsai agents` alike to read: a task's i
 
 **Fixed once.** No later brief moves an agent to another task, whether it is read or named in a `SendMessage`: a brief
 for another task is not tied. An agent at today's rule may be given a task once, by a brief its caller's `SendMessage`
-names (under point 3), never by one it reads. An agent never ties, by reading it, a brief that another agent's starting
-call in its session names. Until its task is written down, an agent is unclear: its refusal says to try the call again.
+names (under point 3), never by one it reads. No agent ties a brief by reading it before its own task is written down
+(a named session has none to write, and ties its brief by reading, as before), and none ever ties, by reading it, a
+brief that another agent's starting call in its session names. Until its task is written down, an agent is unclear: its refusal says to try the call again.
 An agent whose state had to be set aside is unclear too, unless the call that started it fixes the task again. An
 unclear agent keeps every right that needs no grant; the way out is a new brief to a new agent.
 
@@ -1531,7 +1533,7 @@ registration; the re-cut owns which paths the bridge serves and how it reaches t
 | Notes stay `## From the Desk`; a terminal answer is a record only | The studio may name the Desk (overrides vision §2.1's "never in a project file") |
 | Memory D: index and notes in the repo; the personal layer on the machine | Rohan, 7 Oct |
 | Bless by Bonsai's runner on a clean base branch, with the new-tests numbers; the floor raised on a tap | A.6 row 12; today's rule; Rohan, 7 Oct |
-| The active task: named (the environment only for its own project), else the one running, else none; read from main; grants only while running | T-0011; a guard never guesses |
+| The active task: a subagent's own, as its brief fixed it (none when unclear); named (the environment, and a subagent's own, only for the session's project), else the one running, else none; read from main; grants only while running | T-0011; a guard never guesses; a subagent's own task added 26 Dec, plan P-T-6053 |
 | The pause lifts when the formats land; slice 3 first; machine-side formats come with Bonsai | Rohan, 7 Oct; "double work" |
 | One bridge for the PC; machines later | Rohan, 7 Oct |
 | `bonsai update` as a grant needing a person (vision 2.2, 3.4) | Deferred to the Bonsai spec |
