@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.3.0] - not yet released
+## [1.3.0] - 2026-12-28
 
 > Several tasks run at once, each agent held to its own. Formats set 16 adds the active-task cases of an agent's own
 > task and changes what the log's and the sessions table's `task` mean for a subagent; every file written by 1.2.0 reads
@@ -48,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The shell rule stops mistakes, not an agent set on getting past it:** a script, an interpreter or a tool the guard
   does not read can still write a task file.
 - **Ladder climbs still go one at a time on a machine.** A second one waits, then says when to try again.
+
+### The way back
+With no agent running, leave at most one task `running`, install 1.2.0 again (`sh get-bonsai.sh 1.2.0`; on Windows
+`-Version 1.2.0` after `.\get-bonsai.ps1`), and set each project's packs back with `bonsai pack set`: base to 1.4.0, the
+workflow pack to 1.3.0. Under 1.2.0 two `running` tasks grant nothing again. It reads what 1.3.0 wrote: `status`,
+`check`, `agents` and `logs` were tried on a project 1.3.0 had worked in; working on in it with 1.2.0 was not.
 
 ## [1.2.0] - 2026-12-22
 
