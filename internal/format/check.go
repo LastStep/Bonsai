@@ -27,6 +27,11 @@ type Finding struct {
 	Extra   schema.Object `json:"-"`
 }
 
+// Every place that says several tasks are running says this after it. Where no linked pack declares a role, no agent has
+// a task of its own.
+const ManyRunning = "where a pack declares roles each agent is held to its own brief's task, and a session or an agent " +
+	"with no task of its own gets no grant"
+
 // CheckWords are the known words of a finding's and a warning's code: an open list whose one home is this table
 // (formats/README.md); bonsai check --schema bonsai.check prints it, and step 5.1.10's reference page lists it. One
 // word per thing check looks for (spec section 6, "bonsai check findings" and "Warnings"), each either a finding (it
@@ -113,7 +118,7 @@ var CheckWords = []Word{
 	{Word: "task-depends-missing", Kind: "finding", Who: "agent", Means: "a task's depends_on names a task that no file in the task folder holds"},
 	{Word: "task-depends-cycle", Kind: "finding", Who: "agent", Means: "tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one"},
 	{Word: "task-depends-cut", Kind: "warning", Who: "agent", Means: "a task's depends_on names a task that is cut"},
-	{Word: "tasks-running-many", Kind: "warning", Who: "agent", Means: "two or more tasks read running, so none is the active task where nothing names one: a session or an agent with no task of its own gets no grant (contract section 13)"},
+	{Word: "tasks-running-many", Kind: "warning", Who: "agent", Means: "two or more tasks read running, so none is the active task where nothing names one; " + ManyRunning + " (contract section 13)"},
 	{Word: "task-running-parked", Kind: "warning", Who: "agent", Means: "a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority"},
 }
 

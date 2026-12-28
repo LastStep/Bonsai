@@ -96,6 +96,9 @@ func BuildTasksTable(main, dir string) ([]byte, error) {
 		t.Active.ID = &id
 	} else {
 		why := strings.TrimPrefix(active.Sentence(), "no active task: ")
+		if active.Why == workspace.ReasonManyRunning {
+			why += "; " + format.ManyRunning
+		}
 		t.Active.Why = &why
 	}
 	return t.Encode()

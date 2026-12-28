@@ -88,7 +88,7 @@ func TestTasksTableIsByteStable(t *testing.T) {
 	}
 	// Two running tasks: none, and why.
 	writeFile(t, root, dir+"/T-0902-c.md", strings.Replace(f1Todo, "status: todo", "status: running", 1))
-	if b, _ = BuildTasksTable(root, dir); !strings.Contains(string(b), "Active task when none is named: none (two or more tasks read running (T-0901, T-0902))\n") {
+	if b, _ = BuildTasksTable(root, dir); !strings.Contains(string(b), "Active task when none is named: none (two or more tasks read running (T-0901, T-0902); "+format.ManyRunning+")\n") {
 		t.Errorf("two running:\n%s", b)
 	}
 	// BONSAI_TASK never changes the table.

@@ -661,3 +661,26 @@ func TestShownFinish(t *testing.T) {
 		}
 	}
 }
+
+func TestStartSaysWhoGetsWhatWithSeveralRunning(t *testing.T) {
+	_, root := project(t)
+	for _, id := range []string{"T-0901", "T-0902"} {
+		write(t, root, "work/tasks/"+id+"-x.md", "---\nformat: bonsai.task/1\nid: "+id+"\ntitle: Make it\nstatus: running\nlane: null\n"+
+			"done_when: []\ndepends_on: []\nblocked_by: null\ncreated: null\nstarted: null\nfinished: null\nlabels: {}\n---\n")
+	}
+	var out bytes.Buffer
+	Start(opts(root, `{"session_id":"s1","hook_event_name":"SessionStart","source":"startup"}`, nil), &out)
+	if want := "Active task: none: two or more tasks read running (T-0901, T-0902); " + format.ManyRunning + ".\n"; !strings.Contains(out.String(), want) {
+		t.Errorf("got\n%swant\n%s", out.String(), want)
+	}
+}
+
+// An agent the guard keeps no state for, as in a project whose packs declare no role, is recorded as before.
+func TestAnAgentWithNoStateKeepsTheEnvironmentsTask(t *testing.T) {
+	_, root := project(t)
+	Record(opts(root, subagentStop(root, "s1", "a1", ""), map[string]string{"BONSAI_TASK": "T-0901"}))
+	recs := records(t, root, "s1")
+	if len(recs) != 2 || s(recs[0].Task) != "T-0901" || recs[0].Target != nil || s(recs[1].Task) != "T-0901" {
+		t.Errorf("%+v", recs)
+	}
+}

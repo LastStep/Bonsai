@@ -176,7 +176,7 @@ func lineText(l *format.Line) string {
 			parts = append(parts, "ladder:"+*l.Ladder)
 		}
 	case l.Running != nil:
-		parts = append(parts, strconv.FormatInt(*l.Running, 10)+" running")
+		parts = append(parts, strconv.FormatInt(*l.Running, 10)+" running (each agent by its brief)")
 	default:
 		parts = append(parts, "no task")
 	}

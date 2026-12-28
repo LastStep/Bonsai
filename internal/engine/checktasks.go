@@ -12,7 +12,7 @@ package engine
 //   - task-depends-cycle: tasks depending on each other in a circle, each circle a depth-first walk meets once (every
 //     group of tasks that circle each other gives at least one);
 //   - tasks-running-many (a warning): two or more tasks read running (format 0 counted too, as the active task's
-//     reading counts them: contract §13), so none is the active task;
+//     reading counts them: contract §13), so none is active where nothing names one;
 //   - task-running-parked (a warning): a task reads running while its bonsai.priority is parked, only where a label
 //     set in force defines bonsai.priority.
 //
@@ -161,8 +161,8 @@ func (r *CheckResult) checkTasks() {
 	r.checkCycles(docs, byID)
 	if len(running) > 1 {
 		r.add("tasks-running-many", "", "", strconv.Itoa(len(running))+" tasks read running ("+strings.Join(running, ", ")+
-			"): with two or more, Bonsai counts none as the active task (contract section 13), so none's bonsai.allows grants anything",
-			"move every task but the one being worked on out of running")
+			"), so none is active where nothing names one (contract section 13): "+format.ManyRunning,
+			"give each running task its own brief, agent and branch, and move one nobody works on out of running")
 	}
 	if r.history {
 		r.checkTaskHistory(docs)

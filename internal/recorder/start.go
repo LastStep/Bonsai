@@ -108,12 +108,14 @@ func openingContext(cfg *workspace.Config, local workspace.Local, act *active, m
 	switch {
 	case err != nil:
 		add("Active task: none (the task folder cannot be read: %s).", err.Error())
+	case a.Why == workspace.ReasonManyRunning:
+		add("Active task: none: %s; %s.", strings.TrimPrefix(a.Sentence(), "no active task: "), format.ManyRunning)
 	case a.ID == "":
 		add("Active task: none: %s.", strings.TrimPrefix(a.Sentence(), "no active task: "))
 	default:
 		t := a.Task
 		add("Active task: %s %s (%s), status %s, lane %s, branch %s.", a.ID, strconv.Quote(t.Title), a.File, t.Status,
-			orNone(str(t.Lane)), orNone(taskBranch(t)))
+			orNone(str(t.Lane)), orNone(TaskBranch(t)))
 		add("Its grants (bonsai.allows): %s.", taskAllows(t))
 		add("Its last ladder result: %s.", lastLadder(local, a.ID))
 	}
@@ -146,8 +148,8 @@ func orNone(s string) string {
 	return s
 }
 
-// taskBranch is the task's bonsai.branch label (contract §4), or its format-0 worktree field.
-func taskBranch(t *format.Task) string {
+// TaskBranch is the task's bonsai.branch label (contract §4), or its format-0 worktree field.
+func TaskBranch(t *format.Task) string {
 	if v, ok := t.Labels.Get("bonsai.branch"); ok {
 		s, _ := v.(string)
 		return s

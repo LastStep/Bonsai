@@ -280,7 +280,7 @@ error words.
 | `task-depends-missing` | finding | agent | - | a task's depends_on names a task that no file in the task folder holds |
 | `task-depends-cycle` | finding | agent | - | tasks depend on each other in a circle through depends_on (a task naming itself among them), so none of them can be done first; each finding names one circle, and every group of tasks that circle each other has at least one |
 | `task-depends-cut` | warning | agent | - | a task's depends_on names a task that is cut |
-| `tasks-running-many` | warning | agent | - | two or more tasks read running, so none is the active task where nothing names one: a session or an agent with no task of its own gets no grant (contract section 13) |
+| `tasks-running-many` | warning | agent | - | two or more tasks read running, so none is the active task where nothing names one; where a pack declares roles each agent is held to its own brief's task, and a session or an agent with no task of its own gets no grant (contract section 13) |
 | `task-running-parked` | warning | agent | - | a task reads running while its bonsai.priority is parked; judged only where a label set in force defines bonsai.priority |
 
 ## Check words about the ladder's shape

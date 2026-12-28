@@ -174,7 +174,7 @@ func TestStatusLineParts(t *testing.T) {
 	// Two running and none named: the count, never "no task".
 	t.Setenv("BONSAI_TASK", "")
 	c.lineTask("T-0904", "running", "Other")
-	if got := statusLineOf(t, c); !strings.HasPrefix(got, "2 running verify:2") {
+	if got := statusLineOf(t, c); !strings.HasPrefix(got, "2 running (each agent by its brief) verify:2") {
 		t.Errorf("two running: %q", got)
 	}
 	// Only the --json document carries the parts as fields.

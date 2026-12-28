@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LastStep/Bonsai/internal/format"
 	"github.com/LastStep/Bonsai/internal/schema"
 	"github.com/LastStep/Bonsai/internal/testpack"
 )
@@ -282,6 +283,19 @@ func TestTaskCheckWords(t *testing.T) {
 	c.task("T-0906", "running", "", "\n  bonsai.priority: parked")
 	if _, w := c.checkWords(); len(with(w, "task-running-parked")) != 0 {
 		t.Errorf("parked judged with no bonsai.priority in force: %v", w)
+	}
+}
+
+func TestSeveralRunningIsAWarningSayingWhoGetsWhat(t *testing.T) {
+	c := newCLI(t)
+	c.link()
+	c.taskWith("T-0901", "running", map[string]string{"started": "2026-12-20"})
+	c.taskWith("T-0902", "running", map[string]string{"started": "2026-12-20"})
+	f, w := c.checkWords()
+	got := with(w, "tasks-running-many")
+	if len(with(f, "tasks-running-many")) != 0 || len(got) != 1 || !strings.Contains(got[0], "2 tasks read running (T-0901, T-0902)") ||
+		!strings.Contains(got[0], format.ManyRunning) {
+		t.Errorf("findings %v, warnings %v", f, w)
 	}
 }
 
