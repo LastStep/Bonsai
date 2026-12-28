@@ -94,8 +94,8 @@ func (j *judge) taskLines(c change, x judged) (Decision, bool) {
 	return j.allowsLine(c, x, before, after)
 }
 
-// personsCall reports a call by the person's own session. Rung 0's judge has no caller, and an environment that names
-// nothing, so its finished work reads as one and allows-line never meets it.
+// Rung 0's judge has no caller, and an environment that names nothing, so its finished work reads as the person's call
+// and allows-line never meets it.
 func (j *judge) personsCall() bool {
 	if j.role != nil && j.role.caller != nil {
 		return j.role.caller.h.SessRole

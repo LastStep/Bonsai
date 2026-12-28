@@ -91,12 +91,12 @@ func (c *crew) brief(to string) string {
 	return c.message("brief", "orchestrator", to, task, true)
 }
 
-// call is a call by the agent id ("" for the person's session) of the type typ.
+// An empty id is the person's session.
 func (c *crew) call(id, typ, tool string, input schema.Object) string {
 	return hookCall{session: sessA, agentID: id, agentType: typ, tool: tool, transcript: c.transcript(), input: input}.payload(c.dir)
 }
 
-// spawn is caller's Agent call for an agent, with its meta file; the agent makes no call yet.
+// The agent makes no call yet, so its state is not made.
 func (c *crew) spawn(caller, callerType, id, typ, prompt string) {
 	c.t.Helper()
 	use := "toolu_01" + strings.ToUpper(id)

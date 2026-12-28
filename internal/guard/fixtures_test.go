@@ -126,7 +126,7 @@ func TestTheGuardFixtures(t *testing.T) {
 	}
 }
 
-// agentCase is one case of agents.json (formats/README.md).
+// Its fields are documented in formats/README.md, agents.json.
 type agentCase struct {
 	Case    string   `json:"case"`
 	Folder  string   `json:"folder"`
@@ -169,7 +169,6 @@ func guardFixture(t *testing.T, name, mode string, grants *string) {
 	runFixture(t, name, mode, grants, nil)
 }
 
-// runFixture builds a folder's case and probes it, as a lead of the case's own task where agent is given.
 func runFixture(t *testing.T, name, mode string, grants *string, agent *agentCase) {
 	raw, err := os.ReadFile(filepath.Join(fixtureDir, name, "case.json"))
 	if err != nil {
@@ -285,7 +284,6 @@ func runFixture(t *testing.T, name, mode string, grants *string, agent *agentCas
 	}
 }
 
-// startFixtureAgent starts a lead on the case's brief and gives its calls.
 func startFixtureAgent(t *testing.T, main, session string, a *agentCase, kv []string) func(string, schema.Object) string {
 	t.Helper()
 	const id, brief, use = "fxa1", "M-2026-10-15-000000f1", "toolu_01FX"
