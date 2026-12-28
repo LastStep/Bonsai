@@ -576,3 +576,134 @@ func TestARewriteDuringAStopIsCaught(t *testing.T) {
 		}
 	}
 }
+
+// Two builders on one brief: the first holds its tie, and the second, restarted on it, is held by its own task.
+func TestStoppedTaskHoldsARestartedBuilder(t *testing.T) {
+	for _, second := range []bool{false, true} {
+		for _, firstCall := range []bool{false, true} {
+			c := newCrew(t, "running", "running")
+			call := func(id string) string {
+				if second {
+					return c.call(id, leadType, "Read", readOf(c.dir, "free.txt"))
+				}
+				return c.call(id, leadType, "Bash", bash("echo hi"))
+			}
+			at := func(p string) (int, string) { return runAt(t, c.dir, p, testNow, second) }
+			brief := c.brief("lead@T-0001")
+			c.spawn("", "", "b1", leadType, "Your brief is "+brief+".")
+			if code, s := at(call("b1")); code != 0 {
+				t.Fatalf("%s", s)
+			}
+			c.spawn("", "", "b2", leadType, "Your brief is "+brief+".")
+			c.spawn("", "", "b3", leadType, "Your brief is "+c.brief("lead@T-0002")+".")
+			c.spawn("", "", "b4", leadType, "go")
+			if !firstCall {
+				if code, s := at(call("b2")); code != 0 {
+					t.Fatalf("%s", s)
+				}
+			}
+			stopNote(t, c.dir, stops.Task, "T-0002", stopWords)
+			if code, s := at(call("b1")); code != 0 {
+				t.Errorf("another task's stop: %s", s)
+			}
+			lift(t, c.dir, stops.Task, "T-0002")
+			stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
+			code, s := at(call("b2"))
+			if code != 2 || !strings.Contains(s, "rule: stopped.") || !strings.Contains(s, "a person stopped the task T-0001, which is your own task") ||
+				!strings.Contains(s, stopWords) || !strings.Contains(s, "next: stop and report: end your turn now with a reply saying what you have and what is left") ||
+				strings.Contains(s, "--kind report") {
+				t.Errorf("second line %v, first call %v: the restarted builder: exit %d: %s", second, firstCall, code, s)
+			}
+			if st := stateOf(t, c.dir, sessA, "b2"); st.Window().Tie != nil || st.OwnTask().ID != "T-0001" {
+				t.Errorf("the restarted builder's tie %+v, own task %+v", st.Window().Tie, st.OwnTask())
+			}
+			wantSecond(t, c.dir, c.call("b2", leadType, "SubagentHandback", in("message", "stopped")), 0, "")
+			if code, s := at(call("b1")); code != 2 || !strings.Contains(s, "which your brief "+brief+" is for") || !strings.Contains(s, "--kind report") {
+				t.Errorf("the brief's holder: exit %d: %s", code, s)
+			}
+			for _, id := range []string{"b3", "b4"} {
+				if code, s := at(call(id)); code != 0 {
+					t.Errorf("%s is held by another's stop: %s", id, s)
+				}
+			}
+			person := c.call("", "", "Bash", bash("echo hi"))
+			if code, s := at(person); code != 0 {
+				t.Errorf("the person's session is held: %s", s)
+			}
+			writeFile(t, filepath.Join(c.dir, filepath.FromSlash(stops.Path(stops.Task, "T-0001"))), "{")
+			if code, s := at(call("b2")); code != 2 || !strings.Contains(s, "rule: stopped-unreadable.") {
+				t.Errorf("a note that does not read: exit %d: %s", code, s)
+			}
+			lift(t, c.dir, stops.Task, "T-0001")
+			if code, s := at(call("b2")); code != 0 {
+				t.Errorf("lifted: %s", s)
+			}
+		}
+	}
+}
+
+// A helper given no brief took its caller's own task, so it is held with its caller.
+func TestStoppedTaskHoldsAHelperOnItsCallersTask(t *testing.T) {
+	c := newCrew(t, "running", "running")
+	c.spawn("", "", "l1", leadType, "Your brief is "+c.brief("lead@T-0001")+".")
+	c.spawn("l1", leadType, "h1", menderType, "go")
+	read := c.call("h1", menderType, "Read", readOf(c.dir, "free.txt"))
+	stopNote(t, c.dir, stops.Task, "T-0002", stopWords)
+	wantSecond(t, c.dir, read, 0, "")
+	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
+	wantSecond(t, c.dir, read, 2, RuleStopped)
+}
+
+// An agent at today's rule that ties a brief by reading it gets no own task, and is held by the tie as before.
+func TestStoppedTaskHoldsATieByRead(t *testing.T) {
+	c := newCrew(t, "running", "running")
+	c.spawn("", "", "b1", leadType, "go")
+	brief := c.brief("lead@T-0001")
+	wantAnswer(t, c.dir, c.call("b1", leadType, "Bash", bash("bonsai message --show "+brief)), 0, "")
+	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
+	read := c.call("b1", leadType, "Read", readOf(c.dir, "free.txt"))
+	if s := wantSecond(t, c.dir, read, 2, ""); !strings.Contains(s, "which your brief "+brief+" is for") {
+		t.Errorf("%s", s)
+	}
+	if own := c.own("b1"); !own.Rule {
+		t.Errorf("own task %+v", own)
+	}
+}
+
+// A task line still to be written is waited for, once, inside the guard's time: written meanwhile, it holds the agent;
+// never written, it holds no one.
+func TestAStopAndATaskLineNotWrittenYet(t *testing.T) {
+	c := newCrew(t, "running", "running")
+	brief := c.brief("lead@T-0001")
+	c.spawn("", "", "b1", leadType, "Your brief is "+brief+".")
+	c.spawn("", "", "b2", leadType, "Your brief is "+brief+".")
+	read := func(id string) string { return c.call(id, leadType, "Read", readOf(c.dir, "free.txt")) }
+	wantSecond(t, c.dir, read("b1"), 0, "")
+	wantSecond(t, c.dir, read("b2"), 0, "")
+	raw, err := os.ReadFile(c.statePath("b2"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	header, _, found := strings.Cut(string(raw), `{"e":"task"`)
+	if !found {
+		t.Fatalf("no task line: %s", raw)
+	}
+	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
+	writeFile(t, c.statePath("b2"), header)
+	from := time.Now()
+	wantSecond(t, c.dir, read("b2"), 0, "")
+	if d := time.Since(from); d < stateWait || d > Budget/2 {
+		t.Errorf("the call took %s", d)
+	}
+	st := &agents.Store{Main: c.dir}
+	writeFile(t, c.statePath("b2"), header)
+	done := make(chan error, 1)
+	go func() {
+		time.Sleep(stateWait / 6)
+		done <- st.Append(sessA, "b2", agents.Event{E: agents.EventTask, At: agents.StampMilli(testNow), Task: "T-0001"})
+	}()
+	wantSecond(t, c.dir, read("b2"), 2, RuleStopped)
+	if err := <-done; err != nil {
+		t.Error(err)
+	}
+}

@@ -7,25 +7,29 @@ package guard
 //   - a session whose environment names a stopped task (BONSAI_TASK), its subagents with it, since they share it;
 //   - a subagent (agent_id in the payload) whose tied brief is to a stopped task's address, <role>@<task> or
 //     <role>@<task>#<n>, or, where that address names no task, whose brief's own task is it (briefTask);
+//   - a subagent whose own task, as its state names it (agents.State.OwnTask), is a stopped one, tied brief or not: a
+//     builder restarted on a dead one's brief, which the dead one still ties;
 //   - the one subagent whose id the payload carries, stopped by it.
 //
 // A brief named in the call that started the agent ties at the agent's first call, before this judgment, so a stop set
 // earlier holds it from that very call; calls made side by side with that first one, judged before its tie is written,
 // may go on once, and the next is held (the guard waits on no other call's write). One it ties by reading it, or by a SendMessage's offer, ties while that call is
-// counted, after this judgment: that call goes on and the next is held. An agent that ties no brief (it was given
-// none, or another agent tied it first) is reached by its id, or its session's BONSAI_TASK. A nested agent with a brief
-// of its own is held by that brief's task, not its caller's; one with none goes on while its caller is held.
+// counted, after this judgment: that call goes on and the next is held. An agent with no tied brief and no own
+// task (today's rule, or unclear) is reached by its id, or its session's BONSAI_TASK. A nested agent with a brief of its
+// own is held by that brief's task, not its caller's; one with none is held with its caller where it took its caller's
+// own task, and else goes on.
 //
-// A tie that cannot be read holds no one: the guard cannot tell which task it is, and holding every such agent would
-// stop agents no one stopped. The agent is still reached by its id, and its budget still judged (roles.go moves aside a
-// state that does not read and says so).
+// A tie that cannot be read, where the state names no own task either, holds no one: the guard cannot tell which task it
+// is, and holding every such agent would stop agents no one stopped. The agent is still reached by its id, and its
+// budget still judged (roles.go moves aside a state that does not read and says so).
 //
 // A session with neither, the person's own, reads no note and is never stopped. A person's session that sets
 // BONSAI_TASK is that task's, and is stopped with it. The variable counts for the session's own project alone (contract
 // §13). The session that briefed a stopped agent goes on.
 //
 // What a held agent may still do (exempt, budget.go's own exact forms): its report, reading its brief, the hand-back.
-// Those go on to the usual judgment. Everything else is refused with the person's words (stopped).
+// Those go on to the usual judgment. One with no tied brief has no address to report from: it has the hand-back and its
+// last reply, and its refusal says so (stoppedMay). Everything else is refused with the person's words (stopped).
 //
 // A refused call is counted as any other refused call is (countStopped, budget.go's count): its line is appended, so
 // the calls file holds every call the guard saw, an agent's first among them, and the look for a rewritten one
@@ -70,8 +74,13 @@ func (j *judge) stopped(in *hookin.Payload) (d Decision, held bool) {
 		{stops.Task, strings.TrimSpace(j.getenv(workspace.TaskEnv)), "the task ", ""},
 		{stops.Agent, in.AgentID, "the agent ", ""},
 	}
-	if task, id := j.briefTask(in); task != "" && task != targets[0].target {
-		targets = append(targets, target{stops.Task, task, "the task ", ", which your brief " + id + " is for"})
+	own := j.ownStopTask(in) // before the tie: its wait reads the state again, and the tie is written before the task
+	brief, id := j.briefTask(in)
+	if brief != "" && brief != targets[0].target {
+		targets = append(targets, target{stops.Task, brief, "the task ", ", which your brief " + id + " is for"})
+	}
+	if own != "" && own != targets[0].target && own != brief {
+		targets = append(targets, target{stops.Task, own, "the task ", ", which is your own task"})
 	}
 	for _, t := range targets {
 		n, err := stops.Read(main, t.kind, t.target)
@@ -121,6 +130,17 @@ func (j *judge) stopCaller(in *hookin.Payload) (rr *roleRun, w *who, err error) 
 		}
 	}
 	return j.role, j.role.caller, err
+}
+
+func (j *judge) ownStopTask(in *hookin.Payload) string {
+	if in.AgentID == "" {
+		return ""
+	}
+	rr, w, err := j.stopCaller(in)
+	if err != nil || w == nil {
+		return ""
+	}
+	return rr.ownTask(w).ID
 }
 
 // briefTask gives the task a subagent's tied brief is for, and the brief's id: the task its address names, else the
