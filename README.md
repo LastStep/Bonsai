@@ -15,7 +15,7 @@ to install.
 |---|---|---|
 | **Formats** | A task, a run report, a log line and a question to you each have one fixed shape, so a person and a program read them the same way | `bonsai check --schema bonsai.task` |
 | **Packs** | Roles, lanes, templates and protocols, delivered to Claude Code as plugins at a locked commit | `bonsai update` |
-| **The guard** | Judges every edit and shell command an agent makes; it refuses a change to a protected file with the reason, the next step and the rule | `bonsai status` (the paths only a person changes) |
+| **The guard** | Judges every edit and shell command an agent makes; it refuses a change to a protected file with the reason, the next step and the rule. Several tasks can run at once, each agent held to its own (from 1.3.0) | `bonsai status` (the paths only a person changes) |
 | **Task moves and stop** | A task's status changes by `bonsai task move`, which holds the move rules and logs who made it; a person halts a task's agents with `bonsai stop` (from 1.2.0) | `bonsai task move --help` |
 | **The recorder** | Keeps a log of each session in `.bonsai/local/log/`: prompts, tool calls, the guard's decisions | `bonsai logs` |
 | **The ladder** | Runs your project's checks, cheapest first, and writes the proof a session needs before it may end | `bonsai ladder --task T-0001` |

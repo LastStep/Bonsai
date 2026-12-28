@@ -518,8 +518,9 @@ orchestrator starts with the Agent tool runs as a subagent inside its session): 
 task, role, model, start, end, minutes; then hours per task and role (a subagent run lies inside its session's row, so
 the two are shown apart, never added). **A row's task, one rule:** the task named by `--task` or the environment, if
 set; else the active task (contract §13) of the checkout or worktree it ran in; else `none`; as the recorder found it
-when the session or subagent run started (contract §7.5, §8.1). Its role is `BONSAI_ROLE` for a session and the
-`subagent_type` for a subagent run. It replaces the run report's "Sessions" table (§16 row 28): no agent writes rows.
+when the session or subagent run started (contract §7.5, §8.1). **Changed 26 Dec (plan P-T-6053):** a subagent run's
+task is the agent's own, the one its brief names (contract §13), `none` when that is unclear. Its role is
+`BONSAI_ROLE` for a session and the `subagent_type` for a subagent run. It replaces the run report's "Sessions" table (§16 row 28): no agent writes rows.
 Its rows are only added, so hours outlive the log files they came from.
 - **Who rebuilds them, and when:** `bonsai check --write` (a flag, no new word), which rebuilds the two tables and
   writes nothing else; it runs only in the main checkout and refuses in a worktree (exit 4, naming the main checkout).
@@ -730,7 +731,8 @@ cannot read blocks. The guard keeps its own timer under the hook's `timeout`, si
 > the landing rule. `design/plan-5.md`, step 5.5, "Role rules and stall stops, written once".
 
 **What the guard judges.**
-- **File tools:** the active task's grants (contract §13: tasks read from main, grants only while `running`), the
+- **File tools:** the active task's grants (contract §13: tasks read from main, grants only while `running`; a
+  subagent's own task where it has one, the note below), the
   person-only list (contract §5.5), and in `command` mode the tripwires of contract §10.1. It also refuses an agent's
   write into `.bonsai/local/` and a hand edit of a generated table (§6), in every mode. Every refusal says why first.
 - **Shell commands:** Rohan's 4 Oct answer (option B), which he kept on 7 Oct (question A): no shell reader; never-edited
@@ -742,6 +744,14 @@ cannot read blocks. The guard keeps its own timer under the hook's `timeout`, si
   shell guard keeps running in this repo until the studio links; the readers task still updates it (contract §15).
 - **Bonsai's own commands:** `init`, `update`, `unlink` count as writes to the person-only paths; `settings set` and
   `labels` are refused (§4).
+
+> **Changed 26 Dec (plan P-T-6053; contract §13):** several tasks may read `running` at once. Where packs declare
+> roles, the guard fixes each subagent's task at its first call, from the brief it was started on, and that task's
+> grants alone count for it; one whose task the guard cannot tell gets none, and so does a session that names no task
+> while several run. Only the person's own session changes a task's `bonsai.allows` with the file tools, and no agent
+> writes a task file by a shell line the guard can read (rule `allows-line`): a tripwire, like the rest. A person's stop
+> of a task holds an agent by its tied brief or by its own task. Rung 0 is red on a branch that another open task names
+> and the climbed one does not.
 
 **The stop gate** (`bonsai hook stop`) is today's, as the settled contract has it (contract §13): it engages for a named
 task, needs a green `local` ladder result at HEAD with the floor plus the task's rungs, and blocks on a missing or broken
@@ -873,7 +883,8 @@ machine's definitions (contract §8.4).
   Files, keeping (`generated.log`, §6) and the cursor: contract §8.5. The input hash is keyed by the home's `salt`.
 - **The sessions table** (`.bonsai/sessions.md`, §6) is built from the `session_start`, `session_end`,
   `subagent_start` and `subagent_stop` records. At each start the recorder writes the active task it finds by §6's
-  rule into the record's `target` (contract §8.1), so a row keeps the task its run had, whatever moved since.
+  rule into the record's `target` (contract §8.1), so a row keeps the task its run had, whatever moved since. A
+  subagent's end names its own task there (26 Dec, contract §8.1).
 - **`bonsai hook start`** prints the opening context: the active task (id, lane, branch, grants), the last ladder result,
   and the machine-attached label definitions (contract §5.3). With the `compact` matcher it re-injects the same after
   `/compact` (`mem-compact`). It also logs the binary's own path and SHA-256 (§3).
@@ -1318,7 +1329,7 @@ new: both are for his second look.
 | 11 | Status moves and Desk taps | The studio's one write path, which moves are yours, and how a move proves it was a person's (the studio's, not a Bonsai file). Changed 7 Oct (R2.2) | contract §10 |
 | 12 | The ladder result (`bonsai.ladder/1`) | The proof that a task's checks passed, at a commit. Changed 7 Oct (R2.3, R2.6) | contract §11 |
 | 13 | `bonsai status --json` (`bonsai.status/1`) | One workspace at a glance, for the studio (Bonsai's screens dropped 9 Oct, §11). Changed 7 Oct (R2.4) | contract §12 |
-| 14 | The active task | The one rule for which task's permissions apply right now | contract §13 |
+| 14 | The active task | The one rule for which task's permissions apply right now. Changed 26 Dec: a subagent's own, by its brief | contract §13 |
 | 15 | The lock (`bonsai.lock/1`) | Exactly which pack versions and files a project holds. Changed 7 Oct (R2.1) | contract §14 |
 
 **Added or changed by this spec:**
