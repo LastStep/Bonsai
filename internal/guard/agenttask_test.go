@@ -798,19 +798,25 @@ func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
 		lines           []string
 	}{
 		{"a folder copied from above the task folder", "Bash", RuleAllowsLine, []string{
-			"cp -r " + src + "/work .", "cp -rT " + src + "/work work", "cp -a " + src + "/work/. work/", "cp -r -t . " + src + "/work"}},
-		{"a folder copied from above the task folder", "PowerShell", RuleAllowsLine, []string{"Copy-Item -Recurse " + src + "/work ."}},
+			"cp -r " + src + "/work .", "cp -rT " + src + "/work work", "cp -a " + src + "/work/. work/", "cp -r -t . " + src + "/work",
+			"cp -r /tmp/not-made-yet/work .", "cp -r " + src + "/w* .", "cp -r " + src + "/work/. work", "cp -r /tmp/not-made-yet/* .",
+			"cd " + src + " && cp --parents work/tasks/T-0001-first.md " + filepath.ToSlash(c.dir)}},
+		{"a folder copied from above the task folder", "PowerShell", RuleAllowsLine, []string{"Copy-Item -Recurse " + src + "/work .",
+			"Copy-Item -Recurse " + src + "/w* .", "xcopy.exe C:/not-made-yet work /s"}},
 		{"a glob that names a task file", "Bash", RuleAllowsLine, []string{
 			"sed -i s/a/b/ work/*/T-0001-first.md", "sed -i s/a/b/ work/t?sks/T-0001-first.md", "sed -i s/a/b/ */*/*.md", "sed -i s/a/b/ **/*.md",
+			"sed -i s/a/b/ work/@(tasks|x)/T-0001-first.md", "sed -i s/a/b/ work/[[:alpha:]]asks/T-0001-first.md",
 			"echo x > work/ta*/T-0001-first.md", "mv free.txt work/t*/T-0001-first.md"}},
 		{"a glob that names a task file", "PowerShell", RuleAllowsLine, []string{"Set-Content -Path work/t*/T-0001-first.md -Value x"}},
 		{"a link made to a task file, to write through later", "Bash", RuleAllowsLine, []string{
 			"ln work/tasks/T-0001-first.md /tmp/h.md", "ln -s ../work/tasks/T-0001-first.md docs/l.md", "cp -l work/tasks/T-0001-first.md /tmp/h.md"}},
 		{"a link made to a task file, to write through later", "PowerShell", RuleAllowsLine, []string{
-			"New-Item -ItemType HardLink -Path C:/tmp/h.md -Target work/tasks/T-0001-first.md"}},
+			"New-Item -ItemType HardLink -Path C:/tmp/h.md -Target work/tasks/T-0001-first.md",
+			"cmd /c mklink /h h.md work/tasks/T-0001-first.md"}},
 		{"another commit's copy of a task file, put back by git", "Bash", RuleAllowsLine, []string{
 			"git checkout other -- work/tasks/T-0001-first.md", "git checkout other work/tasks/T-0001-first.md", "git checkout other -- work/tasks",
-			"git restore -s other work/tasks/T-0001-first.md", "git restore --source=other -- 'work/*'", "git -C work checkout other -- tasks"}},
+			"git restore -s other work/tasks/T-0001-first.md", "git restore --source=other -- 'work/*'", "git -C work checkout other -- tasks",
+			"git -C work checkout other -- :/work/tasks"}},
 		{"Bonsai's own files, by a folder copy or a glob", "Bash", RuleBonsaiFiles, []string{
 			"cp -r " + src + "/.bonsai .", "cp -a " + src + "/. .", "sed -i s/a/b/ .bonsai/loc*/x", "sed -i s/a/b/ .bonsai/*/agents/*/*.state"}},
 	} {
@@ -836,6 +842,7 @@ func TestEverydayShellLinesPass(t *testing.T) {
 		"Bash": {
 			"cp -r testdata/x .", "cp -r testdata/x src", "cp -r testdata/x/. src/pkg/", "cp -a dist /tmp/out", "cp -r dist/* /tmp/out/",
 			"cp src/pkg/*.go /tmp/out/", "cp docs/guide.md .", "cp docs/*.md /tmp/out/", "cp -r work/tasks /tmp/kept", "cp -r . /tmp/kept",
+			"cp -r dist/* .", "cp -r dist/. .", "cp -r testdata/x/* .",
 			"cp --parents src/pkg/main.go /tmp/out", "cp /tmp/x/notes.md work/runs/", "cp -r /tmp/x/pics docs/", "install -m 755 dist/app.js /tmp/out/app",
 			"mv dist/app.js src/", "mv dist/* src/", "mv dist/* .", "mv docs/guide.md docs/manual.md", "mv src/pkg src/lib",
 			"sed -i s/a/b/ src/pkg/*.go", "sed -i s/a/b/ src/**/*.go", "sed -i s/a/b/ */*/*.go", "sed -i s/a/b/ docs/*.md", "sed -i s/a/b/ *.md",
@@ -844,13 +851,13 @@ func TestEverydayShellLinesPass(t *testing.T) {
 			"ln -s ../docs/guide.md src/guide.md", "ln -s /tmp/x data", "ln docs/guide.md docs/same.md",
 			"cat work/tasks/*.md", "grep -rn running work/tasks", "grep -l running work/tasks/*.md", "ls work/*/",
 			"git add -A", "git add work/tasks/*.md", "git commit -m x", "git commit -am x", "git status --short", "git diff HEAD -- work/tasks",
-			"git checkout -- .", "git checkout -- src/pkg/main.go", "git checkout src/pkg", "git checkout -b other", "git checkout main",
+			"git checkout -- .", "git checkout -- src/pkg/main.go", "git checkout src/pkg", "git checkout -b other", "git checkout main", "cd work && git checkout tasks",
 			"git checkout HEAD~1 -- docs/guide.md", "git restore .", "git restore src/pkg/main.go", "git restore --staged work/tasks/T-0001-first.md",
 			"git switch -c other", "git stash", "git stash pop", "git reset --hard HEAD", "git rebase main", "git merge other",
 			"go build -o /tmp/out/app ./src/...", "go test ./...", "gofmt -w src/pkg/main.go",
 		},
 		"PowerShell": {
-			"Copy-Item -Recurse testdata/x src", "Copy-Item docs/guide.md docs/two.md", "Copy-Item -Recurse dist C:/out", "Move-Item dist/app.js src/",
+			"Copy-Item -Recurse testdata/x src", "Copy-Item docs/guide.md docs/two.md", "Copy-Item -Recurse dist C:/out", "Copy-Item -Recurse dist/* .", "Move-Item dist/app.js src/",
 			"Set-Content -Path docs/guide.md -Value x", "Remove-Item -Recurse dist", "Get-Content work/tasks/*.md",
 			"New-Item -ItemType Directory -Path work/plans", "New-Item -ItemType SymbolicLink -Path data -Target docs",
 		},

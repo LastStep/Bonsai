@@ -456,11 +456,9 @@ func (s *shellRole) attrReach(dir, p, word string, glob bool, d shDialect) Decis
 	return allow(RuleShell, "")
 }
 
-// mayReach reports whether a path (a glob with glob set) is or lies in the folder own or, with tree, holds it: each of
-// the segments the two share matched, a glob's by path.Match (a pattern that does not read matches: fail closed; ** is
-// any number of folders, as zsh reads it, and bash with globstar), letter case folded with fold, and with dots a bash glob's * or ? never stands for a leading dot. A root folder (/, C:/) holds every
-// path under it: its one slash is dropped before the split, which would read it as two empty segments (VG's third
-// check: chmod -R a-w / and icacls C:/ /deny ... passed).
+// A pattern that does not read matches: fail closed. ** is any number of folders, as zsh reads it, and bash with
+// globstar; with dots, a bash * or ? never stands for a leading dot. A root folder (/, C:/) holds every path under it:
+// its one slash is dropped before the split, which would read it as two empty segments (chmod -R a-w / passed so).
 func mayReach(p, own string, tree, glob, fold, dots bool) bool {
 	split := func(f string) []string {
 		return strings.Split(strings.TrimSuffix(filepath.ToSlash(filepath.Clean(f)), "/"), "/")

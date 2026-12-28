@@ -5,12 +5,12 @@ package guard
 
 import (
 	"fmt"
+	"os"
 	"path"
 	"path/filepath"
 	"strings"
 )
 
-// landings adds, to the paths a command writes, where each named source lands in a destination that may be a folder.
 func (r *delRun) landings(x delExec, ts []writeTarget) []writeTarget {
 	var all []writeTarget
 	for _, t := range ts {
@@ -30,6 +30,14 @@ func (r *delRun) landings(x delExec, ts []writeTarget) []writeTarget {
 		whole.tree = false
 		for _, src := range srcs {
 			if src.expand || src.text == "" {
+				continue
+			}
+			if names := r.heldNames(x, src); t.copies && !t.parents && len(names) > 0 {
+				for _, name := range names {
+					in := t
+					in.op.text = strings.TrimRight(t.op.text, `/\`) + "/" + name
+					all = append(all, in)
+				}
 				continue
 			}
 			base := delBase(src.text)
@@ -53,9 +61,40 @@ func (r *delRun) landings(x delExec, ts []writeTarget) []writeTarget {
 	return all
 }
 
-// linkSources gives what a link is made to, where a later write through the link would go unread: a hard link has no
-// trace of it, and the check reads a symbolic one only while its own name is written out. A relative symbolic target
-// is read from the link's folder.
+// heldNames lists what a copy of x/* or x/. brings now, so that such a copy into the project's top is judged by the
+// names it lands under and not by all they might be; none, for the names to stay unknown, where a folder cannot be
+// listed, nothing matches, or the glob is more than one plain last segment.
+func (r *delRun) heldNames(x delExec, src delOp) []string {
+	text := src.text
+	if x.d != shBash {
+		text = strings.ReplaceAll(text, `\`, "/")
+	}
+	folder, last := path.Split(text)
+	if last == "." {
+		last = "*"
+	} else if !src.glob || strings.ContainsAny(last, "([") {
+		return nil
+	}
+	if strings.ContainsAny(folder, "*?[(~") {
+		return nil
+	}
+	var names []string
+	for _, dir := range r.dirsFor(x.dirs, text) {
+		items, err := os.ReadDir(delAbs(dir, folder))
+		if err != nil || x.dirs.unknown {
+			return nil
+		}
+		for _, item := range items {
+			if ok, err := path.Match(strings.ToLower(last), strings.ToLower(item.Name())); err != nil || ok {
+				names = appendNew(names, item.Name())
+			}
+		}
+	}
+	return names
+}
+
+// A later write through a link would go unread: a hard link has no trace of its target, and the check reads a symbolic
+// one only while its own name is written out. A relative symbolic target is read from the link's folder.
 func linkSources(word string, srcs, dests []delOp, hard, tree bool) []writeTarget {
 	var out []writeTarget
 	add := func(op delOp) {
@@ -79,7 +118,7 @@ func linkSources(word string, srcs, dests []delOp, hard, tree bool) []writeTarge
 	return out
 }
 
-// ownReach refuses a write that may land on Bonsai's own files by a glob or a folder copy: mayWrite reads one path.
+// mayWrite reads one path; a glob or a folder copy may land on Bonsai's own files by many.
 func (s *shellRole) ownReach(dir, p string, t writeTarget, glob, dots bool) Decision {
 	j := s.rr.j
 	forms, err := pathForms(dir, dir, p)
@@ -107,8 +146,7 @@ func (s *shellRole) ownReach(dir, p string, t writeTarget, glob, dots bool) Deci
 	return allow(RuleShell, "")
 }
 
-// taskWrite refuses an agent's shell write that may land on a file in the task folder of any checkout of the session's
-// project (allows-line). The folder itself counts, since cp and mv put files there under names the line may not give.
+// The task folder itself counts, since cp and mv put files there under names the line may not give.
 func (s *shellRole) taskWrite(dir, p string, t writeTarget, glob, dots bool) Decision {
 	forms, err := pathForms(dir, dir, p)
 	if err != nil {
@@ -138,8 +176,6 @@ func (s *shellRole) taskRefusal(t writeTarget, abs string) Decision {
 	return d
 }
 
-// taskFolders gives the task folders of the project's checkouts a path may reach: the main one, the session's, and any
-// holding the path or lying at it.
 func (s *shellRole) taskFolders(abs string) []string {
 	j := s.rr.j
 	if j.session == nil {
@@ -164,8 +200,7 @@ func (s *shellRole) taskFolders(abs string) []string {
 	return out
 }
 
-// noTaskName reports a glob whose names cannot be task files, which all end in .md: */*/*.go reaches the folder's
-// depth, and nothing in it.
+// Task files all end in .md: */*/*.go reaches the folder's depth, and nothing in it.
 func noTaskName(glob, folder string) bool {
 	if mayReach(glob, folder, false, false, true, false) {
 		return false
@@ -174,8 +209,7 @@ func noTaskName(glob, folder string) bool {
 	return ext != "" && !strings.ContainsAny(ext, "*?[") && !strings.EqualFold(ext, ".md")
 }
 
-// gitBack judges the paths git checkout and git restore put back from a commit or the index, in the main checkout,
-// whose task files are the ones that grant. x has git's own -C read.
+// Only the main checkout is judged: its task files are the ones that grant. x has git's own -C read.
 func (r *delRun) gitBack(x delExec, sub string, args []shWord) {
 	rs := r.j.roleShell()
 	if !rs.agent() {

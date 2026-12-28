@@ -4,9 +4,17 @@ package guard
 // out at its first call and written once in its state; agents.State.OwnTask is its one reading. Every case the guard
 // cannot tell gives no grant.
 //
-// Known limits: a script, a variable or any write the guard cannot read (rsync, tar, unzip, robocopy, patch) can forge a
-// state file, or a task file's list or status. So can git where the line names no task file (checkout of a branch or of a
-// folder above, switch, reset, merge, stash, apply), a glob that matches a link, and mv -b of a glob.
+// Known limits, accepted by the person: the shell rule stops mistakes, not an agent set on getting past it. Unread, so
+// able to change a task file (the first two a state file too):
+//   - a script, an interpreter, a variable;
+//   - unpackers, syncs, editors and other write words (tar, unzip, rsync, robocopy, patch, ed, curl -o, sort -o, uniq,
+//     split, sed's own w);
+//   - a path made in steps: a glob in a cd, a link to a folder above, paths fed by find, xargs or a pipeline, a folder
+//     filled earlier on the same line;
+//   - rarer forms: xcopy in PowerShell, xcopy.exe in cmd, joined switches (/s/e), an extended glob's ending, mv -b of a
+//     glob, a glob that matches a link;
+//   - git with --work-tree, checkout-index, or a line that names no task file (a branch or a folder above checked out,
+//     switch, reset, merge, stash, apply).
 
 import (
 	"fmt"

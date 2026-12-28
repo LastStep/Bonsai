@@ -146,6 +146,16 @@ second-hand (`M-2026-12-28-83592030`), so the orchestrator, whom the director to
   checkout, and a folder copied from above, are refused.
 - Commits: 1ebec249 603e25cf 249f9272 32b1a751 and this one.
 
+## Fourth round, by the orchestrator (opus), 2026-12-28 13:52
+
+The verifier failed `8c45db4a` (`M-2026-12-28-1ef202cd`): more roundabout lines still reach a task file. The director chose to
+keep the rule as it is and write those lines down as known limits ("yes do A").
+
+- The limits: contract section 13 and "Known limits" in `agenttask.go`.
+- `cp -r dist/* .` and `cp -r dist/. .` pass again: the copy is judged by the names the folder holds now (`heldNames`).
+- The seven checks with no test have one; each check taken out in a scratch overlay turned a test red.
+- The comments the verifier listed, cut to their reasons.
+
 ## Processes left running
 
 None, by `ps -eo pid,etime,cmd` and `tasklist`. The Windows scratch copy is removed.
