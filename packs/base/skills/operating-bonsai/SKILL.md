@@ -153,9 +153,9 @@ messages` for a brief left unanswered. Agent teams' teammates are not held by th
 A protected path needs a grant: your own task's (your brief's: `base:task`), while it reads `running`.
 Never write it another way (a shell redirect, a script), and never set `disableAllHooks`. Copying a folder's contents
 into the project's top (`cp -r dist/* .`) is refused to all but the person's session: name the files or the folder.
-When every edit, command or agent start is refused because `bonsai` is missing or broken, tell the person: the install is theirs (where packs
-declare roles, reading and asking still work). `bonsai hook guard`, `bonsai hook start`, `bonsai hook stop`,
-`bonsai hook record` and `bonsai hook now` are Claude Code's: never run them by hand.
+When every edit, command or agent start is refused because `bonsai` is missing or broken, tell the person: the install
+is theirs (where packs declare roles, reading and asking still work). `bonsai hook guard`, `bonsai hook start`,
+`bonsai hook stop`, `bonsai hook record` and `bonsai hook now` are Claude Code's: never run them by hand.
 
 ## The person's gates, and why
 

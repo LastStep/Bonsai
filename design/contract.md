@@ -947,9 +947,9 @@ The studio's two doors still decide when a move is made and commit it; they no l
   file (`sed`) is refused, where packs declare roles and the guard can read it, to the agents the person's session
   starts and to a session started as a role (`allows-line`, §13); from the person's own session, or where no pack
   declares roles, it is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a
-  forbidden move after the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an agent's
-  edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`, which writes every
-  bug move itself, in the main checkout, logged (§8.2).
+  forbidden move after the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard
+  refuses an agent's edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai
+  bug`, which writes every bug move itself, in the main checkout, logged (§8.2).
 - **Managed or not** is a Bonsai machine setting, set at registration (§15.2): `status_writes: command` with
   `status_command: "trinetra move"`, or the default `status_writes: agents`. Until Bonsai, this repo carries the same
   line in `studio/game.yaml`, switched on at the end of slice 3. `status_command` stays readable in `status --json`,
@@ -1370,15 +1370,15 @@ gets no grant. It briefs a builder, or waits.
   tools: the guard refuses any other caller's edit that changes it, that creates a task with one that is not empty,
   or that leaves a list it cannot read (rule `allows-line`), in every mode. Where packs declare roles it also
   refuses the agents that session starts, and a session started as a role, a shell write it can read onto a task file,
-  in any checkout of the project; the person's own session is not held by that. A put-back by git (`checkout`, `restore`) is
-  judged in the main checkout alone, whose files are the ones that grant. The rule is a tripwire, as every shell rule
-  is: it stops mistakes, not an agent set on getting past it. Among what gets past, known and accepted: a script, an
-  interpreter or a variable; an unpacker, a sync, an editor or another write word the guard does not know (`tar`,
-  `rsync`, `patch`, `curl -o`); a path made in steps (a glob in a `cd`, a link to a folder above, `link/..`, a glob that
-  matches a link, paths fed by `find`, `xargs` or a pipeline); rarer forms of
-  the words it reads (`xcopy`'s, `Copy-Item -LiteralPath`'s, an extended glob's ending, `mv -b` of a glob); and git with
-  another work tree, `git checkout-index`, or a git line that does not name the task file by its path (a branch checked
-  out, a merge, a stash).
+  in any checkout of the project; the person's own session is not held by that. A put-back by git (`checkout`,
+  `restore`) is judged in the main checkout alone, whose files are the ones that grant. The rule is a tripwire, as
+  every shell rule is: it stops mistakes, not an agent set on getting past it. Among what gets past, known and
+  accepted: a script, an interpreter or a variable; an unpacker, a sync, an editor or another write word the guard
+  does not know (`tar`, `rsync`, `patch`, `curl -o`); a path made in steps (a glob in a `cd`, a link to a folder
+  above, `link/..`, a glob that matches a link, paths fed by `find`, `xargs` or a pipeline); rarer forms of the words
+  it reads (`xcopy`'s, `Copy-Item -LiteralPath`'s, an extended glob's ending, `mv -b` of a glob); and git with another
+  work tree, `git checkout-index`, or a git line that does not name the task file by its path (a branch checked out, a
+  merge, a stash).
 - **Rung 0** judges the diff against the named task's grants at any status: it judges finished work. While several
   tasks run, each branch is judged by its own: with a task named, on a branch other than the base, rung 0 is red when
   another task that is not `done` or `cut` has this branch as its `bonsai.branch` and the named one does not.
