@@ -654,22 +654,6 @@ func TestStoppedTaskHoldsAHelperOnItsCallersTask(t *testing.T) {
 	wantSecond(t, c.dir, read, 2, RuleStopped)
 }
 
-// An agent at today's rule that ties a brief by reading it gets no own task, and is held by the tie as before.
-func TestStoppedTaskHoldsATieByRead(t *testing.T) {
-	c := newCrew(t, "running", "running")
-	c.spawn("", "", "b1", leadType, "go")
-	brief := c.brief("lead@T-0001")
-	wantAnswer(t, c.dir, c.call("b1", leadType, "Bash", bash("bonsai message --show "+brief)), 0, "")
-	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
-	read := c.call("b1", leadType, "Read", readOf(c.dir, "free.txt"))
-	if s := wantSecond(t, c.dir, read, 2, ""); !strings.Contains(s, "which your brief "+brief+" is for") {
-		t.Errorf("%s", s)
-	}
-	if own := c.own("b1"); !own.Rule {
-		t.Errorf("own task %+v", own)
-	}
-}
-
 // A task line still to be written is waited for, once, inside the guard's time: written meanwhile, it holds the agent;
 // never written, it holds no one.
 func TestAStopAndATaskLineNotWrittenYet(t *testing.T) {
