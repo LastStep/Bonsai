@@ -201,7 +201,6 @@ type delRun struct {
 	firstSet    bool      // first is set (it may be "": an operand outside the project)
 	feed        string    // set while splitting text a shell runs under xargs: its deletes' operands come from input
 	places      []string  // with feed: the texts xargs's input replaces in the words (delExec's places)
-	opens       bool      // the command being judged is a plain copy that opens the line (opensLine)
 	icase       bool      // the line names GIT_ICASE_PATHSPECS: git may read every pathspec case-blind
 	deny        *Decision // the first refusal
 
@@ -286,7 +285,6 @@ func (r *delRun) list(l *shList, d shDialect, dirs delDirs, loop bool) delDirs {
 			return cur
 		}
 		c := &l.cmds[k]
-		r.opens = opensLine(l, k)
 		inLoop := loop || loops > 0
 		nestLoop := inLoop || delLoopCmd(c, d)
 		mark := len(r.loopItems)

@@ -793,14 +793,6 @@ func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
 	src := filepath.ToSlash(t.TempDir())
 	writeFile(t, filepath.Join(filepath.FromSlash(src), "work", "tasks", "T-0001-first.md"), "text\n")
 	writeFile(t, filepath.Join(filepath.FromSlash(src), ".bonsai", "local", "x"), "text\n")
-	// Folders whose listing by name is not what the shell would copy.
-	for _, f := range []string{"x.txt", "x(work)", "Wx.txt", "g[1]/one.txt", "g1/work/tasks/T-0001-first.md", "up/one.txt"} {
-		writeFile(t, filepath.Join(filepath.FromSlash(src), filepath.FromSlash(f)), "text\n")
-	}
-	for i := 0; i <= maxHeld; i++ {
-		writeFile(t, filepath.Join(filepath.FromSlash(src), "many", fmt.Sprintf("%d.txt", i)), "")
-	}
-	writeFile(t, filepath.Join(c.dir, "dist", "app.js"), "text\n")
 	for _, group := range []struct {
 		why, tool, rule string
 		lines           []string
@@ -808,14 +800,9 @@ func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
 		{"a folder copied from above the task folder", "Bash", RuleAllowsLine, []string{
 			"cp -r " + src + "/work .", "cp -rT " + src + "/work work", "cp -a " + src + "/work/. work/", "cp -r -t . " + src + "/work",
 			"cp -r /tmp/not-made-yet/work .", "cp -r " + src + "/w* .", "cp -r " + src + "/work/. work", "cp -r /tmp/not-made-yet/. work",
-			"cp -r " + src + "/[!x]* .", "cp -r " + src + "/*(work) .", "cp -r " + src + "/g[1]/* .", "cp -r " + src + "/up/../up/* .", "cp -r " + src + "/many/* .",
-			"cd \"$ELSEWHERE\" && cp -r dist/* .", "cd -P /tmp/x/link/.. && cp -r * " + filepath.ToSlash(c.dir), "f() { cp -r dist/* .; }; f",
-			"env -C . cp -r dist/* .", "bash -c 'cp -r dist/* .'", "mkdir -p dist/work && cp -r dist/* .", "(cp -r dist/* .)",
-			"cp -r --parents work/. .", "cp -r $(mkdir -p dist/work) dist/* .", "cp -r dist/* . <<E\n$(mkdir -p dist/work)\nE", "cp -r dist/* . & mkdir -p dist/work",
-			"cp -r dist/* . | mkdir -p dist/work", "cd " + src + " && cp -r --parents work/. " + filepath.ToSlash(c.dir), "cp -r /tmp/not-made-yet/* .",
-			"cd " + src + " && cp --parents work/tasks/T-0001-first.md " + filepath.ToSlash(c.dir)}},
+			"cp -r dist/* .", "cd " + src + " && cp --parents work/tasks/T-0001-first.md " + filepath.ToSlash(c.dir)}},
 		{"a folder copied from above the task folder", "PowerShell", RuleAllowsLine, []string{"Copy-Item -Recurse " + src + "/work .",
-			"Copy-Item -Recurse " + src + "/w* .", "Copy-Item -Recurse " + src + "/W* .", "xcopy.exe C:/not-made-yet work /s"}},
+			"Copy-Item -Recurse " + src + "/w* .", "xcopy.exe C:/not-made-yet work /s"}},
 		{"a glob that names a task file", "Bash", RuleAllowsLine, []string{
 			"sed -i s/a/b/ work/*/T-0001-first.md", "sed -i s/a/b/ work/t?sks/T-0001-first.md", "sed -i s/a/b/ */*/*.md", "sed -i s/a/b/ **/*.md",
 			"sed -i s/a/b/ work/@(tasks|x)/T-0001-first.md", "sed -i s/a/b/ work/[[:alpha:]]asks/T-0001-first.md",
@@ -856,7 +843,7 @@ func TestEverydayShellLinesPass(t *testing.T) {
 		"Bash": {
 			"cp -r testdata/x .", "cp -r testdata/x src", "cp -r testdata/x/. src/pkg/", "cp -a dist /tmp/out", "cp -r dist/* /tmp/out/",
 			"cp src/pkg/*.go /tmp/out/", "cp docs/guide.md .", "cp docs/*.md /tmp/out/", "cp -r work/tasks /tmp/kept", "cp -r . /tmp/kept",
-			"cp -r dist/* .", "cp -r dist/* . && go test ./...", "cp -r dist/. .", "cp -r testdata/x/* .",
+			"cp -r dist .", "cp dist/app.js .",
 			"cp --parents src/pkg/main.go /tmp/out", "cp /tmp/x/notes.md work/runs/", "cp -r /tmp/x/pics docs/", "install -m 755 dist/app.js /tmp/out/app",
 			"mv dist/app.js src/", "mv dist/* src/", "mv dist/* .", "mv docs/guide.md docs/manual.md", "mv src/pkg src/lib",
 			"sed -i s/a/b/ src/pkg/*.go", "sed -i s/a/b/ src/**/*.go", "sed -i s/a/b/ */*/*.go", "sed -i s/a/b/ docs/*.md", "sed -i s/a/b/ *.md",
@@ -871,7 +858,7 @@ func TestEverydayShellLinesPass(t *testing.T) {
 			"go build -o /tmp/out/app ./src/...", "go test ./...", "gofmt -w src/pkg/main.go",
 		},
 		"PowerShell": {
-			"Copy-Item -Recurse testdata/x src", "Copy-Item docs/guide.md docs/two.md", "Copy-Item -Recurse dist C:/out", "Copy-Item -Recurse dist/* .", "Move-Item dist/app.js src/",
+			"Copy-Item -Recurse testdata/x src", "Copy-Item docs/guide.md docs/two.md", "Copy-Item -Recurse dist C:/out", "Move-Item dist/app.js src/",
 			"Set-Content -Path docs/guide.md -Value x", "Remove-Item -Recurse dist", "Get-Content work/tasks/*.md",
 			"New-Item -ItemType Directory -Path work/plans", "New-Item -ItemType SymbolicLink -Path data -Target docs",
 		},

@@ -10,7 +10,7 @@ package guard
 //   - unpackers, syncs, editors and other write words (tar, unzip, rsync, robocopy, patch, ed, curl -o, sort -o, uniq,
 //     split, sed's own w);
 //   - a path made in steps: a glob in a cd, a link to a folder above, link/.., a glob that matches a link, paths fed by
-//     find, xargs or a pipeline, a folder filled earlier on the same line;
+//     find, xargs or a pipeline;
 //   - rarer forms: xcopy in PowerShell, xcopy.exe in cmd, joined switches (/s/e), Copy-Item -LiteralPath with an unnamed
 //     destination, an extended glob's ending, mv -b of a glob;
 //   - git with --work-tree, checkout-index, or a line that does not name the task file by its path (a branch or a folder

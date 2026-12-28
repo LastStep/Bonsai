@@ -1368,7 +1368,7 @@ gets no grant. It briefs a builder, or waits.
   is: it stops mistakes, not an agent set on getting past it. Among what gets past, known and accepted: a script, an
   interpreter or a variable; an unpacker, a sync, an editor or another write word the guard does not know (`tar`,
   `rsync`, `patch`, `curl -o`); a path made in steps (a glob in a `cd`, a link to a folder above, `link/..`, a glob that
-  matches a link, paths fed by `find`, `xargs` or a pipeline, a folder filled earlier on the same line); rarer forms of
+  matches a link, paths fed by `find`, `xargs` or a pipeline); rarer forms of
   the words it reads (`xcopy`'s, `Copy-Item -LiteralPath`'s, an extended glob's ending, `mv -b` of a glob); and git with
   another work tree, `git checkout-index`, or a git line that does not name the task file by its path (a branch checked
   out, a merge, a stash).

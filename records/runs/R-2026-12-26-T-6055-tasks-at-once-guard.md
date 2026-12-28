@@ -171,6 +171,13 @@ leaves, and a function called elsewhere. Narrowed at the root instead of patched
 `Copy-Item` that opens its line; every other such copy is judged as at `8c45db4a`. So `go build && cp -r dist/* .` into the
 project's top is refused. Each check taken out in a scratch overlay: red; the unchanged code green.
 
+## Seventh round, by the orchestrator (opus), 2026-12-28 14:37
+
+The verifier failed `bd04be3c` (`M-2026-12-28-8c60712b`): a later `&` runs the rest of the line beside the copy. `heldNames` and
+`opensLine` are taken out: four rounds, a hole each time. `landings` is as at `8c45db4a`, and copying a folder's contents into
+the project's top (`cp -r dist/* .`) is refused, a cost taken on purpose; `cp -r dist .` and named files pass.
+Correction to the rounds above: the check on a folder that cannot be listed never turned a test red; it is gone with the rest.
+
 ## Processes left running
 
 None, by `ps -eo pid,etime,cmd` and `tasklist`. The Windows scratch copy is removed.
