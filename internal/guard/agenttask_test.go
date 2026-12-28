@@ -784,6 +784,47 @@ func TestAnAgentsShellWritesNoTaskFile(t *testing.T) {
 	}
 }
 
+// The guard's regression cases for a task file reached under a name the line does not spell out: each must be refused,
+// or a builder could change what its own task grants.
+func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
+	c := newCrew(t, "running", "todo")
+	c.spawn("", "", "b1", leadType, "Your brief is "+c.brief("lead@T-0001")+".")
+	// The copied folder stands outside the project, as a line before could have made it.
+	src := filepath.ToSlash(t.TempDir())
+	writeFile(t, filepath.Join(filepath.FromSlash(src), "work", "tasks", "T-0001-first.md"), "text\n")
+	writeFile(t, filepath.Join(filepath.FromSlash(src), ".bonsai", "local", "x"), "text\n")
+	for _, group := range []struct {
+		why, tool, rule string
+		lines           []string
+	}{
+		{"a folder copied from above the task folder", "Bash", RuleAllowsLine, []string{
+			"cp -r " + src + "/work .", "cp -rT " + src + "/work work", "cp -a " + src + "/work/. work/", "cp -r -t . " + src + "/work"}},
+		{"a folder copied from above the task folder", "PowerShell", RuleAllowsLine, []string{"Copy-Item -Recurse " + src + "/work ."}},
+		{"a glob that names a task file", "Bash", RuleAllowsLine, []string{
+			"sed -i s/a/b/ work/*/T-0001-first.md", "sed -i s/a/b/ work/t?sks/T-0001-first.md", "sed -i s/a/b/ */*/*.md", "sed -i s/a/b/ **/*.md",
+			"echo x > work/ta*/T-0001-first.md", "mv free.txt work/t*/T-0001-first.md"}},
+		{"a glob that names a task file", "PowerShell", RuleAllowsLine, []string{"Set-Content -Path work/t*/T-0001-first.md -Value x"}},
+		{"a link made to a task file, to write through later", "Bash", RuleAllowsLine, []string{
+			"ln work/tasks/T-0001-first.md /tmp/h.md", "ln -s ../work/tasks/T-0001-first.md docs/l.md", "cp -l work/tasks/T-0001-first.md /tmp/h.md"}},
+		{"a link made to a task file, to write through later", "PowerShell", RuleAllowsLine, []string{
+			"New-Item -ItemType HardLink -Path C:/tmp/h.md -Target work/tasks/T-0001-first.md"}},
+		{"another commit's copy of a task file, put back by git", "Bash", RuleAllowsLine, []string{
+			"git checkout other -- work/tasks/T-0001-first.md", "git checkout other work/tasks/T-0001-first.md", "git checkout other -- work/tasks",
+			"git restore -s other work/tasks/T-0001-first.md", "git restore --source=other -- 'work/*'", "git -C work checkout other -- tasks"}},
+		{"Bonsai's own files, by a folder copy or a glob", "Bash", RuleBonsaiFiles, []string{
+			"cp -r " + src + "/.bonsai .", "cp -a " + src + "/. .", "sed -i s/a/b/ .bonsai/loc*/x", "sed -i s/a/b/ .bonsai/*/agents/*/*.state"}},
+	} {
+		for _, line := range group.lines {
+			if code, s := runs(t, c.dir, c.call("b1", leadType, group.tool, bash(line))); code != 2 || !strings.Contains(s, "rule: "+group.rule+".") {
+				t.Errorf("%s, %s, %s: exit %d: %s", group.why, group.tool, line, code, s)
+			}
+			if code, s := runs(t, c.dir, c.call("", "", group.tool, bash(line))); code != 0 {
+				t.Errorf("the person's session, %s: exit %d: %s", line, code, s)
+			}
+		}
+	}
+}
+
 // The task-folder checks read copies, globs, links and git's put-backs, which a builder uses all day elsewhere.
 func TestEverydayShellLinesPass(t *testing.T) {
 	c := newCrew(t, "running", "todo")
@@ -796,7 +837,7 @@ func TestEverydayShellLinesPass(t *testing.T) {
 			"cp -r testdata/x .", "cp -r testdata/x src", "cp -r testdata/x/. src/pkg/", "cp -a dist /tmp/out", "cp -r dist/* /tmp/out/",
 			"cp src/pkg/*.go /tmp/out/", "cp docs/guide.md .", "cp docs/*.md /tmp/out/", "cp -r work/tasks /tmp/kept", "cp -r . /tmp/kept",
 			"cp --parents src/pkg/main.go /tmp/out", "cp /tmp/x/notes.md work/runs/", "cp -r /tmp/x/pics docs/", "install -m 755 dist/app.js /tmp/out/app",
-			"mv dist/app.js src/", "mv dist/* src/", "mv docs/guide.md docs/manual.md", "mv src/pkg src/lib",
+			"mv dist/app.js src/", "mv dist/* src/", "mv dist/* .", "mv docs/guide.md docs/manual.md", "mv src/pkg src/lib",
 			"sed -i s/a/b/ src/pkg/*.go", "sed -i s/a/b/ src/**/*.go", "sed -i s/a/b/ */*/*.go", "sed -i s/a/b/ docs/*.md", "sed -i s/a/b/ *.md",
 			"sed -i s/a/b/ work/runs/*.md", "touch src/pkg/new.go", "tee docs/log.md < /dev/null", "echo x > work/runs/R-2.md", "echo x >> docs/guide.md",
 			"rm -r dist", "rm src/pkg/main_test.go", "rm -rf /tmp/out", "mkdir -p work/plans",

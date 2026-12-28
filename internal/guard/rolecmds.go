@@ -827,7 +827,7 @@ func (r *delRun) redirects(rs *shellRole, c *shCommand, d shDialect, dirs delDir
 	x := delExec{d: d, dirs: dirs, depth: depth}
 	var ts []writeTarget
 	for _, rd := range c.redirs {
-		for _, op := range delOps([]shWord{rd.target}, d, true, false) {
+		for _, op := range delOps([]shWord{rd.target}, d, d == shCmd, false) {
 			ts = append(ts, writeTarget{op: op, word: "a redirect (" + rd.op + ")"})
 		}
 	}
