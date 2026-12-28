@@ -59,14 +59,15 @@
 // link, or one that deletes it) is red: the commit cannot be checked.
 //
 // The outcome (note 5): green, with the count of changed paths in captures (checked); red, with each refused path and
-// its rule, at most MaxListed of them, bonsai check's findings by word and file, and the next step, in the reason; error
+// its rule, at most MaxListed of them, the open tasks whose branch this is where it is not the named one's, bonsai
+// check's findings by word and file, and the next step, in the reason; error
 // when git cannot say what changed, or when the judgment runs past its limit (Input.Timeout: the rung's timeout_s, else
 // DefaultTimeout), its git calls then ended (bonsai check's own few reads are Bonsai's and not cut). The reason also says what was not judged (the branch's commits with no base,
 // machine findings), on a green rung too; and since a result keeps a rung's reason only when it is not green
 // (bonsai.ladder/1), the same is a text capture, not_judged (each thing not judged, joined by "; "; null when
 // everything was judged), so a green result keeps it for the verifiers. For the runner's next step (a red climb names
 // each path's fix, 5.4.2 note 12), the outcome also gives the refused paths (Refused, each with what clears it), how a
-// revert is made (Revert) and bonsai check's step (Check). The result never holds a whole diff.
+// revert is made (Revert) and the step for the branch and for bonsai check's findings (Check). The result never holds a whole diff.
 //
 // Labels (note 6): bonsai.allows is read by the guard's own reader (allowsOf), which reads contract §5.6's meaning
 // with no definition in force, as the stop gate reads bonsai.ladder; rung 0 adds no reader of its own.
@@ -88,6 +89,7 @@ import (
 	"time"
 
 	"github.com/LastStep/Bonsai/internal/guard"
+	"github.com/LastStep/Bonsai/internal/recorder"
 	"github.com/LastStep/Bonsai/internal/schema"
 	"github.com/LastStep/Bonsai/internal/workspace"
 )
@@ -123,7 +125,7 @@ type Outcome struct {
 	Refused  []Refusal     // the refused paths, at most MaxListed, in path order: what the reason lists
 	More     int           // refused paths past MaxListed
 	Revert   string        // how a refused path goes back to the base's copy, a command with <path> for the path; "" with no commit
-	Check    string        // bonsai check's part of the next step when its findings make the rung red; "" when they do not
+	Check    string        // the next step of what makes the rung red beside a path: the branch, bonsai check's findings; "" for neither
 }
 
 // Refusal is one changed path the guard's function refuses.
@@ -214,6 +216,18 @@ func judge(ctx context.Context, in Input) Outcome {
 			refused = append(refused, r)
 		}
 	}
+	// On another task's branch the changes are that task's work, judged by the wrong grants (contract §13).
+	var others, unread []string
+	if named.ID != "" && branch != "" && !onBase {
+		if others, unread, err = branchOwners(in.Main, named, branch); err != nil {
+			return errorOutcome("the project's tasks cannot be read (" + oneLine(err.Error()) + "), so whose branch this is " +
+				"cannot be told")
+		}
+	}
+	if len(unread) > 0 {
+		notJudged = append(notJudged, "whether this branch belongs to a task whose file does not parse ("+
+			oneLine(strings.Join(unread, ", "))+")")
+	}
 	found, machine, checkErr := checkFindings(in)
 
 	o := Outcome{Status: "green", Captures: schema.Object{{Key: "checked", Value: json.Number(strconv.Itoa(len(changed)))}}}
@@ -238,20 +252,29 @@ func judge(ctx context.Context, in Input) Outcome {
 			o.Revert = revertWith(from)
 		}
 	}
+	var steps []string
+	if len(others) > 0 {
+		o.Status = "red"
+		step := "climb with --task naming the task whose work this is, or check out " + named.ID + "'s own branch"
+		lines = append(lines, "this branch, "+quote(branch)+", is the bonsai.branch of "+strings.Join(others, ", ")+
+			" and not of the named task "+named.ID+"; next: "+step)
+		steps = append(steps, "the branch "+quote(branch)+" is "+strings.Join(others, ", ")+"'s, not "+named.ID+"'s: "+step)
+	}
 	switch {
 	case checkErr != "":
 		o.Status = "red"
 		lines = append(lines, "bonsai check cannot run in this checkout ("+checkErr+"), so the commit's findings cannot be "+
 			"read; next: rebase the branch on the base branch so it holds the main checkout's bonsai.yaml, or restore it")
-		o.Check = "bonsai check cannot run in this checkout (" + checkErr + "): rebase the branch on the base branch so it " +
-			"holds the main checkout's bonsai.yaml, or restore it"
+		steps = append(steps, "bonsai check cannot run in this checkout ("+checkErr+"): rebase the branch on the base branch so it "+
+			"holds the main checkout's bonsai.yaml, or restore it")
 	case len(found) > 0:
 		o.Status = "red"
 		lines = append(lines, fmt.Sprintf("bonsai check finds %d problem(s) about the commit: %s; next: run bonsai check, "+
 			"which names each one's next step", len(found), strings.Join(found, ", ")))
-		o.Check = fmt.Sprintf("bonsai check finds %d problem(s) about the commit (%s): run: bonsai check --json, which names "+
-			"each one's next step", len(found), strings.Join(found, ", "))
+		steps = append(steps, fmt.Sprintf("bonsai check finds %d problem(s) about the commit (%s): run: bonsai check --json, which names "+
+			"each one's next step", len(found), strings.Join(found, ", ")))
 	}
+	o.Check = strings.Join(steps, "; ")
 	if len(machine) > 0 {
 		notJudged = append(notJudged, "bonsai check's findings about this machine, not the commit ("+strings.Join(machine, ", ")+")")
 	}
@@ -265,6 +288,30 @@ func judge(ctx context.Context, in Input) Outcome {
 	o.Captures = append(o.Captures, schema.Member{Key: "not_judged", Value: nj})
 	o.Reason = strings.Join(lines, "\n")
 	return o
+}
+
+func branchOwners(main string, named guard.NamedGrants, branch string) (owners, unread []string, err error) {
+	if recorder.TaskBranch(named.Task) == branch {
+		return nil, nil, nil
+	}
+	cfg, err := workspace.LoadConfigFull(main)
+	if err != nil {
+		return nil, nil, err
+	}
+	tasks, err := workspace.ReadTaskFiles(main, cfg.Full.Documents.Task)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, e := range tasks {
+		switch {
+		case e.Broken || e.Task == nil:
+			unread = append(unread, e.Path)
+		case e.ID == named.ID || e.Task.Status == "done" || e.Task.Status == "cut":
+		case recorder.TaskBranch(e.Task) == branch:
+			owners = append(owners, e.ID)
+		}
+	}
+	return owners, unread, nil
 }
 
 // errorOutcome is rung 0 unable to run: status error, the reason why.
