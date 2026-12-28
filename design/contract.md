@@ -1168,9 +1168,10 @@ Door 2 skips the queue's checks (`actions_off` to `not_from_queue`) and `stale_s
   its report, reading its brief and the hand-back (`budget-exempt`'s exact forms), with the person's words and "stop and
   report". A note that is there but does not read is held as a stop (`stopped-unreadable`), of that target alone; the
   folder itself unreadable holds every session that names a task and every subagent. A brief named in the call that
-  starts an agent holds it from its first call (others side by side with that one may go on once); one it ties by
-  reading it, or by a SendMessage, from the call after. A nested agent follows its own brief, or, given none, the own
-  task it took from its caller; the session that briefed a stopped agent goes on. Who a stop holds goes by the tied brief
+  starts an agent holds it from its first call (one side by side with that one waits up to 300 ms for the agent's tie
+  and own task to be written, and goes on only where neither is by then); one it ties by reading it, or by a SendMessage, from the
+  call after. A nested agent follows its own brief, or, given none or one that names no task, the own task it took from
+  its caller; the session that briefed a stopped agent goes on. Who a stop holds goes by the tied brief
   and by the agent's own task, the one fixed for its grants (§13): either one stopped holds it. So a brief tied by
   reading holds its agent, though it can never change that task, and a builder restarted on a dead builder's brief,
   which the dead one still ties, is held by its own task (BUG-165). That one has no address to report from: its refusal

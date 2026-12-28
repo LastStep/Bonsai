@@ -12,12 +12,13 @@ package guard
 //   - the one subagent whose id the payload carries, stopped by it.
 //
 // A brief named in the call that started the agent ties at the agent's first call, before this judgment, so a stop set
-// earlier holds it from that very call; calls made side by side with that first one, judged before its tie is written,
-// may go on once, and the next is held (the guard waits on no other call's write). One it ties by reading it, or by a SendMessage's offer, ties while that call is
-// counted, after this judgment: that call goes on and the next is held. An agent with no tied brief and no own
-// task (today's rule, or unclear) is reached by its id, or its session's BONSAI_TASK. A nested agent with a brief of its
-// own is held by that brief's task, not its caller's; one with none is held with its caller where it took its caller's
-// own task, and else goes on.
+// earlier holds it from that very call. A call made side by side with that first one waits up to stateWait for the
+// first one's task line, written after its tie, and is held by either; it goes on only where neither is written by
+// then, and the next is held once one is. One it ties by reading it, or by a SendMessage's offer, ties while that call
+// is counted, after this judgment: that call goes on and the next is held. An agent with no tied brief and no own task
+// (today's rule, or unclear) is reached by its id, or its session's BONSAI_TASK. A nested agent whose brief names a task
+// is held by that task, not its caller's; one with no brief, or whose brief names no task, is held with its caller where
+// it took its caller's own task, and else goes on.
 //
 // A tie that cannot be read, where the state names no own task either, holds no one: the guard cannot tell which task it
 // is, and holding every such agent would stop agents no one stopped. The agent is still reached by its id, and its

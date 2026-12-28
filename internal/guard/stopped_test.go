@@ -5,6 +5,7 @@ package guard
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -642,16 +643,19 @@ func TestStoppedTaskHoldsARestartedBuilder(t *testing.T) {
 	}
 }
 
-// A helper given no brief took its caller's own task, so it is held with its caller.
+// A helper given no brief, or one that names no task, took its caller's own task, so it is held with its caller.
 func TestStoppedTaskHoldsAHelperOnItsCallersTask(t *testing.T) {
 	c := newCrew(t, "running", "running")
 	c.spawn("", "", "l1", leadType, "Your brief is "+c.brief("lead@T-0001")+".")
 	c.spawn("l1", leadType, "h1", menderType, "go")
-	read := c.call("h1", menderType, "Read", readOf(c.dir, "free.txt"))
+	c.spawn("l1", leadType, "h2", menderType, "Your brief is "+c.brief("mender")+".")
+	read := func(id string) string { return c.call(id, menderType, "Read", readOf(c.dir, "free.txt")) }
 	stopNote(t, c.dir, stops.Task, "T-0002", stopWords)
-	wantSecond(t, c.dir, read, 0, "")
+	wantSecond(t, c.dir, read("h1"), 0, "")
+	wantSecond(t, c.dir, read("h2"), 0, "")
 	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
-	wantSecond(t, c.dir, read, 2, RuleStopped)
+	wantSecond(t, c.dir, read("h1"), 2, RuleStopped)
+	wantSecond(t, c.dir, read("h2"), 2, RuleStopped)
 }
 
 // A task line still to be written is waited for, once, inside the guard's time: written meanwhile, it holds the agent;
@@ -687,6 +691,43 @@ func TestAStopAndATaskLineNotWrittenYet(t *testing.T) {
 		done <- st.Append(sessA, "b2", agents.Event{E: agents.EventTask, At: agents.StampMilli(testNow), Task: "T-0001"})
 	}()
 	wantSecond(t, c.dir, read("b2"), 2, RuleStopped)
+	if err := <-done; err != nil {
+		t.Error(err)
+	}
+}
+
+// A call side by side with the agent's first one, whose tie and task lines land while it waits: the tie holds it, its
+// own task being unclear (the brief's address and task differ).
+func TestAStopAndATieWrittenDuringTheWait(t *testing.T) {
+	c := newCrew(t, "running", "running")
+	brief := c.message("brief", "orchestrator", "lead@T-0001", "T-0002", true)
+	c.spawn("", "", "b1", leadType, "Your brief is "+brief+".")
+	read := c.call("b1", leadType, "Read", readOf(c.dir, "free.txt"))
+	wantSecond(t, c.dir, read, 0, "")
+	st := stateOf(t, c.dir, sessA, "b1")
+	if own := st.OwnTask(); own.Pending || !own.Unclear() || st.Window().Tie == nil {
+		t.Fatalf("own task %+v, tie %+v", own, st.Window().Tie)
+	}
+	raw, err := os.ReadFile(c.statePath("b1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	header, lines, _ := strings.Cut(string(raw), "\n")
+	writeFile(t, c.statePath("b1"), header+"\n")
+	stopNote(t, c.dir, stops.Task, "T-0001", stopWords)
+	done := make(chan error, 1)
+	go func() {
+		time.Sleep(stateWait / 6)
+		f, err := os.OpenFile(c.statePath("b1"), os.O_APPEND|os.O_WRONLY, 0)
+		if err == nil {
+			_, err = f.WriteString(lines)
+			err = errors.Join(err, f.Close())
+		}
+		done <- err
+	}()
+	if s := wantSecond(t, c.dir, read, 2, RuleStopped); !strings.Contains(s, "which your brief "+brief+" is for") {
+		t.Errorf("%s", s)
+	}
 	if err := <-done; err != nil {
 		t.Error(err)
 	}
