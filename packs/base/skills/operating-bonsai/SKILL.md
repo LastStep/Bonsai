@@ -3,17 +3,14 @@ name: operating-bonsai
 description: "How an agent runs Bonsai unattended, every refusal by its next step. Open it before you run any bonsai command: read status, act on a bonsai check finding, prove a task with bonsai ladder, ask the person, brief or report to another agent, and whenever Bonsai or its guard refuses anything. Linking, updating and editing bonsai.yaml are in base:operating-setup."
 ---
 
-<!-- skills/operating-bonsai/SKILL.md (base:operating-bonsai): the core every agent reads before any bonsai call; no
-template, no copy of a list. Its frontmatter: base's README.md, "Skill files". A word that changes what a project or
-this machine is set up with (install, settings, labels) goes to the other half, base:operating-setup; a word an agent
-uses while it works, here. Bonsai's cmd/bonsai/operating_test.go holds every bonsai line in the two to the command
-table, each to its size, and every word of the table to one of them. -->
+<!-- skills/operating-bonsai/SKILL.md (base:operating-bonsai): no template, no copy of a list. Its frontmatter: base's
+README.md, "Skill files". A word that changes what a project or this machine is set up with goes to the other half,
+base:operating-setup; a word an agent uses while it works, here. Bonsai's cmd/bonsai/operating_test.go holds both. -->
 
 # Operating Bonsai
 
-This is the core, read before any `bonsai` call. Linking, updating and editing `bonsai.yaml` are in
-`base:operating-setup`; open it for those. This skill describes the `bonsai` of base's pinned commit; the copy you
-run describes itself:
+Linking, updating and editing `bonsai.yaml` are in `base:operating-setup`. This skill describes the `bonsai` of
+base's pinned commit; the copy you run describes itself:
 
 ```sh
 bonsai --help --json
@@ -21,13 +18,13 @@ bonsai check --schema bonsai.error
 ```
 
 The first lists every word, flag, exit code and error word with its usual `who`; the second prints a
-format's fields. Read them instead of guessing.
+format's fields. Read them; never guess.
 
 ## Every answer is --json
 
 Give every word `--json` (all but `bonsai hook`). On a refusal read `error.code` and `error.next`: when `next.who`
 is `agent`, run `next.do` as written; when it is `person`, stop and hand the person `next.do` exactly, with one line
-on why. Never find a way round it.
+on why. Never work round it.
 
 ## Where things stand
 
@@ -90,7 +87,8 @@ land in the main checkout. More: `base:bug`.
 
 `bonsai task move <id> <status> --json` previews a move (whose, needs, changes, `fingerprint`); `--yes` writes the
 main checkout's file, `--expect <fp>` holds it to the preview, `--from <status>` to what you read. Never edit a status
-or lane line by hand (`status-line`, `lane-line`); a lane: `bonsai task lane <id> <lane|none>`. A person's move
+or lane line by hand (`status-line`, `lane-line`), nor write a task file by a shell line; `bonsai.allows` is changed in
+the person's own session alone (`allows-line`). A lane: `bonsai task lane <id> <lane|none>`. A person's move
 (`person-only`) is theirs: report its line; in the session they talk to, their chat words make it:
 `--via chat --words "<words>"`. Commit after.
 
@@ -139,7 +137,7 @@ written, `log-failed`, keeps no record, and its word is printed only). Act on th
   same place (`<place> message --show <id>`, or a Read of its file). With no address (no brief tied to you), every
   call is refused and your last reply is your report. A call the guard cannot count is refused the same way: try it
   once more, else report.
-- `stopped`, `stopped-unreadable`: a person stopped your task or you (`bonsai stop`), their words in it.
+- `stopped`, `stopped-unreadable`: a person stopped your task or you, their words in it.
   Report by its `next.do`, end the turn; a named session may stop (`stop-by-person`). Only they lift it; stopped time counts against your budget.
 - `call-refused`: hand the work back to your caller in your report, naming what is left.
 - `role-writes-nothing`: your role changes nothing; put the change in your report.
@@ -152,11 +150,12 @@ messages` for a brief left unanswered. Agent teams' teammates are not held by th
 
 ## The guard
 
-A protected path needs the running task's grant: never write it another way (a shell redirect, a script), and
-never set `disableAllHooks`. When every edit, command or agent start is refused because `bonsai` is missing or broken,
-stop and tell the person: the install is theirs (where packs declare roles, reading and asking still work). `bonsai hook guard`, `bonsai hook start`, `bonsai
-hook stop`, `bonsai hook record` and `bonsai hook now` are Claude Code's, run from the settings lines on each call: never run them by
-hand.
+A protected path needs a grant: your own task's (your brief's: `base:task`), while it reads `running`.
+Never write it another way (a shell redirect, a script), and never set `disableAllHooks`. Copying a folder's contents
+into the project's top (`cp -r dist/* .`) is refused: name the files or the folder. When every edit, command or
+agent start is refused because `bonsai` is missing or broken, tell the person: the install is theirs (where packs
+declare roles, reading and asking still work). `bonsai hook guard`, `bonsai hook start`, `bonsai hook stop`,
+`bonsai hook record` and `bonsai hook now` are Claude Code's, run from the settings lines: never run them by hand.
 
 ## The person's gates, and why
 
@@ -166,7 +165,7 @@ Each lets new code run on the person's machine, takes the guard out, or loosens 
   project, the person's grant through it; elsewhere the person types it;
 - every loosening of `bonsai.yaml`, and every pack's version (`base:operating-setup`), whoever asks;
 - `bonsai stop <task>` or `--agent <id>`, and `--clear`: it holds every session with that `BONSAI_TASK` (the person's too)
-  and every agent briefed for it; `bonsai stop --list --json` is yours to read;
+  and every agent whose brief or own task it is; `bonsai stop --list --json` is yours to read;
 - person-only files under `command` mode;
 - Bless where a studio manages the project (elsewhere you raise a floor yourself, by the rule in
   `base:operating-setup`);

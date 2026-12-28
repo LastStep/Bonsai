@@ -9,7 +9,7 @@
   (every command read by its `--json` and each refusal by its next step, status, check, the ladder, asks, briefs and
   budgets, the guard, and the steps that stay the person's), and `base:operating-setup`, opened to link, update, edit
   `bonsai.yaml`, work where `status_command` is set and set up this machine. From base 1.3.0 they name `bonsai task`
-  and `bonsai stop`, so base needs Bonsai 1.2.0 or later.
+  and `bonsai stop`, and from base 1.5.0 they say how several tasks run at once, so base needs Bonsai 1.3.0 or later.
 - **The standard for comments in code**, `base:code-comments`, opened before writing, changing or reviewing code: a
   comment says only what the code cannot show. From base 1.4.0.
 - **The walls**: deny rules that stop agents reading the files that commonly hold keys, tokens and logins, and

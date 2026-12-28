@@ -33,10 +33,10 @@ yet is written `null` or `[]`, never left out.
 | `started` | The day work started, the UTC day: a move into `running` or `verify` sets it when it is empty | a date, or `null` before | `null` |
 | `finished` | The day the task reached `done` or `cut`, the UTC day: that move sets it | a date, or `null` before | `null` |
 | `labels` | Everything else, by label name: Bonsai's five below, and any label a linked pack defines (the block in `CLAUDE.md` lists each with its kind) | a mapping of label names to values; `{}` for none | as in the template |
-| `labels.bonsai.branch` | The branch the task is built on | text matching `^[A-Za-z0-9._/-]{1,100}$`; leave the label out to build on the base branch (an empty or null value is a check finding) | `t0042-dark-mode` |
+| `labels.bonsai.branch` | The branch the task is built on, one per task: rung 0 is red on a branch that another open task names and this one does not | text matching `^[A-Za-z0-9._/-]{1,100}$`; leave the label out to build on the base branch (an empty or null value is a check finding) | `t0042-dark-mode` |
 | `labels.bonsai.priority` | What matters most on this task. `now`: what matters most; `next`: after `now`; `later`: the rest; `parked`: the person paused it on purpose (it is not blocked and not idle, and nothing should ask the person about it). Leaving it out reads as `later`. Agents may set it; no check holds a `running` task off `parked` | one of `now`, `next`, `later`, `parked`; leave the label out for `later` (an empty or null value is a check finding) | `next` |
 | `labels.bonsai.ladder` | The rungs this task climbs beyond the project's floor; it adds rungs and never drops one | a list of rung numbers; `[]` for the floor alone | `[]` |
-| `labels.bonsai.allows` | The protected paths this task may change, as globs; the guard grants them only while the task reads `running`. A path on the person-only list counts only when a person granted it | a list of globs from the project's top, forward slashes; `[]` for none | `["assets/themes/**"]` |
+| `labels.bonsai.allows` | The protected paths this task may change, as globs; the guard grants them only while the task reads `running`, to that task's own agents ("Several tasks at once", below). Only the person's own session changes this list (`allows-line`). A path on the person-only list counts only when a person granted it | a list of globs from the project's top, forward slashes; `[]` for none | `["assets/themes/**"]` |
 | `labels.bonsai.wants` | The person-only paths the task asks for; a person's approval or grant copies them into `bonsai.allows` | a list of globs, as `bonsai.allows`; `[]` for none | `[]` |
 
 ```markdown
@@ -80,6 +80,24 @@ What it leaves alone on purpose, above all anything nearby that a builder would 
 
 Anything learnt that the next agent would otherwise find out again. Added to as the work goes.
 ```
+
+## Several tasks at once
+
+Any number of tasks may read `running`. Where a linked pack declares roles, a subagent's task is the one its brief
+names, fixed at its first call:
+
+- It gets that task's `bonsai.allows`, and its log lines and hours are filed there. Reading another agent's brief
+  changes nothing, and no later brief moves it: other work is a new brief to a new agent.
+- When Bonsai cannot tell its task, it gets no grant, and the refusal says why and what to do.
+- With no brief (the person's own session has none), nothing is granted while several tasks run; an agent that
+  another agent starts with none takes its caller's task.
+- **A branch built on another task's branch** is judged whole by rung 0 until that one lands: list in its
+  `bonsai.allows` the protected paths changed beneath it too.
+
+Where no pack declares roles, no agent has a task of its own: with two `running` and none named, nothing is granted.
+
+No agent writes a task file by a shell line, in any checkout: use the edit tools, and `bonsai task` for its status and
+lane.
 
 ## Moving a task
 
