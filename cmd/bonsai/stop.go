@@ -36,11 +36,11 @@ var haltWord = &Word{
 	Summary: "halt a task's agents, or one agent (a person's command)",
 	Args:    "<task> [flags]",
 	About: `It stops every session started for the task (BONSAI_TASK names it) with the agents inside it, and every agent whose
-brief is to <role>@<task>, or with --agent the one agent of that id. From its next tool call a stopped agent is
+brief is to <role>@<task> or whose own task it is, or with --agent the one agent of that id. From its next tool call a stopped agent is
 refused everything but its report, reading its brief and the hand-back, with your words, until you lift the stop;
 its session may end without a green ladder. The session you talk to is not stopped, unless you started it with
-BONSAI_TASK set to that task. The session that briefed a stopped agent goes on. An agent that tied no brief is
-stopped by its id: bonsai agents --json lists them.
+BONSAI_TASK set to that task. The session that briefed a stopped agent goes on. An agent with no brief and
+no task of its own is stopped by its id: bonsai agents --json lists them.
 `,
 	Flags: []Flag{
 		{Name: "--agent", Value: "ID", Help: "stop (or with --clear, free) the one agent of this id, in place of a task"},
@@ -166,9 +166,9 @@ func runStop(c *call) int {
 	}
 	if kind == stops.Task {
 		out += "  who     every session with BONSAI_TASK=" + target + " and the agents inside it, and every agent\n" +
-			"          whose brief is to <role>@" + target + ", from their next tool call.\n" +
-			"          An agent that tied no brief goes on: stop it by its id, bonsai stop --agent <id>\n" +
-			"          (bonsai agents lists each agent and its brief)\n"
+			"          whose brief is to <role>@" + target + " or whose own task it is, from their next tool call.\n" +
+			"          An agent with no brief and no task of its own goes on: stop it by its id,\n" +
+			"          bonsai stop --agent <id> (bonsai agents lists each agent, its task and its brief)\n"
 	} else {
 		out += "  who     that one agent, from its next tool call\n"
 	}

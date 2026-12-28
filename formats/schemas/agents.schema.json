@@ -144,7 +144,7 @@
             ]
           },
           "task": {
-            "description": "The task it served: its tied brief's, or a named session's BONSAI_TASK; null for none.",
+            "description": "The task it served: for a subagent, its own task as the guard fixed it at its first call (contract §13: the one its brief names), null when that is unclear, when the session's rule applies to it, or when none was written down (set 16); for a named session, its BONSAI_TASK; null for none.",
             "examples": [
               "T-5510",
               null

@@ -480,7 +480,7 @@
     },
     {
       "path": "schemas/agents.schema.json",
-      "sha256": "bb5edeb96539ee80eccf8a6b52030c3a84c2a7cb35fe78b40945fbc7b1bbee9e"
+      "sha256": "2c3c5f5a8c4de6574c88b63c16e6f81a34d364b12532a0171a92de509571f92e"
     },
     {
       "path": "schemas/ask.schema.json",
@@ -600,7 +600,7 @@
     },
     {
       "path": "schemas/stop.schema.json",
-      "sha256": "d83433caf60a06187f4231406bcefb2351509b2f79eeb4d9d33ecd37f519a9ec"
+      "sha256": "3241f676e9069db2b59e24f5e2322d4b03c42fb3972adfea25244922e0e2ead1"
     },
     {
       "path": "schemas/task.schema.json",

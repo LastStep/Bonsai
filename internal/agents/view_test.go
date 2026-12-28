@@ -481,8 +481,6 @@ func tree(agents []format.Agent) string {
 	return strings.Join(lines, "\n")
 }
 
-// The same files written in the other order give the same answer, byte for byte (the message ids aside, which are
-// made fresh each time).
 func TestTheViewShowsTheFixedTask(t *testing.T) {
 	f := &fixture{main: t.TempDir()}
 	s := Store{Main: f.main}
@@ -518,6 +516,8 @@ func TestTheViewShowsTheFixedTask(t *testing.T) {
 	}
 }
 
+// The same files written in the other order give the same answer, byte for byte (the message ids aside, which are
+// made fresh each time).
 func TestViewOrder(t *testing.T) {
 	read := func(reversed bool) string {
 		f := makeFixture(t, reversed)

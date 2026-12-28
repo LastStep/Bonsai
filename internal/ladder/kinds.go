@@ -117,8 +117,6 @@ func guardKind(c *Climb, r format.Rung) Outcome {
 	return out
 }
 
-// rung0Next is a red rung 0's fix, as a red climb's next names it: each refused path with its rule and what clears it,
-// how a revert is made, and bonsai check's step; who is person when a person-only path is refused in command mode.
 func rung0Next(c *Climb, o rung0.Outcome) (string, string) {
 	var parts []string
 	person := false
