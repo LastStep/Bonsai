@@ -60,14 +60,15 @@
 //
 // The outcome (note 5): green, with the count of changed paths in captures (checked); red, with each refused path and
 // its rule, at most MaxListed of them, the open tasks whose branch this is where it is not the named one's, bonsai
-// check's findings by word and file, and the next step, in the reason; error
-// when git cannot say what changed, or when the judgment runs past its limit (Input.Timeout: the rung's timeout_s, else
-// DefaultTimeout), its git calls then ended (bonsai check's own few reads are Bonsai's and not cut). The reason also says what was not judged (the branch's commits with no base,
-// machine findings), on a green rung too; and since a result keeps a rung's reason only when it is not green
-// (bonsai.ladder/1), the same is a text capture, not_judged (each thing not judged, joined by "; "; null when
-// everything was judged), so a green result keeps it for the verifiers. For the runner's next step (a red climb names
-// each path's fix, 5.4.2 note 12), the outcome also gives the refused paths (Refused, each with what clears it), how a
-// revert is made (Revert) and the step for the branch and for bonsai check's findings (Check). The result never holds a whole diff.
+// check's findings by word and file, and the next step, in the reason; error when git cannot say what changed, or when
+// the judgment runs past its limit (Input.Timeout: the rung's timeout_s, else DefaultTimeout), its git calls then
+// ended (bonsai check's own few reads are Bonsai's and not cut). The reason also says what was not judged (the
+// branch's commits with no base, machine findings), on a green rung too; and since a result keeps a rung's reason only
+// when it is not green (bonsai.ladder/1), the same is a text capture, not_judged (each thing not judged, joined by ";
+// "; null when everything was judged), so a green result keeps it for the verifiers. For the runner's next step (a red
+// climb names each path's fix, 5.4.2 note 12), the outcome also gives the refused paths (Refused, each with what
+// clears it), how a revert is made (Revert) and the step for the branch and for bonsai check's findings (Check). The
+// result never holds a whole diff.
 //
 // Labels (note 6): bonsai.allows is read by the guard's own reader (allowsOf), which reads contract §5.6's meaning
 // with no definition in force, as the stop gate reads bonsai.ladder; rung 0 adds no reader of its own.
