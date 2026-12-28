@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6058
 title: "Tasks at once, stage 5: the live run of two builders, the end verifier, the pre-release for the director"
-status: todo
+status: running
 lane: null
 done_when:
   - "the plan's live run done with real Claude Code on a stamped pre-release, its transcript and log kept; every step as the plan says"
@@ -12,7 +12,7 @@ done_when:
 depends_on: [T-6057]
 blocked_by: null
 created: 2026-12-26
-started: null
+started: 2026-12-28
 finished: null
 labels:
   bonsai.ladder: []

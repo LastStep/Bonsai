@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6054
 title: "Tasks at once, stage 1: the contract, formats set 16, an agent's task in the active-task function"
-status: running
+status: done
 lane: null
 done_when:
   - "contract sections 7.5, 8.1, 10.2, 10.7, 13 and 22 say the plan's rules; section 22 says a brief never grants anything itself"
@@ -13,7 +13,7 @@ depends_on: []
 blocked_by: null
 created: 2026-12-26
 started: 2026-12-26
-finished: null
+finished: 2026-12-28
 labels:
   bonsai.ladder: []
   bonsai.allows: ["design/contract.md"]
