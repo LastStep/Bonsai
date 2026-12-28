@@ -7,11 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Packs
+## [1.3.0] - not yet released
+
+> Several tasks run at once, each agent held to its own. Formats set 16 adds the active-task cases of an agent's own
+> task and changes what the log's and the sessions table's `task` mean for a subagent; every file written by 1.2.0 reads
+> as before. Needs base 1.5.0 and, where a project has it, the workflow pack 1.4.0 for the text that says how.
+
+### What a person can now do
+- **Run several tasks at the same time.** Each builder may change only the protected files its own task allows, and its
+  log lines and hours are filed under that task. An agent's task is the one its brief names, fixed when it starts;
+  opening another agent's brief gives it nothing. When Bonsai cannot tell an agent's task, it grants nothing and says
+  why. This works where a project's packs declare roles; elsewhere two running tasks still grant nothing.
+- **Be the only one who widens a task.** Only the session you talk to may change a task's list of allowed files
+  (`bonsai.allows`). Other agents are refused, and no agent may write a task file by a shell line.
+- **Stop a task and reach every agent on it.** `bonsai stop <task>` now holds an agent by its own task as well as by its
+  brief, so a builder restarted on a dead builder's brief stops too (BUG-165).
+- **See who works on what.** `bonsai agents` shows the task each agent was fixed to, and the warning about several
+  running tasks says who gets what.
 - **base 1.4.0's comment standard** (T-6049), already released: the skill `base:code-comments` says a comment in code
-  tells only what the code cannot show (why it is so, a limit from outside, a trap), and base's block tells every
-  session to open it before writing, changing or reviewing code. It needs no newer Bonsai. The workflow pack's 1.3.0
-  holds work to it.
+  tells only what the code cannot show, and base's block tells every session to open it before changing code. The
+  workflow pack's 1.3.0 holds work to it.
+
+### What changes when you install it, in every linked project
+- **Install it with no agent running.** An agent already at work gets no protected file from then on, and its hours are
+  filed under `none`. Start the work again with a new brief to a new agent.
+- **The session you talk to gets no protected file while several tasks run.** It briefs a builder, or waits until one
+  task runs.
+- **An agent never changes task.** Other work is a new brief to a new agent.
+- **A climb is red on another task's branch:** the guard rung refuses a branch that another open task names as its
+  `bonsai.branch` and the climbed task does not.
+- **Copying a folder's contents into the project's top is refused to agents** (`cp -r dist/* .`) where packs declare
+  roles, since it could land on the task folder. Naming the files, or the folder, passes.
+- **No hook line changes,** so `--allow-exec` is not needed. Move each project's packs with `bonsai pack set`: base to
+  1.5.0, workflow to 1.4.0.
+
+### Limits
+- **The shell rule stops mistakes, not an agent set on getting past it:** a script, an interpreter or a tool the guard
+  does not read can still write a task file.
+- **Ladder climbs still go one at a time on a machine.** A second one waits, then says when to try again.
 
 ## [1.2.0] - 2026-12-22
 
