@@ -69,3 +69,14 @@ None after the climb; checked with `ps -eo pid,etime,cmd`, as the report message
 ## What it cost
 
 Not known. Brief M-2026-12-28-de9cc7e2, model opus; no helper was called.
+
+## Second round, brief M-2026-12-28-581edfa5 (the end verifier's FAIL), 2026-12-28 17:45
+
+Words only, on the rebased `d0e84f84`. The texts said the shell rule (`allows-line`) holds every agent. It holds, where packs
+declare roles, the agents the person's session starts and a session started as a role; the person's own session is not held.
+
+- Corrected: contract sections 10.1 and 13; `docs/features.md`, the rows on a task's grants and on task moves; the
+  changelog's two sentences, the copy into the project's top among them; the spec's section 7 note; `operating-bonsai`.
+- A sweep of both packs, `docs/`, the README, the spec, the contract and the changelog found no other description with the
+  fault. The skills' plain instructions to agents are left as they are, as the brief says. The workflow pack is unchanged.
+- The climb's result is in the report message.

@@ -943,9 +943,11 @@ The studio's two doors still decide when a move is made and commit it; they no l
   way. On the base they are the command's: in `agents` mode rung 0 does not judge them there (as the tables and a bug's
   status line, which it judges in neither mode); in `command` mode it refuses a status or lane line that differs from
   the last commit (from what the base's upstream holds, where it has one), and its next step is to commit the move
-  `bonsai task` made (and push it, where there is an upstream), never to undo it. A shell write onto a status line
-  (`sed`) is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a forbidden move after
-  the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an agent's
+  `bonsai task` made (and push it, where there is an upstream), never to undo it. A shell write onto a task
+  file (`sed`) is refused, where packs declare roles and the guard can read it, to the agents the person's session
+  starts and to a session started as a role (`allows-line`, §13); from the person's own session, or where no pack
+  declares roles, it is not judged: `bonsai check`'s history checks (`approve-first`, `task-moved-out`) find a
+  forbidden move after the fact. **Bugs are held the same way** (the director, 19 Nov, "always bonsai bug"): the guard refuses an agent's
   edit of a bug file's status line (a new bug file by hand starts at `open`) and names `bonsai bug`, which writes every
   bug move itself, in the main checkout, logged (§8.2).
 - **Managed or not** is a Bonsai machine setting, set at registration (§15.2): `status_writes: command` with
@@ -1366,8 +1368,9 @@ gets no grant. It briefs a builder, or waits.
   hold "for as long as the task reads running"). An agent's own task is held to the same: at any other status it grants
   nothing, whatever else is running. Only the person's own session changes a task's `bonsai.allows` with the file
   tools: the guard refuses any other caller's edit that changes it, that creates a task with one that is not empty,
-  or that leaves a list it cannot read (rule `allows-line`), in every mode; and it refuses every agent a shell write it
-  can read onto a task file, in any checkout of the project. A put-back by git (`checkout`, `restore`) is
+  or that leaves a list it cannot read (rule `allows-line`), in every mode. Where packs declare roles it also
+  refuses the agents that session starts, and a session started as a role, a shell write it can read onto a task file,
+  in any checkout of the project; the person's own session is not held by that. A put-back by git (`checkout`, `restore`) is
   judged in the main checkout alone, whose files are the ones that grant. The rule is a tripwire, as every shell rule
   is: it stops mistakes, not an agent set on getting past it. Among what gets past, known and accepted: a script, an
   interpreter or a variable; an unpacker, a sync, an editor or another write word the guard does not know (`tar`,

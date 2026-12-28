@@ -19,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opening another agent's brief gives it nothing. When Bonsai cannot tell an agent's task, it grants nothing and says
   why. This works where a project's packs declare roles; elsewhere two running tasks still grant nothing.
 - **Be the only one who widens a task.** Only the session you talk to may change a task's list of allowed files
-  (`bonsai.allows`). Other agents are refused, and no agent may write a task file by a shell line.
+  (`bonsai.allows`) with the edit tools; every other agent is refused. Where packs declare roles, the agents that
+  session starts, and a session started as a role, are also refused a shell line that writes a task file. The session
+  you talk to is not held by that shell rule.
 - **Stop a task and reach every agent on it.** `bonsai stop <task>` now holds an agent by its own task as well as by its
   brief, so a builder restarted on a dead builder's brief stops too (BUG-165).
 - **See who works on what.** `bonsai agents` shows the task each agent was fixed to, and the warning about several
@@ -36,8 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An agent never changes task.** Other work is a new brief to a new agent.
 - **A climb is red on another task's branch:** the guard rung refuses a branch that another open task names as its
   `bonsai.branch` and the climbed task does not.
-- **Copying a folder's contents into the project's top is refused to agents** (`cp -r dist/* .`) where packs declare
-  roles, since it could land on the task folder. Naming the files, or the folder, passes.
+- **Copying a folder's contents into the project's top is refused** (`cp -r dist/* .`), where packs declare roles, to
+  the agents your session starts and to a session started as a role, since it could land on the task folder. Naming
+  the files, or the folder, passes. The session you talk to is not held by it.
 - **No hook line changes,** so `--allow-exec` is not needed. Move each project's packs with `bonsai pack set`: base to
   1.5.0, workflow to 1.4.0.
 

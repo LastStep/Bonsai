@@ -748,8 +748,9 @@ cannot read blocks. The guard keeps its own timer under the hook's `timeout`, si
 > **Changed 26 Dec (plan P-T-6053; contract §13):** several tasks may read `running` at once. Where packs declare
 > roles, the guard fixes each subagent's task at its first call, from the brief it was started on, and that task's
 > grants alone count for it; one whose task the guard cannot tell gets none, and so does a session that names no task
-> while several run. Only the person's own session changes a task's `bonsai.allows` with the file tools, and no agent
-> writes a task file by a shell line the guard can read (rule `allows-line`): a tripwire, like the rest. A person's stop
+> while several run. Only the person's own session changes a task's `bonsai.allows` with the file tools; the agents
+> that session starts, and a session started as a role, are also refused a shell line the guard can read that writes a
+> task file, which the person's own session is not (rule `allows-line`): a tripwire, like the rest. A person's stop
 > of a task holds an agent by its tied brief or by its own task. Rung 0 is red on a branch that another open task names
 > and the climbed one does not.
 
