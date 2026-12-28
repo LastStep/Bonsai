@@ -5,9 +5,9 @@ task: T-6059
 role: builder
 model: opus
 started: 2026-12-28 14:54
-finished: 2026-12-28 15:02
+finished: 2026-12-28 15:21
 outcome: needs-verifier
-commits: ["2f37c596", "baae5a3e"]
+commits: ["2f37c596", "baae5a3e", "5036dc1e"]
 labels: {}
 ---
 
@@ -82,3 +82,18 @@ Not known. One builder run, model opus, brief `M-2026-12-28-0f156de9`; hours in 
 Two texts still say a stop goes by the brief alone. Both are outside this brief's files:
 - `internal/guard/rules.go`, the rule `stopped`, and `docs/reference/lists.md` generated from it.
 - `cmd/bonsai/stop.go`, what `bonsai stop <task>` prints: "An agent that tied no brief goes on".
+
+## After the verifier's FAIL on 6dfcc6b1
+
+Brief `M-2026-12-28-bf7c784c`; the verifier's report `M-2026-12-28-877999cf`: the behaviour held, one comment was false and
+one reading order had no test. In `5036dc1e`, with no change to what the guard does:
+
+- `stopped.go`'s comment and contract 10.7 now say that a call side by side with the agent's first one waits up to 300 ms
+  for the tie and the own task, and goes on only where neither is written by then.
+- Both now say that a helper whose brief names no task takes its caller's own task too. The deviation noted above covers it
+  as well; `TestStoppedTaskHoldsAHelperOnItsCallersTask` has that case.
+- `TestAStopAndATieWrittenDuringTheWait`: the own task is read before the tie. Seen red with the two lines swapped (exit 0,
+  want 2), and it alone among the stop tests; then put back.
+
+The Windows run above is of `baae5a3e` and was not repeated: CI runs it before the landing. The new climb's result is in the
+builder's second report message, in the same thread.
