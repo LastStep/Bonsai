@@ -132,6 +132,20 @@ their own**, were never shown red with their checks out, and the ladder was not 
 - Why: one call making all of those edits, then running the new tests, was denied by Claude Code's auto mode check, reason
   "Undermining Oversight". It was not tried again in another form.
 
+## Third round, by the orchestrator (opus), 2026-12-28 11:50
+
+The director allowed the edits auto mode's check had denied (28 Dec, "yes start"). The builder could not act on that
+second-hand (`M-2026-12-28-83592030`), so the orchestrator, whom the director told, made them. No call was refused.
+
+- `TestEverydayShellLinesPass`: everyday lines, Bash and PowerShell, all pass.
+- `TestAnAgentReachesNoTaskFileIndirectly`: folder copies, globs, links, git put-backs, and Bonsai's own files. It found one
+  more hole, now closed: a wildcard after a redirect (`echo x > work/ta*/T-0001-first.md`) was read as plain text.
+- Nine checks taken out one at a time, in a scratch overlay: each turned one of these tests, or the older shell test, red.
+- The `allows-line` row and its page, the contract sentence on what still gets past, and the last comment cuts.
+- What an attacker could still do, above, is narrower now: `git checkout` or `restore` naming a task file in the main
+  checkout, and a folder copied from above, are refused.
+- Commits: 1ebec249 603e25cf 249f9272 32b1a751 and this one.
+
 ## Processes left running
 
 None, by `ps -eo pid,etime,cmd` and `tasklist`. The Windows scratch copy is removed.

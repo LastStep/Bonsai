@@ -1363,8 +1363,9 @@ gets no grant. It briefs a builder, or waits.
   nothing, whatever else is running. Only the person's own session changes a task's `bonsai.allows` with the file
   tools: the guard refuses any other caller's edit that changes it, that creates a task with one that is not empty,
   or that leaves a list it cannot read (rule `allows-line`), in every mode; and it refuses every agent a shell write it
-  can read onto a task file, in any checkout of the project. A script it cannot read can still get past (a tripwire, as
-  every shell rule is).
+  can read onto a task file, in any checkout of the project. What it cannot read still gets past (a tripwire, as every
+  shell rule is): a script, an interpreter or a variable, an unpacker or a sync (tar, unzip, rsync), and git where the
+  line names no task file (a branch checked out, a merge, a stash).
 - **Rung 0** judges the diff against the named task's grants at any status: it judges finished work. While several
   tasks run, each branch is judged by its own: with a task named, on a branch other than the base, rung 0 is red when
   another task that is not `done` or `cut` has this branch as its `bonsai.branch` and the named one does not.
