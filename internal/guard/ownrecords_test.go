@@ -37,8 +37,8 @@ func (c *crew) namedBy() map[string]map[string]bool {
 	c.t.Helper()
 	out := map[string]map[string]bool{}
 	for _, r := range sessionRecords(c.t, c.dir, c.call("", "", "Bash", bash("ls"))) {
-		if ev := r.String("event"); ev != "guard" && ev != "spawn" {
-			continue
+		if r.String("event") == "subagent_start" {
+			continue // written before the agent's first call, which fixes its task
 		}
 		id := r.String("subagent_id")
 		if out[id] == nil {
@@ -81,11 +81,12 @@ func TestEachAgentsRecordsAndHoursAreItsOwnTasks(t *testing.T) {
 
 			named := c.namedBy()
 			for _, a := range ran {
-				if got := named[a.id]; len(got) != 2 || !got["guard "+a.task] || !got["spawn "+a.task] {
+				if got := named[a.id]; len(got) != 4 || !got["guard "+a.task] || !got["spawn "+a.task] ||
+					!got["subagent_stop "+a.task] || !got["usage "+a.task] {
 					t.Errorf("%s's records name %v, want %q on each", a.id, got, a.task)
 				}
 			}
-			if got := named[""]; len(got) != 1 || !got["guard "] {
+			if got := named[""]; !got["guard "] || got["guard T-0001"] || got["guard T-0002"] {
 				t.Errorf("the session's own records name %v", got)
 			}
 			rows, err := sessions.Found(filepath.Join(c.dir, filepath.FromSlash(LogDir)), clock)

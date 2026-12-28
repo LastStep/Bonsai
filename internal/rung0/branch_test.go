@@ -59,6 +59,9 @@ func TestABranchThatIsNotAnotherTasksToJudge(t *testing.T) {
 	wt := f.worktree(t)
 	write(t, f.main, "work/tasks/T-0902-todo.md", onBranch("T-0902", "running", "task"))
 	red(t, f.climb(t, wt, "T-0901"), "T-0902")
+	// The named task has a branch and T-0903 none, so a detached HEAD's empty name would match T-0903's.
+	write(t, f.main, "work/tasks/T-0901-the-task.md", onBranch("T-0901", "running", "mine"))
+	write(t, f.main, "work/tasks/T-0903-x.md", taskMD("T-0903", "running", ""))
 	testpack.Git(t, wt, "checkout", "-q", "--detach")
 	green(t, f.climb(t, wt, "T-0901"), 0)
 }
