@@ -10,6 +10,8 @@
 //     the new start;
 //   - a subagent_start opens a subagent run, closed by the subagent_stop with its subagent_id; a run with no stop ends
 //     when its session's span ends;
+//   - a session's task is its start's target; a subagent run's is its stop's target, else the newest task its own
+//     records name, else its start's target (contract section 7.5);
 //   - a span with no end whose file's last record is more than 24 hours old ends at that last record (a killed or
 //     crashed session); otherwise it is open: no row yet, and Open says so, for the table and for the cleaner.
 //
@@ -21,6 +23,7 @@ import (
 	"time"
 
 	"github.com/LastStep/Bonsai/internal/format"
+	"github.com/LastStep/Bonsai/internal/message"
 	"github.com/LastStep/Bonsai/internal/record"
 )
 
@@ -34,7 +37,7 @@ type Span struct {
 	Start    time.Time
 	End      time.Time // the zero time while the span is open
 	Open     bool
-	Task     string  // the start record's target, "none" when it has none
+	Task     string  // a task's id, or "none"
 	Role     *string // role for a session span, subagent_type for a subagent run
 	Model    *string
 }
@@ -96,6 +99,7 @@ func Spans(lf *record.LogFile, fileSession string, now time.Time) *File {
 func parse(lf *record.LogFile, fileSession string) (*File, time.Time) {
 	out := &File{Spans: []Span{}, Records: len(lf.Records), Unreadable: lf.Skipped}
 	cur := -1 // the open session span
+	tasks := map[int]runTask{}
 	started := false
 	var last time.Time
 	for _, r := range lf.Records {
@@ -112,6 +116,11 @@ func parse(lf *record.LogFile, fileSession string) (*File, time.Time) {
 		session := fileSession
 		if session == "" && r.Session != nil {
 			session = *r.Session
+		}
+		// Open or not: a run's stop can be written after its session's end, and its other records after its stop.
+		run := out.newest(deref(r.SubagentID))
+		if r.Event != "subagent_start" && run >= 0 {
+			tasks[run] = tasks[run].with(r, at)
 		}
 		switch r.Event {
 		case "session_start":
@@ -148,7 +157,30 @@ func parse(lf *record.LogFile, fileSession string) (*File, time.Time) {
 		}
 		last = at
 	}
+	for i := range out.Spans {
+		if t := tasks[i]; t.atStop != "" {
+			out.Spans[i].Task = t.atStop
+		} else if t.newest != "" {
+			out.Spans[i].Task = t.newest
+		}
+	}
 	return out, last
+}
+
+type runTask struct {
+	atStop string
+	newest string
+	at     time.Time // newest's
+}
+
+func (t runTask) with(r *format.Log, at time.Time) runTask {
+	if to := deref(r.Target); r.Event == "subagent_stop" && (to == "none" || message.IsTask(to)) {
+		t.atStop = to
+	}
+	if task := deref(r.Task); message.IsTask(task) && !at.Before(t.at) {
+		t.newest, t.at = task, at
+	}
+	return t
 }
 
 // settle applies the 24-hour rule as of now (an unended span in a file whose last record, at last, is more than Stale
@@ -181,6 +213,15 @@ func (f *File) close(i int, end time.Time) {
 			s.End, s.Open = clamp(end, s.Start), false
 		}
 	}
+}
+
+func (f *File) newest(id string) int {
+	for i := len(f.Spans) - 1; id != "" && i >= 0; i-- {
+		if f.Spans[i].Subagent == id {
+			return i
+		}
+	}
+	return -1
 }
 
 // run gives the index of the open subagent run with id, or -1.

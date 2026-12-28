@@ -4,9 +4,9 @@ package recorder
 // Events, their one home.
 //
 // Beside the fields every record has (record.New: format, id, at, workspace, session, agent as claude-code, checkout
-// as the folder's name, branch, task and role from BONSAI_TASK and BONSAI_ROLE, labels as {}), each record names the
-// agent's event (agent_event), the subagent's id and type when the payload names them, and remote when
-// CLAUDE_CODE_BRIDGE_SESSION_ID matches its pattern. Then, by event:
+// as the folder's name, branch, task and role from BONSAI_TASK and BONSAI_ROLE, labels as {}; a subagent's own task
+// takes BONSAI_TASK's place), each record names the agent's event (agent_event), the subagent's id and type when the
+// payload names them, and remote when CLAUDE_CODE_BRIDGE_SESSION_ID matches its pattern. Then, by event:
 //
 //	Claude Code event              event                      also filled
 //	SessionStart (hook start)      session_start              source, model, target (the active task found),
@@ -17,7 +17,8 @@ package recorder
 //	PostToolUse                    tool_end                   the same, and ok true
 //	PostToolUseFailure             tool_fail                  the same, ok false, kind interrupt or error
 //	Notification                   notice                     kind as its type, text as its message
-//	SubagentStart, SubagentStop    subagent_start, _stop      on the start, target as the active task found
+//	SubagentStart, SubagentStop    subagent_start, _stop      target: on the start the active task found, on the stop
+//	                                                          the agent's own task (contract §13)
 //	Stop                           stop                       nothing more
 //	SessionEnd                     session_end                reason
 //
@@ -35,6 +36,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/LastStep/Bonsai/internal/agents"
 	"github.com/LastStep/Bonsai/internal/format"
 	"github.com/LastStep/Bonsai/internal/hookin"
 	"github.com/LastStep/Bonsai/internal/record"
@@ -117,6 +119,8 @@ func build(o Options, p *hookin.Payload, proj string, cfg *workspace.Config, loc
 		l.Text = ptr(redact.Capped(p.Message, redact.TextCap))
 	case p.Event == "SubagentStart":
 		l.Target = act.target()
+	case p.Event == "SubagentStop":
+		l.Target = stopTarget(p, local)
 	case p.Event == "SessionStart":
 		l.Source = text(p.Source)
 		l.Model = text(p.Model)
@@ -138,10 +142,29 @@ func base(o Options, p *hookin.Payload, cfg *workspace.Config, local workspace.L
 	l.SubagentType = text(p.AgentType)
 	l.Checkout = text(str(l.Checkout))
 	l.Branch = text(str(l.Branch))
+	if own, ok := ownTask(p, local); ok && own.ID != "" {
+		l.Task = text(own.ID)
+	}
 	if r := o.Getenv(RemoteEnv); remotePattern.MatchString(r) {
 		l.Remote = ptr(r)
 	}
 	return l
+}
+
+func ownTask(p *hookin.Payload, local workspace.Local) (agents.OwnTask, bool) {
+	return agents.Store{Main: local.Main}.OwnTaskNow(p.Session, p.AgentID)
+}
+
+// An unclear agent's hours must not fall to its session's task, which null would give them.
+func stopTarget(p *hookin.Payload, local workspace.Local) *string {
+	own, ok := ownTask(p, local)
+	switch {
+	case !ok || own.Rule:
+		return nil
+	case own.Unclear():
+		return ptr("none")
+	}
+	return ptr(redact.Capped(own.ID, redact.TargetCap))
 }
 
 // toolFields fills a tool event's fields: tool, category, target, tool_use_id, input_hash, ok, and a failure's kind.

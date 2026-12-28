@@ -43,6 +43,16 @@ func (st *State) OwnTask() OwnTask {
 	return own
 }
 
+// OwnTaskNow is for a record: it waits for nothing, and a state that does not read must leave the record as it was, so
+// that is ok false, never an unclear task.
+func (s Store) OwnTaskNow(session, agent string) (own OwnTask, ok bool) {
+	st, err := s.Read(session, agent)
+	if err != nil {
+		return OwnTask{}, false
+	}
+	return st.OwnTask(), true
+}
+
 // OwnTask reads an agent's own task, waiting up to wait for the call that made its state to write it. A state that
 // cannot be read is unclear.
 func (s Store) OwnTask(session, agent string, wait time.Duration) OwnTask {

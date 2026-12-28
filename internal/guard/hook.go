@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/LastStep/Bonsai/internal/agents"
 	"github.com/LastStep/Bonsai/internal/hookin"
 	"github.com/LastStep/Bonsai/internal/workspace"
 )
@@ -47,6 +48,16 @@ type run struct {
 	mu sync.Mutex
 	at *place // where the record goes: the session's project, then the project whose rules decided; nil until known
 	in *hookin.Payload
+	// An agent's state is in its session's project, whichever project at names.
+	main string
+}
+
+func ownTaskID(main string, in *hookin.Payload) string {
+	if main == "" || in == nil {
+		return ""
+	}
+	own, _ := agents.Store{Main: main}.OwnTaskNow(in.Session, in.AgentID)
+	return own.ID
 }
 
 // Main answers one PreToolUse call: 0 allows it, 2 blocks it with the reason and the next step on stderr. It
@@ -149,6 +160,9 @@ func (r *run) work() (d Decision) {
 		}
 		j.session, base = s, s.root
 		r.setPlace(j, s)
+		r.mu.Lock()
+		r.main = j.local(s).Main
+		r.mu.Unlock()
 	}
 	in, err := r.readInput()
 	if err != nil {
@@ -191,6 +205,7 @@ func (r *run) extraRecords(j *judge) {
 		return
 	}
 	at := &place{id: j.session.id(), local: j.local(j.session)}
+	at.task = ownTaskID(at.local.Main, r.in)
 	for _, x := range j.role.records {
 		if x.spawn != nil {
 			_ = writeSpawn(at, x.in, x.spawn, r.o.Getenv, x.atTime)
@@ -241,12 +256,14 @@ func (r *run) recorded(d Decision) Decision {
 // record writes d's record with what the run has read so far.
 func (r *run) record(d Decision) error {
 	r.mu.Lock()
-	at, in := r.at, r.in
+	at, in, main := r.at, r.in, r.main
 	r.mu.Unlock()
 	if at == nil {
 		return errors.New("no workspace id to record")
 	}
-	return writeRecord(at, in, d, r.o.Getenv, r.o.Now())
+	named := *at
+	named.task = ownTaskID(main, in)
+	return writeRecord(&named, in, d, r.o.Getenv, r.o.Now())
 }
 
 // overTime is the answer when the budget runs out first: a refusal, and, once bonsai.yaml has been read, the writer

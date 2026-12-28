@@ -61,6 +61,13 @@ const MaxRecord = 2048
 type place struct {
 	id    string
 	local workspace.Local
+	task  string // the calling subagent's own; "" leaves the environment's on the record
+}
+
+func (at *place) nameTask(l *format.Log) {
+	if at.task != "" {
+		l.Task = text(at.task)
+	}
 }
 
 // salt gives the input hash's key (a variable for the tests).
@@ -99,6 +106,7 @@ func writeSpawn(at *place, in *hookin.Payload, s *spawnRecord, getenv func(strin
 	l.ToolUseID = ptr(hookin.ID(s.use))
 	l.Checkout = text(deref(l.Checkout))
 	l.Branch = text(deref(l.Branch))
+	at.nameTask(l)
 	l.Tool = text(s.tool)
 	l.Category = ptr("Agent")
 	parent := s.parent
@@ -210,6 +218,7 @@ func buildRecord(at *place, in *hookin.Payload, d Decision, getenv func(string) 
 	}
 	l.Checkout = text(deref(l.Checkout))
 	l.Branch = text(deref(l.Branch))
+	at.nameTask(l)
 	l.Tool = text(in.Tool)
 	l.Category = ptr(category(in.Tool))
 	l.Target = ptr(redact.Capped(d.Target, redact.TargetCap))

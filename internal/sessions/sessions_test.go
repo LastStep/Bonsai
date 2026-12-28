@@ -387,3 +387,58 @@ func TestATornLineIsCountedNotFatal(t *testing.T) {
 		t.Errorf("a torn line: %+v", got)
 	}
 }
+
+func TestASubagentRunsTaskIsItsOwn(t *testing.T) {
+	const id = "agent-aaaaaaaa-1"
+	names := func(at, event, task string) ev {
+		return ev{at, event, func(l *format.Log) { l.SubagentID, l.Task = str(id), str(task) }}
+	}
+	stop := func(at, target string) ev {
+		return ev{at, "subagent_stop", func(l *format.Log) { l.SubagentID, l.Target = str(id), str(target) }}
+	}
+	begin := []ev{start("09:00", "T-0901", "x", "m"), subStart("09:10", id, "builder", "T-0901")}
+	for _, tt := range []struct {
+		name string
+		then []ev
+		want string
+	}{
+		{"its stop's target first", []ev{names("09:20", "tool_start", "T-0903"), stop("09:30", "T-0902")}, "T-0902"},
+		{"none at its stop", []ev{names("09:20", "tool_start", "T-0903"), stop("09:30", "none")}, "none"},
+		{"a stop with no target: its newest record's task", []ev{names("09:20", "tool_start", "T-0903"), names("09:25", "guard", "T-0902"), subStop("09:30", id)}, "T-0902"},
+		{"newest by time, not by place", []ev{names("09:25", "guard", "T-0902"), names("09:20", "tool_start", "T-0903"), subStop("09:30", id)}, "T-0902"},
+		{"a word that is no task id is passed over", []ev{names("09:20", "guard", "T-0902"), names("09:25", "tool_start", "the shop"), stop("09:30", "the shop")}, "T-0902"},
+		{"no stop: its newest record's task", []ev{names("09:20", "guard", "T-0902")}, "T-0902"},
+		{"a stop written after the session's end", []ev{names("09:20", "guard", "T-0903"), end("09:30"), stop("09:31", "none")}, "none"},
+		{"nothing of its own: its start's", []ev{subStop("09:30", id)}, "T-0901"},
+		{"another agent's records are not its own", []ev{{"09:20", "guard", func(l *format.Log) { l.SubagentID, l.Task = str("agent-b"), str("T-0902") }},
+			{"09:21", "tool_end", func(l *format.Log) { l.Task = str("T-0903") }}, subStop("09:30", id)}, "T-0901"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := read(t, writeLog(t, t.TempDir(), sid, append(append([]ev{}, begin...), tt.then...)...), now)
+			if f.Spans[1].Task != tt.want || f.Spans[0].Task != "T-0901" {
+				t.Errorf("the run's task %q, want %q; the session's %q", f.Spans[1].Task, tt.want, f.Spans[0].Task)
+			}
+		})
+	}
+	// A resumed agent is two runs, each with its own stop.
+	f := read(t, writeLog(t, t.TempDir(), sid, append(append([]ev{}, begin...), subStop("09:30", id),
+		subStart("09:40", id, "builder", "T-0901"), stop("09:50", "T-0902"))...), now)
+	if f.Spans[1].Task != "T-0901" || f.Spans[2].Task != "T-0902" {
+		t.Errorf("two runs: %+v", f.Spans)
+	}
+}
+
+func TestAWrittenRowKeepsItsTask(t *testing.T) {
+	dir := t.TempDir()
+	writeLog(t, dir, sid, start("09:00", "T-0901", "x", "m"), subStart("09:10", "agent-aaaaaaaa-1", "builder", "T-0901"),
+		ev{"09:30", "subagent_stop", func(l *format.Log) { l.SubagentID, l.Target = str("agent-aaaaaaaa-1"), str("T-0902") }}, end("10:00"))
+	found, err := Found(dir, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written := row("6d1e2f3a", "agent-aa", "T-0901", "builder", "09:10", "09:30", 20)
+	got := Merge(&format.Sessions{Sessions: []format.SessionRow{written}}, found)
+	if len(found) != 2 || found[1].Task != "T-0902" || len(got.Sessions) != 2 || got.Sessions[1].Task != "T-0901" {
+		t.Errorf("found %+v\ntable %+v", found, got.Sessions)
+	}
+}

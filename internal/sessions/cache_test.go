@@ -218,7 +218,7 @@ func TestNoLogNoCache(t *testing.T) {
 	}
 	// A cache with files the log no longer has is written again, empty.
 	rows, next, err := FoundCached(t.TempDir(), []byte(`{"version":1,"files":[{"name":"s-x.ndjson"}]}`), now)
-	if err != nil || len(rows) != 0 || string(next) != "{\"version\":1,\"files\":[]}\n" {
+	if err != nil || len(rows) != 0 || string(next) != "{\"version\":2,\"files\":[]}\n" {
 		t.Errorf("a cache over an emptied log: %v %v %q", err, rows, next)
 	}
 }

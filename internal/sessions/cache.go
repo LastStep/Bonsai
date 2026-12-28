@@ -16,7 +16,7 @@ package sessions
 //
 // An example, one file:
 //
-//	{"version":1,"files":[{"name":"s-6d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a.ndjson","size":2048,
+//	{"version":2,"files":[{"name":"s-6d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a.ndjson","size":2048,
 //	 "mtime":1760000000000000000,"last":"2026-10-08T09:30:00Z","spans":[{"session":"6d1e2f3a-...",
 //	 "subagent":"","start":"2026-10-08T09:05:00Z","end":"2026-10-08T09:30:00Z","open":false,"task":"T-1234",
 //	 "role":"builder","model":"opus"}]}]}
@@ -37,7 +37,7 @@ const CacheFile = "cache/sessions.json"
 
 // cacheVersion is the cache's own version. A change to what parse gives, or to the cache's fields, raises it, and a
 // cache of another version is passed over whole.
-const cacheVersion = 1
+const cacheVersion = 2
 
 type cacheData struct {
 	Version int         `json:"version"`
