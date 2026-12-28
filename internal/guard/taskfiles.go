@@ -65,8 +65,9 @@ func (r *delRun) landings(x delExec, ts []writeTarget) []writeTarget {
 const maxHeld = 500
 
 // A copy of x/* or x/. into the project's top would else be judged by all the names it might bring, and every such copy
-// refused. None, so judged that way, wherever the listing here may not be what the shell will read: link/.. is one, which
-// the system takes from the link's target.
+// refused. None, so judged that way, for all but a plain copy that opens its line: anything run before it could have
+// changed the folder, what the folder holds, or what the words mean. link/.. is out too: the system takes it from the
+// link's target.
 func (r *delRun) heldNames(x delExec, src delOp) []string {
 	text := src.text
 	if x.d != shBash {
@@ -75,25 +76,30 @@ func (r *delRun) heldNames(x delExec, src delOp) []string {
 	folder, last := path.Split(text)
 	if last == "." {
 		last = "*"
-	} else if !src.glob || strings.Contains(last, "[") {
+	} else if !src.glob || strings.ContainsAny(last, "([") {
 		return nil
 	}
-	if strings.ContainsAny(folder, "*?[(~") || strings.Contains(folder, "..") || x.dirs.unknown {
+	if !r.opens || strings.ContainsAny(folder, "*?[(~") || strings.Contains(folder, "..") {
+		return nil
+	}
+	items, err := os.ReadDir(delAbs(r.base, folder))
+	if err != nil || len(items) > maxHeld {
 		return nil
 	}
 	var names []string
-	for _, dir := range r.dirsFor(x.dirs, text) {
-		items, err := os.ReadDir(delAbs(dir, folder))
-		if err != nil || len(items) > maxHeld {
-			return nil
-		}
-		for _, item := range items {
-			if ok, err := path.Match(strings.ToLower(last), strings.ToLower(item.Name())); err != nil || ok {
-				names = appendNew(names, item.Name())
-			}
+	for _, item := range items {
+		if ok, err := path.Match(strings.ToLower(last), strings.ToLower(item.Name())); err != nil || ok {
+			names = append(names, item.Name())
 		}
 	}
 	return names
+}
+
+// A substitution in the command runs before it: its own list, walked first, clears delRun.opens.
+func opensLine(l *shList, k int) bool {
+	c := &l.cmds[k]
+	return k == 0 && l.depth == 0 && len(c.words) > 0 && c.op != "|" && c.op != "&" &&
+		listHas([]string{"cp", "copy-item"}, strings.ToLower(c.words[0].text))
 }
 
 // A later write through a link would go unread: a hard link has no trace of its target, and the check reads a symbolic

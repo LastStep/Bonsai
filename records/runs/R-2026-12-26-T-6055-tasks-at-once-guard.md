@@ -164,6 +164,13 @@ are worded as examples, state files among them, with `link/..`, `-LiteralPath` a
 taken out one at a time in scratch overlays: each red; the unchanged code green. A copy such as `cp -r ../x/* .` into the
 project's top stays refused.
 
+## Sixth round, by the orchestrator (opus), 2026-12-28 14:22
+
+The verifier failed `053d7dab` (`M-2026-12-28-8bfe4cc8`) on `heldNames` alone: `(` in a pattern, `link/..` in the folder a `cd -P`
+leaves, and a function called elsewhere. Narrowed at the root instead of patched: names are read only for a plain `cp` or
+`Copy-Item` that opens its line; every other such copy is judged as at `8c45db4a`. So `go build && cp -r dist/* .` into the
+project's top is refused. Each check taken out in a scratch overlay: red; the unchanged code green.
+
 ## Processes left running
 
 None, by `ps -eo pid,etime,cmd` and `tasklist`. The Windows scratch copy is removed.
