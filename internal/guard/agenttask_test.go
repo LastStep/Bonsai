@@ -783,3 +783,41 @@ func TestAnAgentsShellWritesNoTaskFile(t *testing.T) {
 		wantAnswer(t, c.dir, named, 2, RuleAllowsLine)
 	}
 }
+
+// The task-folder checks read copies, globs, links and git's put-backs, which a builder uses all day elsewhere.
+func TestEverydayShellLinesPass(t *testing.T) {
+	c := newCrew(t, "running", "todo")
+	for _, f := range []string{"testdata/x/one.txt", "dist/app.js", "src/pkg/main.go", "src/pkg/main_test.go", "docs/guide.md", "work/runs/R-1.md"} {
+		writeFile(t, filepath.Join(c.dir, filepath.FromSlash(f)), "text\n")
+	}
+	c.spawn("", "", "b1", leadType, "Your brief is "+c.brief("lead@T-0001")+".")
+	for tool, lines := range map[string][]string{
+		"Bash": {
+			"cp -r testdata/x .", "cp -r testdata/x src", "cp -r testdata/x/. src/pkg/", "cp -a dist /tmp/out", "cp -r dist/* /tmp/out/",
+			"cp src/pkg/*.go /tmp/out/", "cp docs/guide.md .", "cp docs/*.md /tmp/out/", "cp -r work/tasks /tmp/kept", "cp -r . /tmp/kept",
+			"cp --parents src/pkg/main.go /tmp/out", "cp /tmp/x/notes.md work/runs/", "cp -r /tmp/x/pics docs/", "install -m 755 dist/app.js /tmp/out/app",
+			"mv dist/app.js src/", "mv dist/* src/", "mv docs/guide.md docs/manual.md", "mv src/pkg src/lib",
+			"sed -i s/a/b/ src/pkg/*.go", "sed -i s/a/b/ src/**/*.go", "sed -i s/a/b/ */*/*.go", "sed -i s/a/b/ docs/*.md", "sed -i s/a/b/ *.md",
+			"sed -i s/a/b/ work/runs/*.md", "touch src/pkg/new.go", "tee docs/log.md < /dev/null", "echo x > work/runs/R-2.md", "echo x >> docs/guide.md",
+			"rm -r dist", "rm src/pkg/main_test.go", "rm -rf /tmp/out", "mkdir -p work/plans",
+			"ln -s ../docs/guide.md src/guide.md", "ln -s /tmp/x data", "ln docs/guide.md docs/same.md",
+			"cat work/tasks/*.md", "grep -rn running work/tasks", "grep -l running work/tasks/*.md", "ls work/*/",
+			"git add -A", "git add work/tasks/*.md", "git commit -m x", "git commit -am x", "git status --short", "git diff HEAD -- work/tasks",
+			"git checkout -- .", "git checkout -- src/pkg/main.go", "git checkout src/pkg", "git checkout -b other", "git checkout main",
+			"git checkout HEAD~1 -- docs/guide.md", "git restore .", "git restore src/pkg/main.go", "git restore --staged work/tasks/T-0001-first.md",
+			"git switch -c other", "git stash", "git stash pop", "git reset --hard HEAD", "git rebase main", "git merge other",
+			"go build -o /tmp/out/app ./src/...", "go test ./...", "gofmt -w src/pkg/main.go",
+		},
+		"PowerShell": {
+			"Copy-Item -Recurse testdata/x src", "Copy-Item docs/guide.md docs/two.md", "Copy-Item -Recurse dist C:/out", "Move-Item dist/app.js src/",
+			"Set-Content -Path docs/guide.md -Value x", "Remove-Item -Recurse dist", "Get-Content work/tasks/*.md",
+			"New-Item -ItemType Directory -Path work/plans", "New-Item -ItemType SymbolicLink -Path data -Target docs",
+		},
+	} {
+		for _, line := range lines {
+			if code, s := runs(t, c.dir, c.call("b1", leadType, tool, bash(line))); code != 0 {
+				t.Errorf("%s, %s: exit %d: %s", tool, line, code, s)
+			}
+		}
+	}
+}
