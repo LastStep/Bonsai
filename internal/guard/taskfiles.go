@@ -61,9 +61,12 @@ func (r *delRun) landings(x delExec, ts []writeTarget) []writeTarget {
 	return all
 }
 
-// heldNames lists what a copy of x/* or x/. brings now, so that such a copy into the project's top is judged by the
-// names it lands under and not by all they might be; none, for the names to stay unknown, where a folder cannot be
-// listed, nothing matches, or the glob is more than one plain last segment.
+// maxHeld bounds the names judged one by one, for the guard's time.
+const maxHeld = 500
+
+// A copy of x/* or x/. into the project's top would else be judged by all the names it might bring, and every such copy
+// refused. None, so judged that way, wherever the listing here may not be what the shell will read: link/.. is one, which
+// the system takes from the link's target.
 func (r *delRun) heldNames(x delExec, src delOp) []string {
 	text := src.text
 	if x.d != shBash {
@@ -72,16 +75,16 @@ func (r *delRun) heldNames(x delExec, src delOp) []string {
 	folder, last := path.Split(text)
 	if last == "." {
 		last = "*"
-	} else if !src.glob || strings.ContainsAny(last, "([") {
+	} else if !src.glob || strings.Contains(last, "[") {
 		return nil
 	}
-	if strings.ContainsAny(folder, "*?[(~") {
+	if strings.ContainsAny(folder, "*?[(~") || strings.Contains(folder, "..") || x.dirs.unknown {
 		return nil
 	}
 	var names []string
 	for _, dir := range r.dirsFor(x.dirs, text) {
 		items, err := os.ReadDir(delAbs(dir, folder))
-		if err != nil || x.dirs.unknown {
+		if err != nil || len(items) > maxHeld {
 			return nil
 		}
 		for _, item := range items {

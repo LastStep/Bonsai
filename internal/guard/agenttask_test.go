@@ -793,16 +793,26 @@ func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
 	src := filepath.ToSlash(t.TempDir())
 	writeFile(t, filepath.Join(filepath.FromSlash(src), "work", "tasks", "T-0001-first.md"), "text\n")
 	writeFile(t, filepath.Join(filepath.FromSlash(src), ".bonsai", "local", "x"), "text\n")
+	// Folders whose listing by name is not what the shell would copy.
+	for _, f := range []string{"x.txt", "Wx.txt", "g[1]/one.txt", "g1/work/tasks/T-0001-first.md", "up/one.txt"} {
+		writeFile(t, filepath.Join(filepath.FromSlash(src), filepath.FromSlash(f)), "text\n")
+	}
+	for i := 0; i <= maxHeld; i++ {
+		writeFile(t, filepath.Join(filepath.FromSlash(src), "many", fmt.Sprintf("%d.txt", i)), "")
+	}
+	writeFile(t, filepath.Join(c.dir, "dist", "app.js"), "text\n")
 	for _, group := range []struct {
 		why, tool, rule string
 		lines           []string
 	}{
 		{"a folder copied from above the task folder", "Bash", RuleAllowsLine, []string{
 			"cp -r " + src + "/work .", "cp -rT " + src + "/work work", "cp -a " + src + "/work/. work/", "cp -r -t . " + src + "/work",
-			"cp -r /tmp/not-made-yet/work .", "cp -r " + src + "/w* .", "cp -r " + src + "/work/. work", "cp -r /tmp/not-made-yet/* .",
+			"cp -r /tmp/not-made-yet/work .", "cp -r " + src + "/w* .", "cp -r " + src + "/work/. work", "cp -r /tmp/not-made-yet/. work",
+			"cp -r " + src + "/[!x]* .", "cp -r " + src + "/g[1]/* .", "cp -r " + src + "/up/../up/* .", "cp -r " + src + "/many/* .",
+			"cd \"$ELSEWHERE\" && cp -r dist/* .", "cd " + src + " && cp -r --parents work/. " + filepath.ToSlash(c.dir), "cp -r /tmp/not-made-yet/* .",
 			"cd " + src + " && cp --parents work/tasks/T-0001-first.md " + filepath.ToSlash(c.dir)}},
 		{"a folder copied from above the task folder", "PowerShell", RuleAllowsLine, []string{"Copy-Item -Recurse " + src + "/work .",
-			"Copy-Item -Recurse " + src + "/w* .", "xcopy.exe C:/not-made-yet work /s"}},
+			"Copy-Item -Recurse " + src + "/w* .", "Copy-Item -Recurse " + src + "/W* .", "xcopy.exe C:/not-made-yet work /s"}},
 		{"a glob that names a task file", "Bash", RuleAllowsLine, []string{
 			"sed -i s/a/b/ work/*/T-0001-first.md", "sed -i s/a/b/ work/t?sks/T-0001-first.md", "sed -i s/a/b/ */*/*.md", "sed -i s/a/b/ **/*.md",
 			"sed -i s/a/b/ work/@(tasks|x)/T-0001-first.md", "sed -i s/a/b/ work/[[:alpha:]]asks/T-0001-first.md",
@@ -816,7 +826,8 @@ func TestAnAgentReachesNoTaskFileIndirectly(t *testing.T) {
 		{"another commit's copy of a task file, put back by git", "Bash", RuleAllowsLine, []string{
 			"git checkout other -- work/tasks/T-0001-first.md", "git checkout other work/tasks/T-0001-first.md", "git checkout other -- work/tasks",
 			"git restore -s other work/tasks/T-0001-first.md", "git restore --source=other -- 'work/*'", "git -C work checkout other -- tasks",
-			"git -C work checkout other -- :/work/tasks"}},
+			"git -C work checkout other -- :/work/tasks",
+			"git checkout other -- ':(glob)work/tasks/*.md'", "git checkout other -- ':(icase)WORK/tasks'"}},
 		{"Bonsai's own files, by a folder copy or a glob", "Bash", RuleBonsaiFiles, []string{
 			"cp -r " + src + "/.bonsai .", "cp -a " + src + "/. .", "sed -i s/a/b/ .bonsai/loc*/x", "sed -i s/a/b/ .bonsai/*/agents/*/*.state"}},
 	} {

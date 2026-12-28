@@ -156,6 +156,14 @@ keep the rule as it is and write those lines down as known limits ("yes do A").
 - The seven checks with no test have one; each check taken out in a scratch overlay turned a test red.
 - The comments the verifier listed, cut to their reasons.
 
+## Fifth round, by the orchestrator (opus), 2026-12-28 14:07
+
+The verifier failed `6651c174` (`M-2026-12-28-f766d243`): `heldNames`, new in the round before, let `cp -r link/../* .` through.
+Closed: a folder path holding `..` is judged as before. The listing is bounded at 500 names, for the guard's time. The limits
+are worded as examples, state files among them, with `link/..`, `-LiteralPath` and `checkout-index` named. Eleven checks
+taken out one at a time in scratch overlays: each red; the unchanged code green. A copy such as `cp -r ../x/* .` into the
+project's top stays refused.
+
 ## Processes left running
 
 None, by `ps -eo pid,etime,cmd` and `tasklist`. The Windows scratch copy is removed.
