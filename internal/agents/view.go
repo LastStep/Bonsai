@@ -5,8 +5,8 @@ package agents
 // each agent, copied as recorded, field by field. It reads three things and writes nothing:
 //
 //   - The guard's state under the main checkout's .bonsai/local/agents/ (this package): one entry for each state file
-//     the agents kind still keeps, its role, type, start, tied brief, parent, limits, counts and spent as the guard wrote
-//     them (Recorded's rules: the limits on its start or last tie line, minutes from its last call line, actions its
+//     the agents kind still keeps, its role, type, start, own task, tied brief, parent, limits, counts and spent as the
+//     guard wrote them (Recorded's rules: the limits on its start or last tie line, minutes from its last call line, actions its
 //     call lines since its window's start, red runs from its last red or reset line). Read strictly: a state that does
 //     not read whole (its first line not a start line, an event line that does not read, a line cut short, a calls file
 //     that is not whole lines or holds fewer calls than its last tie line counts, a value bonsai.agents/1 cannot show) is
@@ -19,9 +19,8 @@ package agents
 //     log schema's own pattern, and a line that does not read is passed over (record.ReadLog's whole-schema check of
 //     every record costs about 90 microseconds a record, more than a view polled often may spend). "Newest" is by at,
 //     a later line winning a tie. A session's own records are those with no subagent_id.
-//   - The messages (internal/message, as read): the tied brief's task; and the agent's report, the newest report in its
-//     tied brief's thread whose from is its own address (its tied brief's to). A report from any other address is never
-//     taken.
+//   - The messages (internal/message, as read): the agent's report, the newest report in its tied brief's thread whose
+//     from is its own address (its tied brief's to). A report from any other address is never taken.
 //
 // Each person's session, a session with a log file and no state of its own, is an entry from the log alone: its
 // counts, limits, role, brief and report null (the guard keeps no state for it). A subagent with no state (in a project
@@ -163,12 +162,11 @@ func (s Store) viewOne(session, agent string, lf *logFacts, msgs *message.Store)
 	}
 	if w.Tie != nil {
 		a.Brief, a.Thread = ptr(w.Tie.Brief), ptr(w.Tie.Thread)
-		if e, _ := msgs.Find(w.Tie.Brief); e != nil && e.Msg.Task != nil && message.IsTask(*e.Msg.Task) {
-			a.Task = ptr(*e.Msg.Task)
-		}
 		a.Report = reportOf(msgs, w.Tie.Thread, w.Tie.To)
 	}
-	if a.Task == nil && message.IsTask(h.Task) {
+	// Never the tied brief's task: a brief tied by reading can be for another one.
+	a.Task = orNull(st.OwnTask().ID)
+	if h.Named && message.IsTask(h.Task) {
 		a.Task = ptr(h.Task)
 	}
 	key := agent

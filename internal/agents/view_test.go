@@ -172,6 +172,7 @@ func makeFixture(t *testing.T, reversed bool) *fixture {
 	link := func(when time.Time, parent, call string, briefs ...string) Event {
 		return Event{E: EventLink, At: Stamp(when), Parent: parent, Call: call, Briefs: briefs}
 	}
+	own := func(when time.Time, task string) Event { return Event{E: EventTask, At: StampMilli(when), Task: task} }
 	leadTied := leadLimits
 	leadTied.Actions.Value = n64(5)
 	auditTied := helperLimits
@@ -227,7 +228,7 @@ func makeFixture(t *testing.T, reversed bool) *fixture {
 		func() {
 			state(t, s, Header{Agent: "a1lead", Session: personS, Type: "workflow:builder", Role: "builder", Pack: "workflow", Kind: "lead",
 				Writes: true, MaxTurns: n64(200), Limits: leadLimits, First: Stamp(at(2, 0)), ReadFrom: "HEAD"},
-				[]Event{link(at(2, 0), "session", "toolu_01", f.b1), tie(at(2, 0), f.b1, "builder@T-0901", f.b1, "orchestrator", 0, leadTied),
+				[]Event{link(at(2, 0), "session", "toolu_01", f.b1), tie(at(2, 0), f.b1, "builder@T-0901", f.b1, "orchestrator", 0, leadTied), own(at(2, 0), "T-0901"),
 					{E: EventClimb, At: StampMilli(at(5, 0)), Task: "T-0901"}, {E: EventRed, At: Stamp(at(6, 0)), Task: "T-0901", N: 1},
 					{E: EventClimb, At: StampMilli(at(7, 0)), Task: "T-0901"}, {E: EventRed, At: Stamp(at(8, 0)), Task: "T-0901", N: 2}},
 				[2]int{2, 0}, [2]int{5, 0}, [2]int{10, 0})
@@ -236,7 +237,7 @@ func makeFixture(t *testing.T, reversed bool) *fixture {
 		func() {
 			state(t, s, Header{Agent: "a2spent", Session: personS, Type: "workflow:auditor", Role: "auditor", Pack: "workflow", Kind: "helper",
 				Limits: helperLimits, First: Stamp(at(3, 0)), ReadFrom: "HEAD"},
-				[]Event{link(at(3, 0), "a1lead", "toolu_02", f.b2), tie(at(3, 0), f.b2, "auditor@T-0901", f.b2, "builder@T-0901", 0, auditTied),
+				[]Event{link(at(3, 0), "a1lead", "toolu_02", f.b2), tie(at(3, 0), f.b2, "auditor@T-0901", f.b2, "builder@T-0901", 0, auditTied), own(at(3, 0), "T-0901"),
 					{E: EventSpent, At: Stamp(at(3, 40)), Measure: "actions", Count: 4, Of: 3}, {E: EventReported, At: Stamp(at(3, 50))}},
 				[2]int{3, 0}, [2]int{3, 10}, [2]int{3, 20}, [2]int{3, 40})
 		},
@@ -254,7 +255,7 @@ func makeFixture(t *testing.T, reversed bool) *fixture {
 		func() {
 			state(t, s, Header{Agent: "a5resumed", Session: personS, Type: "workflow:researcher", Role: "researcher", Pack: "workflow",
 				Kind: "helper", Limits: helperLimits, First: Stamp(at(6, 0)), ReadFrom: "HEAD"},
-				[]Event{link(at(6, 0), "session", "toolu_05", f.b4), tie(at(6, 0), f.b4, "researcher@T-0901", f.b4, "orchestrator", 0, researchTied),
+				[]Event{link(at(6, 0), "session", "toolu_05", f.b4), tie(at(6, 0), f.b4, "researcher@T-0901", f.b4, "orchestrator", 0, researchTied), own(at(6, 0), "T-0901"),
 					{E: EventOffer, At: StampMilli(at(29, 30)), Brief: f.b5, From: "session"},
 					tie(at(29, 50), f.b5, "researcher@T-0901", f.b4, "orchestrator", 2, researchRetied)},
 				[2]int{6, 30}, [2]int{8, 0}, [2]int{30, 0})
@@ -482,6 +483,41 @@ func tree(agents []format.Agent) string {
 
 // The same files written in the other order give the same answer, byte for byte (the message ids aside, which are
 // made fresh each time).
+func TestTheViewShowsTheFixedTask(t *testing.T) {
+	f := &fixture{main: t.TempDir()}
+	s := Store{Main: f.main}
+	brief := f.msg(t, at(1, 0), message.Writing{From: "orchestrator", To: "builder@T-0902", Kind: "brief", Task: "T-0902", Body: "Build it."})
+	tie := Event{E: EventTie, At: StampMilli(at(2, 0)), Brief: brief, To: "builder@T-0902", Thread: brief, From: "orchestrator", Limits: &leadLimits}
+	h := func(id string) Header {
+		return Header{Agent: id, Session: personS, Type: "workflow:builder", Role: "builder", Kind: "lead", Limits: leadLimits, First: Stamp(at(2, 0))}
+	}
+	for id, e := range map[string]Event{"a1own": {E: EventTask, At: StampMilli(at(2, 0)), Task: "T-0901"},
+		"a2rule": {E: EventTask, At: StampMilli(at(2, 0)), Rule: true}, "a3unclear": {E: EventTask, At: StampMilli(at(2, 0)), Why: "two briefs"}} {
+		state(t, s, h(id), []Event{tie, e}, [2]int{2, 0})
+	}
+	state(t, s, h("a4pending"), []Event{tie}, [2]int{2, 0})
+	msgs, err := message.Read(f.main)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := s.View(msgs)
+	if err != nil || len(v.Skipped) != 0 {
+		t.Fatal(err, v)
+	}
+	var got []string
+	for _, a := range v.Agents {
+		task := "none"
+		if a.Task != nil {
+			task = *a.Task
+		}
+		got = append(got, a.ID+" "+task+" "+*a.Brief)
+	}
+	want := []string{"a1own T-0901 " + brief, "a2rule none " + brief, "a3unclear none " + brief, "a4pending none " + brief}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("got %q\nwant %q", got, want)
+	}
+}
+
 func TestViewOrder(t *testing.T) {
 	read := func(reversed bool) string {
 		f := makeFixture(t, reversed)
