@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6062
 title: "New GIFs, images and demo videos of today's Bonsai, for the README and the director's portfolio website"
-status: running
+status: todo
 lane: null
 done_when:
   - "the README's GIFs, images and showcase video show the current release: a task moved, two tasks at once, a stop and a bug among them"
@@ -42,3 +42,5 @@ The website itself.
 
 - The person films in their own terminal; an agent writes the script of the clips and cuts them. Ask first what the website
   needs (length, sizes, sound, captions).
+- **30 Dec, the session closed:** the next one starts fresh with logo and demo ideas (the director). What was tried, liked and turned
+  down: `records/memory/M-logo-and-film-taste.md`. The logo joined this task that day.
