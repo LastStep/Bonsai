@@ -5,6 +5,8 @@ Active task when none is named: T-6058
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6061 | The packs at the published Bonsai 1.3.0: their pins, READMEs and skills true and useful | todo | | | |
+| T-6060 | The public docs true and useful at Bonsai 1.3.0: README, install, features and the rest | todo | | | |
 | T-6059 | Tasks at once, BUG-165: bonsai stop <task> holds a builder restarted on a dead builder's brief | done | | 2026-12-28 | 2026-12-28 |
 | T-6058 | Tasks at once, stage 5: the live run of two builders, the end verifier, the pre-release for the director | running | | 2026-12-28 | |
 | T-6057 | Tasks at once, stage 4: base 1.5.0, workflow 1.4.0, the spec, docs and changelog | done | | 2026-12-28 | 2026-12-28 |

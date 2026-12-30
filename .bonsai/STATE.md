@@ -1,24 +1,24 @@
 ---
 format: bonsai.state/1   # fields: bonsai check --schema bonsai.state; how to fill: skill base:state
-updated: 2026-12-28
+updated: 2026-12-30
 updated_by: orchestrator (opus)
 labels: {}
 ---
 
 # Bonsai: where it stands
 
-Rewritten, never appended (`base:state`). Last rewritten 28 Dec 2026 (the director present by turns).
+Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the director present by turns).
 
-## 28 Dec: several tasks at once, landed; Bonsai 1.3.0 waits for the director's tag
+## 30 Dec: Bonsai 1.3.0 released (several tasks at once); not installed yet
 
 - **`T-6053`** (approved; `records/plans/P-T-6053.md`; run report `R-2026-12-26-T-6053-plan`): each agent's grants, hours and log
   lines follow its own brief's task, so several tasks can read `running` together. Stages `T-6054` to `T-6057` and `T-6059` (BUG-165)
   are done, on `main` at `cbd8b158`, CI green with both Windows jobs, PASS from the end verifier. The live run of two real
   builders passed every step (`~/bonsai-checks/t6058/kept/2/`).
-- **Next, in order:** the director tags `v1.3.0` at `cbd8b158`, approves the release and installs it with no agent running;
-  then the pins to 1.3.0 (`base:ci`, the install page, the workflow pack's CI, `1dc88c13` on its pushed branch
-  `t-6057-tasks-at-once`), the tags `base-v1.5.0` and workflow `v1.4.0`; then this repo on both packs, `CLAUDE.md`'s
-  passages on tasks (`T-6058`, running) and the floors (5602 and 2679 at `cbd8b158`).
+- **Released:** tag `v1.3.0` at `cbd8b158`, published 29 Dec 06:01 UTC, read back. **Next, in order:** the director installs it
+  on both sides with no agent running; then `T-6060` (the public docs) and `T-6061` (the packs, their pins at 1.3.0; the workflow
+  pack at `1dc88c13` on its pushed branch `t-6057-tasks-at-once`) side by side; the tags `base-v1.5.0` and workflow `v1.4.0`;
+  then this repo on both packs, `CLAUDE.md`'s passages on tasks (`T-6058`, running) and the floors (5602 and 2679).
 - **Until it is installed here, one task `running` at a time.**
 - **Decided by the director (26 and 28 Dec):** only their own session changes a task's `bonsai.allows`; other agents' readable
   shell writes to task files are refused; roundabout ones are written-down limits, and fixing each agent's grants at its start
