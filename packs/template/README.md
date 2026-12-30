@@ -154,7 +154,7 @@ entry whose path starts `<protocols>/`, the engine putting it in the folder the 
 files:                                # the files the engine writes into a project
   - path: "<protocols>/example-start.md"   # into the project's protocols folder, loaded in every session
     from: example-start.md            # its source, bonsai/files/example-start.md
-    kind: pack                        # Bonsai's file: an edit in the project is a conflict
+    kind: pack                        # Bonsai's file: an edit in the project is a check finding
 ```
 
 It is read in every session, so it keeps its docs to one HTML comment line pointing here, with the rest in this page.
