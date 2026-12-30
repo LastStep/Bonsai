@@ -1,4 +1,9 @@
-# Bonsai
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bonsai-logo-dark.svg">
+  <img alt="Bonsai" src="docs/brand/bonsai-logo-light.svg" height="80">
+</picture>
+</h1>
 
 Bonsai keeps Claude Code agents inside the lines you draw for a project: it refuses an edit of a file you protect,
 logs every step, and holds a session until the project's checks prove the work is done. One Go program, nothing else

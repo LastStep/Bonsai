@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/bonsai-logo-dark.svg">
+  <img alt="Bonsai" src="brand/bonsai-logo-light.svg" height="40">
+</picture>
+
 # Installing Bonsai
 
 <!-- docs/install.md: how a person installs Bonsai 1.3.0 on each side, what each line proves, what to do when one

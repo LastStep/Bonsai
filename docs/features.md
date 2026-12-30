@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/bonsai-logo-dark.svg">
+  <img alt="Bonsai" src="brand/bonsai-logo-light.svg" height="40">
+</picture>
+
 # What Bonsai does
 
 Every capability Bonsai has, by area: what it does for you, how you use it, and where it stops. Each area ends at its
