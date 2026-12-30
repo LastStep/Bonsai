@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6062
 title: "New GIFs, images and demo videos of today's Bonsai, for the README and the director's portfolio website"
-status: todo
+status: running
 lane: null
 done_when:
   - "the README's GIFs, images and showcase video show the current release: a task moved, two tasks at once, a stop and a bug among them"

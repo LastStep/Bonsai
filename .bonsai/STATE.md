@@ -22,10 +22,11 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
 - `T-6053` done on the director's word (30 Dec), with all its stages. ZEN and the studio are on the new
   packs; ZenGarden-AI-API and LinkSink are not yet (the director's lines, `bonsai pack set --all`).
 - **Installed in WSL (30 Dec);** Windows still 1.2.0, the director's. Several tasks may run here.
-- **Next, `T-6062` (paused, `todo`): start fresh with ideas for the logo and the demo film** (the director, 30 Dec, closing the session).
-  Read `records/memory/M-logo-and-film-taste.md` first. Kept, neither public nor approved to be: the 53 s film
-  (`~/bonsai-checks/t6062/remotion/out/bonsai-film.mp4`, no verdict yet) and logo 1f (`~/bonsai-checks/t6062/logo2/brand/`; in the README and guides
-  on the local branch `t6062-logo`, not pushed). Then new GIFs and images for the README and the website. Log: `R-2026-12-30-T-6062-demo-video`.
+- **Running, `T-6062`: the logo, the film, the README's media.** The logo is chosen and on `main` (`docs/brand/`, `5ce02b77`): a vine tied once round a
+  wire. The film, 40 s, approved (30 Dec), is for the director's portfolio page, not the repo (`~/bonsai-checks/t6062/final-film/`). The README rewritten,
+  shorter, round a new approved picture of the five layers: branch `t6062-readme`, waiting for the director's word to push. Then the README's short clips
+  (scenes 12 to 16 of `docs/demos/clips/`, on that branch; the director films them), and the website's set. Open: BUG-166, a Windows test that can fail on a
+  slow runner. Log: `R-2026-12-30-T-6062-logo-fresh-start`; tastes: `records/memory/M-logo-and-film-taste.md`.
 - **Decided by the director (26 and 28 Dec):** only their own session changes a task's `bonsai.allows`; other agents' readable
   shell writes to task files are refused; roundabout ones are written-down limits, and fixing each agent's grants at its start
   may come in a later release.
