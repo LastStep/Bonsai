@@ -15,7 +15,8 @@ The following are in scope for security reports on Bonsai 1.x:
 - **The guard and the hook path** - the `bonsai hook` lines Bonsai writes into `.claude/settings.json`, and the guard,
   the stop gate and the recorder behind them: a way to make the guard allow what it should refuse, to run another
   program in its place, or to leave it unable to refuse (it must fail closed)
-- **The installers** - `install/install.sh` and `install/install.ps1`, and the places they install to
+- **The installers** - `install/get-bonsai.sh` and `install/get-bonsai.ps1`, which download and check a release,
+  `install/install.sh` and `install/install.ps1`, which it carries, and the places they install to
   (`/usr/local/bin/bonsai` and `C:\Program Files\Bonsai\bonsai.exe`)
 - **The release and its files** - the release workflow, `.goreleaser.yaml`, and the archives, checksums and signed
   records a release publishes

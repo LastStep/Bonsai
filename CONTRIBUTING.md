@@ -2,8 +2,8 @@
 
 Bonsai is built here by its maintainer, with Claude Code agents as the team (see [`README.md`](README.md)). Work lands
 on `main` directly, in small commits, with no pull requests: a change is pushed on a branch first and reaches `main`
-only once its proof passes and CI is green on that exact commit, and the branch is deleted once `main` holds it. To report a
-problem or suggest something, open an [issue](https://github.com/LastStep/Bonsai/issues); for a security problem,
+only once its proof passes and CI is green on that exact commit, and the branch is deleted once `main` holds it. To
+report a problem or suggest something, open an [issue](https://github.com/LastStep/Bonsai/issues); for a security problem,
 follow [`SECURITY.md`](SECURITY.md). Releases are the maintainer's tags; no one else tags or releases.
 
 ## Bonsai guards its own repository
@@ -16,8 +16,8 @@ affected; only Claude Code sessions are.
 
 To work here with Claude Code, either:
 
-- **install Bonsai at that place**, built from this repository (on Windows, as an administrator, copy a
-  `GOOS=windows` build to `C:\Program Files\Bonsai\bonsai.exe` instead):
+- **install Bonsai at that place**: a release ([`docs/install.md`](docs/install.md)), or a build of this repository (on
+  Windows, as an administrator, copy a `GOOS=windows` build to `C:\Program Files\Bonsai\bonsai.exe` instead):
 
   ```bash
   CGO_ENABLED=0 go build -trimpath -o ~/bonsai-build/bonsai ./cmd/bonsai
@@ -41,10 +41,10 @@ Read these first, in this order:
 
 1. [`CLAUDE.md`](CLAUDE.md): how a session works, the rules for every change, GitHub and safety. Every agent follows it.
 2. [`.bonsai/STATE.md`](.bonsai/STATE.md): where Bonsai stands and what is next. It is rewritten, never appended.
-3. [`design/plan.md`](design/plan.md) and [`design/plan-5.md`](design/plan-5.md): what is built, in what order, and how
-   each part is proved.
+3. The plan of the work at hand, in [`records/plans/`](records/plans/). [`design/plan.md`](design/plan.md) and
+   [`design/plan-5.md`](design/plan-5.md) are how 1.0 was built and proved.
 
-Each piece of the plan is a task, a file in [`records/tasks/`](records/tasks/) saying what it may change and what
+Each piece of work is a task, a file in [`records/tasks/`](records/tasks/) saying what it may change and what
 proves it. It is built in its own git worktree and branch, recorded in a run report under
 [`records/runs/`](records/runs/), and, for big or risky work, checked by a fresh verifier before it lands.
 
@@ -61,14 +61,16 @@ go test ./...
 go vet ./...
 ```
 
-`make build OUT=~/bonsai-checks/bin/bonsai` builds with `-trimpath`, as the release does. Never `go install`: it puts a `bonsai` in front of
-the installed one on the PATH.
+`make build OUT=~/bonsai-checks/bin/bonsai` builds with `-trimpath`, as the release does. Never `go install`: it puts a
+`bonsai` in front of the installed one on the PATH.
 
 The proof of a change is `bonsai ladder --task <id>` green, run by the installed `bonsai`: the rungs in
 [`bonsai.yaml`](bonsai.yaml) (the guard's check of what the task changed, `go vet`, the schema compare, every test plain
 and then with the test fault switch in the packages it can change, and git integrity; that package list is written
 into each tagged command, and `internal/selfcheck/faulttag_test.go` fails when a copy differs from what `go list`
-shows). Beside it, CI runs on the pushed branch, its two Windows jobs among them, and every job must be green there before `main` moves (`.github/workflows/ci.yml`: `test`, `windows`, `windows (fault tag)`, `packs`, `lint`, `govulncheck`, `release-check`, `install`). The tests run natively on Windows by hand only when CI cannot run the branch.
+shows). Beside it, CI runs on the pushed branch, and every job must be green there before `main` moves
+(`.github/workflows/ci.yml`: `test`, `windows`, `windows (fault tag)`, `packs`, `lint`, `govulncheck`, `release-check`,
+`install`). The tests run natively on Windows by hand only when CI cannot run the branch.
 
 ## Rules every change follows
 
