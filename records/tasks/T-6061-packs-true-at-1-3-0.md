@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6061
 title: "The packs at the published Bonsai 1.3.0: their pins, READMEs and skills true and useful"
-status: todo
+status: running
 lane: null
 done_when:
   - "base:ci, the pack template and the workflow pack CI pin 1.3.0 with the published checksums"
@@ -13,7 +13,7 @@ done_when:
 depends_on: []
 blocked_by: null
 created: 2026-12-30
-started: null
+started: 2026-12-30
 finished: null
 labels:
   bonsai.ladder: []
