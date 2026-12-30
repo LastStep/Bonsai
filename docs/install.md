@@ -194,9 +194,10 @@ names the version and commit; `bonsai check` says when the installed program is 
 `bonsai status --full` reads Bonsai's newest release (at most once a day); from then on `bonsai check` warns of a newer
 one (`bonsai-newer`), and `bonsai status --full --json` gives both sides' seven lines for it, in `bonsai_release.lines`.
 
-Before you start, let every agent finish or end it, and read "What changes when you install it" in
-[`CHANGELOG.md`](../CHANGELOG.md) for each release after yours. The program's rules hold in every linked project as soon
-as it is installed; the packs, moved project by project, hold the text that teaches agents to use them.
+Before you start, let every agent finish or end it, and read the entry of each release after yours in
+[`CHANGELOG.md`](../CHANGELOG.md) (from 1.2.0 on, its "What changes when you install it"). The program's rules hold in
+every linked project as soon as it is installed; the packs, moved project by project, hold the text that teaches agents
+to use them.
 
 1. **The program,** on each side you use: [the one command](#in-one-command), or the seven lines. `bonsai --version`
    names the new one.
@@ -211,7 +212,7 @@ as it is installed; the packs, moved project by project, hold the text that teac
    `y` it prints two commit lines to run. A pack set to a commit or a branch is left as it is and named: move it by its
    tag, as `bonsai pack set base@base-v1.5.0`. If no pack was behind, `bonsai update` alone records the new Bonsai in
    the project's lock: answer `y` if it asks, and commit.
-3. **The plugins,** once on each machine:
+3. **The plugins,** in each project's main checkout, on each machine that has one:
 
    ```bash
    bonsai update
@@ -233,4 +234,4 @@ bonsai pack set base@base-v1.4.0 --downgrade
 bonsai pack set workflow@v1.3.0 --downgrade
 ```
 
-Each release's "The way back" in the changelog names its own versions.
+From 1.2.0 on, a release's entry in the changelog has its own "The way back", with the versions to go back to.

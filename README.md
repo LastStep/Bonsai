@@ -270,8 +270,8 @@ Every command takes `--help`.
 
 ## Upgrade
 
-Do it with no agent running, and read "What changes when you install it" in [`CHANGELOG.md`](CHANGELOG.md) for each
-release after yours.
+Do it with no agent running, and read the entry of each release after yours in [`CHANGELOG.md`](CHANGELOG.md) (from
+1.2.0 on, its "What changes when you install it").
 
 1. The program, on each side you use (Linux or WSL, Windows): the same command as [Install](#install). Then
    `bonsai --version`.
@@ -283,7 +283,7 @@ release after yours.
 
    It shows every pack behind its newest release and what would change, and asks. Answer `y`, then run the two commit
    lines it prints.
-3. The plugins, in the same place: `bonsai update`. If it says `waiting`, open Claude Code there once, quit it, and run
+3. The plugins, in each project too: `bonsai update`. If it says `waiting`, open Claude Code there once, quit it, and run
    it again. Then `bonsai check`.
 
 [`docs/install.md`](docs/install.md#upgrading) has the details and the way back.
@@ -298,7 +298,8 @@ release after yours.
   `--json`; `bonsai check --schema bonsai.task` prints a format's fields.
 - **A refusal is an instruction:** its `next` says what to do (`do`) and whether you or a person does it (`who`).
 - **Say who you are** when you write: `bonsai task move T-0001 verify --by builder@T-0001 --yes`.
-- **Leave to the person** installing Bonsai, `--allow-exec`, `bonsai unlink` and `bonsai stop`: hand them the lines.
+- **Leave to the person** installing Bonsai, `--allow-exec`, `bonsai unlink`, `bonsai stop`, `bonsai settings set`,
+  `bonsai labels attach`, and any change that takes a pack or a check away: hand them the lines.
 - **To change Bonsai itself,** read [`CLAUDE.md`](CLAUDE.md) first.
 
 ## A real session
