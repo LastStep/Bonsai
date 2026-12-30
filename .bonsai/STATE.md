@@ -17,8 +17,10 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
   builders passed every step (`~/bonsai-checks/t6058/kept/2/`).
 - **Released:** tag `v1.3.0` at `cbd8b158`, published 29 Dec 06:01 UTC, read back. **The docs** (`T-6060`, `T-6061`, done): README,
   install, features and both packs read whole against 1.3.0, on `main` at `bd2240f0`; the workflow pack's main at `2fa5a02`.
-- **Next, in order:** the director tags `base-v1.5.0` at `bd2240f0` and workflow `v1.4.0` at `2fa5a02`; then this repo on both packs,
-  `CLAUDE.md`'s passages on tasks (`T-6058`, blocked on the tags) and the floors (5602 and 2679); then the other projects.
+- **The packs:** `base-v1.5.0` at `bd2240f0` and workflow `v1.4.0` at `2fa5a02`, tagged by the director 30 Dec. **This repo is on both**
+  (`T-6063`, running), `CLAUDE.md` says several tasks may run, and the floors are go_tests **5602**, go_tests_tagged **2679**.
+- **Next:** the session restarted, then `bonsai update` installs both plugins; `T-6063`, `T-6058` and `T-6053` closed. The studio, ZEN,
+  ZenGarden-AI-API and LinkSink move by the director's own lines (`bonsai pack set --all`; previewed clean 30 Dec).
 - **Installed in WSL (30 Dec);** Windows still 1.2.0, the director's. Several tasks may run here.
 - **At the very end, remind the director:** new GIFs, images and demo videos, for the README and their portfolio website (`T-6062`).
 - **Decided by the director (26 and 28 Dec):** only their own session changes a task's `bonsai.allows`; other agents' readable
