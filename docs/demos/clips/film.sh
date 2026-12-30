@@ -66,7 +66,7 @@ for c in $CLIP_LIST; do
   echo "== $c"
   root="$WORK/$c"
   rm -rf "$root"; mkdir -p "$root"
-  export CLIP_PROJECT="$root/project" BONSAI_HOME="$root/home" CLIP_PERSON="" CLIP_LAYOUT=view
+  export CLIP_PROJECT="$root/project" BONSAI_HOME="$root/home" CLIP_PERSON="" CLIP_LAYOUT=view CLIP_NO_SHELL=""
   log="$OUT/logs/$c.log"
   : > "$log"
   case "$c" in
@@ -75,8 +75,9 @@ for c in $CLIP_LIST; do
     03-rung)          mk_base "$CLIP_PROJECT" 0 && mk_prep "$CLIP_PROJECT" && mk_update "$CLIP_PROJECT" ;;
     04-ladder|05-log) mk_base "$CLIP_PROJECT" 1 && mk_update "$CLIP_PROJECT" ;;
     10-ask-answer)    CLIP_PERSON=1; export CLIP_PERSON; mk_claude "$CLIP_PROJECT" ;;
-    12-refused|13-not-done) CLIP_LAYOUT=one; mk_claude "$CLIP_PROJECT" mk_shop ;;
-    14-two-tasks)     CLIP_LAYOUT=pair; mk_claude "$CLIP_PROJECT" mk_two ;;
+    12-refused)       CLIP_LAYOUT=one; CLIP_NO_SHELL=1; mk_claude "$CLIP_PROJECT" mk_shop ;;
+    13-not-done)      CLIP_LAYOUT=one; mk_claude "$CLIP_PROJECT" mk_shop ;;
+    14-two-tasks)     CLIP_LAYOUT=pair; CLIP_NO_SHELL=1; mk_claude "$CLIP_PROJECT" mk_two ;;
     15-stop)          CLIP_LAYOUT=under; mk_claude "$CLIP_PROJECT" mk_two ;;
     16-task-and-bug)  mk_base "$CLIP_PROJECT" 1 && mk_two "$CLIP_PROJECT" todo && mk_update "$CLIP_PROJECT" ;;
     *)                mk_claude "$CLIP_PROJECT" ;;

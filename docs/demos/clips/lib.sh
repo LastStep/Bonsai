@@ -59,17 +59,26 @@ mk_update() {
   git add -A; git diff --cached --quiet || git commit -qm "bonsai update"
 }
 
-# mk_local DIR: the clip's own Claude Code rules in .claude/settings.local.json (out of git): the commands the story
+# mk_local DIR [MODE]: the clip's own Claude Code rules in .claude/settings.local.json (out of git): the commands the story
 # needs run without Claude Code's own permission question (Bonsai's guard still judges every call), and Bonsai's status
-# line sits in Claude Code's bar. Narrow rules only: no blanket Bash allow.
+# line sits in Claude Code's bar. Narrow rules only: no blanket Bash allow. MODE dontAsk (clips 12 to 15) refuses what the
+# rules do not name, so no take waits on a question no one answers; CLIP_NO_SHELL=1 takes the shell tool away as well.
 mk_local() {
   cd "$1" || return 1
+  deny=; [ "${CLIP_NO_SHELL:-}" != 1 ] || deny='"Bash"'
   cat > .claude/settings.local.json <<JSON
 {
   "statusLine": {"type": "command", "command": "$CLIP_BIN status --line"},
   "permissions": {
-    "defaultMode": "acceptEdits",
+    "defaultMode": "${2:-acceptEdits}",
+    "deny": [$deny],
     "allow": [
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)",
+      "Skill",
+      "Bash(*bonsai check*)",
+      "Bash(*bonsai now*)",
       "Bash(python3 -m unittest:*)",
       "Bash(*bonsai ladder*)",
       "Bash(*bonsai status*)",
@@ -155,8 +164,13 @@ mk_claude() {
   mk_base "$d" 1 || return 1
   if [ -n "${2:-}" ]; then "$2" "$d" || return 1; fi
   mk_prep "$d"
-  mk_update "$d" || return 1
-  mk_local "$d" || return 1
+  said=$(mk_update "$d") || return 1
+  printf '%s\n' "$said"
+  case $said in *" waiting  base@"*)   # Claude Code had not registered the pack yet: once more
+    mk_prep "$d"
+    mk_update "$d" || return 1 ;;
+  esac
+  mk_local "$d" "${2:+dontAsk}" || return 1
   [ "${2:-}" = mk_two ] || mk_red "$d"
   cd "$d" && git status --short
 }
