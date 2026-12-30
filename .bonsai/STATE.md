@@ -9,7 +9,7 @@ labels: {}
 
 Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the director present by turns).
 
-## 30 Dec: Bonsai 1.3.0 released (several tasks at once); not installed yet
+## 30 Dec: Bonsai 1.3.0 released (several tasks at once)
 
 - **`T-6053`** (approved; `records/plans/P-T-6053.md`; run report `R-2026-12-26-T-6053-plan`): each agent's grants, hours and log
   lines follow its own brief's task, so several tasks can read `running` together. Stages `T-6054` to `T-6057` and `T-6059` (BUG-165)
@@ -18,11 +18,11 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
 - **Released:** tag `v1.3.0` at `cbd8b158`, published 29 Dec 06:01 UTC, read back. **The docs** (`T-6060`, `T-6061`, done): README,
   install, features and both packs read whole against 1.3.0, on `main` at `bd2240f0`; the workflow pack's main at `2fa5a02`.
 - **The packs:** `base-v1.5.0` at `bd2240f0` and workflow `v1.4.0` at `2fa5a02`, tagged by the director 30 Dec. **This repo is on both**
-  (`T-6063`, running), `CLAUDE.md` says several tasks may run, and the floors are go_tests **5602**, go_tests_tagged **2679**.
-- **Next:** the session restarted, then `bonsai update` installs both plugins; `T-6063`, `T-6058` and `T-6053` closed. The studio, ZEN,
-  ZenGarden-AI-API and LinkSink move by the director's own lines (`bonsai pack set --all`; previewed clean 30 Dec).
+  (`T-6063`, done; plugins loaded), `CLAUDE.md` says several tasks may run, and the floors are go_tests **5602**, go_tests_tagged **2679**.
+- **Next:** `T-6053` closed on the director's word (all its stages are done, `T-6058` the last). ZEN and the studio are on the new
+  packs; ZenGarden-AI-API and LinkSink are not yet (the director's lines, `bonsai pack set --all`).
 - **Installed in WSL (30 Dec);** Windows still 1.2.0, the director's. Several tasks may run here.
-- **At the very end, remind the director:** new GIFs, images and demo videos, for the README and their portfolio website (`T-6062`).
+- **Next piece, the director reminded 30 Dec:** new GIFs, images and demo videos, for the README and their portfolio website (`T-6062`).
 - **Decided by the director (26 and 28 Dec):** only their own session changes a task's `bonsai.allows`; other agents' readable
   shell writes to task files are refused; roundabout ones are written-down limits, and fixing each agent's grants at its start
   may come in a later release.
@@ -35,8 +35,6 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
 - **Tagged by the director:** `base-v1.4.0` at `cf9f28e5`, the workflow repo's `v1.3.0` at `81007ed`. **Bonsai's own repo is on
   both** (`T-6051`, done, `64294459`): plugins installed and loaded, `base:code-comments` opens in a session.
 - **The changelog's entry** and README's link example at `base-v1.4.0` (`T-6052`, done, `91dd27b8`). **Nothing is running.**
-- **The director's, any time:** the studio, ZEN, ZenGarden-AI-API and LinkSink are still on base 1.3.0 and workflow 1.2.0;
-  each moves with `bonsai pack set --all` (previewed clean 25 Dec), its commit, then `bonsai update` for the plugins.
 - **Decided by the director (25 Dec):** a breach fails the work; Bonsai's own code follows the standard for new and changed
   code, no sweep; `bonsai check` warnings for long comment blocks and ids wait about a week of real use, and are built only if
   breaches still get through.

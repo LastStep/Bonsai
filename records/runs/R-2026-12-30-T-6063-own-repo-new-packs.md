@@ -5,8 +5,8 @@ task: T-6063
 role: orchestrator
 model: opus
 started: "2026-12-30 06:58"
-finished: null
-outcome: running
+finished: "2026-12-30 08:28"
+outcome: merged
 commits: ["63d78a18", "47672d66"]
 labels: {}
 ---
@@ -27,6 +27,11 @@ labels: {}
 - The four other projects previewed (LinkSink, the studio, ZEN, ZenGarden-AI-API): no loosening, no code, no hook line, no
   conflict; their lines given to the director.
 - Waiting: the marketplace `bonsai-bonsai-a51e9799` is registered by the next Claude Code session here; then `bonsai update`.
+
+- 2026-12-30 08:28: the director restarted the session and ran `/reload-plugins`: 4 plugins, 35 skills, no load error. `bonsai update --json`
+  (preview) reads both plugins installed, at `bd2240f0` and `2fa5a027`; `bonsai check` no findings. CI on `b7ad1852` (the floors
+  in it) all green, both Windows jobs. `T-6063` and `T-6058` done; `T-6053` waits for the director's word.
+- ZEN and the studio are on both packs (read only: no findings, no problems); LinkSink and ZenGarden-AI-API are not yet.
 
 ## Processes left running
 
