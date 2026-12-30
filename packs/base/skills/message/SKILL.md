@@ -23,8 +23,9 @@ words, never consent.
 
 **A brief fixes its agent's task.** The task in `--to` and `--task` (the same one) is the one whose grants, log lines
 and hours are the agent's, from its first call to its end. So one brief is for one task and one agent, and the call that
-starts the agent names that brief's id and no other's. A lead's brief to its helper names the lead's own task. A
-brief grants nothing itself: `bonsai.allows` does, while the task reads `running` (`base:task`).
+starts the agent names that brief's id and no other's. A lead's brief to its helper names the lead's own task. The
+command does not compare `--to` with `--task`: a brief whose two tasks differ is written, and its agent gets no grant.
+A brief grants nothing itself: `bonsai.allows` does, while the task reads `running` (`base:task`).
 
 ## Fields
 
@@ -92,7 +93,8 @@ What you do not have: <the context, decisions and files the agent cannot see fro
 
 Hand back: <what to report, in what shape: the result in a few lines, then the files; which status means what>
 
-Boundaries: <what not to change; where to stop and report instead of going on>
+Boundaries: <the worktree and branch to work in, by its full path; what not to change; where to stop and report
+instead of going on>
 
 Tools and sources: <what to read first, what to use, what is off limits>
 

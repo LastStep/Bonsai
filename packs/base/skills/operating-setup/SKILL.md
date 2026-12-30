@@ -32,11 +32,18 @@ guard and the person's gates are there, and what follows assumes them. The `bons
   bonsai init --name <name> --source <url> --path <folder> --ref <tag or commit> --json
   ```
 
+  Several packs go in one link: `--source`, `--ref` and `--path` once per pack, paired by order (`--path ""` for a
+  pack at its repository's top). Linked so, Bonsai's guard lines for a pack's roles need `--yes` alone; a first pack
+  with roles added later needs the person's `--allow-exec`.
+
 - **An update** applies what is already decided (a repair, a re-apply on this machine, the project's own stricter
   change): `bonsai update --json`, its preview read line by line, then `bonsai update --yes --json`. `needs-yes` is
   the person's: pass `--yes` only where their word already covers what the preview shows (a task or plan they
   approved, their yes to the line handed over); else hand the preview over. On Windows the person opens a Claude Code
   session before an update that installs a plugin (a fresh login).
+- **A newer `bonsai` is installed with no agent running:** when 1.3.0 replaces an older one, an agent already at work
+  gets no protected file from then on, and its hours are filed under `none`. Start its work again: a new brief to a new
+  agent.
 - **After the person installs a newer `bonsai`**, an update also writes the lock when an older `bonsai` wrote it, with
   nothing else to change: commit it. `check`'s date check on tasks starts at that commit.
 - **Exit 5** (`conflicts`): `--keep <path>` when the project's edit should win, `--adopt <path>` when the pack's
@@ -44,8 +51,8 @@ guard and the person's gates are there, and what follows assumes them. The `bons
 - **Exit 4 with "Runs code"** (`needs-allow-exec`): consent to code is never your own choice. Where a studio manages
   the project the command takes `--allow-exec` under the person's grant (the running task grants `bonsai.yaml` and
   the lock); elsewhere it refuses (`person-command`): stop and hand the person the exact line.
-- **A plugin `waiting`**: on trust, the person opens Claude Code in the folder and accepts its question, then
-  `bonsai update`; on code, the line above.
+- **A plugin `waiting`** (a first link and every pack move, which rename the plugins' marketplace): on trust, the
+  person opens Claude Code in the folder and accepts its question, then `bonsai update`; on code, the line above.
 - Then `bonsai check --json` with no finding, and everything the command wrote (`bonsai.yaml`, the lock,
   `.claude/settings.json`, the block, the packs' files, the tables) in one commit.
 
@@ -66,27 +73,26 @@ step. Hand them the exact line, old and new, and why, or ask (`--type Decide`); 
 **A role's budget** (`roles` under a pack's entry) is neither: change a default or max either way under a task
 granting `bonsai.yaml`; it holds for agents started after the commit. So are the `messages` thresholds.
 
-**A pack's version is the person's word, applied with `bonsai pack`** (`bonsai pack --help`): see which are behind
-with `bonsai pack outdated --json` (it reads the network and keeps the answer, which `bonsai status --json` shows in
-`packs[].newer`). A move, an added pack or one taken out is the person's choice: a request for one is not their word.
-Hand them the change and why in one message, or ask; on their yes, preview it, `bonsai pack set <id>@<ref> --json`,
-`bonsai pack add --source <url> --ref <ref> --json` or `bonsai pack remove <id> --json`, read it line by line (its
-`config` is the `bonsai.yaml` line, only the ref's text changing), then the same with `--yes --expect <fingerprint>`
-(the preview's `fingerprint`: `plan-changed` means read it again), under a task granting `bonsai.yaml` and the lock.
-A preview whose `loosening` is not empty takes protections away (a pack taken out, a deny rule or protected path
-dropped): it is the person's alone, and in an agent's session `--yes` is refused (`person-command`) whatever the
-task grants, `bonsai update` after a hand edit too. Hand them the exact line. Why: an agent choosing the packs that
-hold it would be judging its own work. `bonsai check --json` after every change.
-`bonsai pack show <id> --json` prints one pack's details offline (version, needs, skills, roles, deny rules,
-protected paths, kinds, the cache's newer release); `bonsai pack outdated --changes` lists each behind pack's commit
-titles (text only), and a set preview's `pack_changes` holds them too: hand them to the person with the change.
-`bonsai pack set --all` moves every pack behind to its newest release in one preview (a pack at a commit or a branch
-is left and named). A move back to an older release tag is refused (`pack-downgrade`) until the person's word adds
-`--downgrade`; a version that needs a newer Claude Code than this machine runs, or a pack format this Bonsai does not
-read, is refused before anything is written (`pack-needs`): the person updates Claude Code or Bonsai first. After
-`--yes`, commit with the two lines `commit_lines` gives, each on its own line (never joined by `&&`); when the
-plugins' marketplace name moved, a plugin result (old-marketplace) names the old one and the person's command that
-removes it, once no other checkout uses it.
+**A pack's version is the person's word, applied with `bonsai pack`** (`bonsai pack --help`): see which are behind with
+`bonsai pack outdated --json` (it reads the network and keeps the answer, which `bonsai status --json` shows in
+`packs[].newer` and a session's opening context as `Packs behind`). A move, an added pack or one taken out is the
+person's choice: a request for one is not their word. Hand them the change and why in one message, or ask; on their yes,
+preview it, `bonsai pack set <id>@<ref> --json`, `bonsai pack add --source <url> --ref <ref> --json` or `bonsai pack
+remove <id> --json`, read it line by line (its `config` is the `bonsai.yaml` line, only the ref's text changing), then
+the same with `--yes --expect <fingerprint>` (the preview's `fingerprint`: `plan-changed` means read it again), under a
+task granting `bonsai.yaml` and the lock. A preview whose `loosening` is not empty takes protections away (a pack taken
+out, a deny rule or protected path dropped): it is the person's alone, and in an agent's session `--yes` is refused
+(`person-command`) whatever the task grants, `bonsai update` after a hand edit too. Hand them the exact line. Why: an
+agent choosing the packs that hold it would be judging its own work. `bonsai check --json` after every change. `bonsai
+pack show <id> --json` prints one pack's details offline (version, needs, skills, roles, deny rules, protected paths,
+kinds, the cache's newer release); `bonsai pack outdated --changes` lists each behind pack's commit titles (text only),
+and a set preview's `pack_changes` holds them too: hand them to the person with the change. `bonsai pack set --all`
+moves every pack behind to its newest release in one preview (a pack at a commit or a branch is left and named). A move
+back to an older release tag is refused (`pack-downgrade`) until the person's word adds `--downgrade`; a version that
+needs a newer Claude Code than this machine runs, or a pack format this Bonsai does not read, is refused before anything
+is written (`pack-needs`): the person updates Claude Code or Bonsai first. After `--yes`, commit with the two lines
+`commit_lines` gives, each on its own line (never joined by `&&`); when the plugins' marketplace name moved, a plugin
+result (old-marketplace) names the old one and the person's command that removes it, once no other checkout uses it.
 
 ## Status moves
 

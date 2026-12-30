@@ -34,7 +34,9 @@ bonsai status --active --json
 bonsai status --full --json
 ```
 
-Read `problems`, `needs`, `active_task`, `ladder`, `documents`, `labels`, `moves`, `roles`, `messages`. `--active` gives the active task alone; `--full` adds each pack's newer tags and its plugin as Claude Code sees it.
+Read `problems`, `needs`, `active_task`, `ladder`, `documents`, `labels`, `moves`, `roles`, `messages`. `--active` gives
+the active task alone (none while several run: yours is your brief's); `--full` adds each pack's newer tags and its
+plugin as Claude Code sees it.
 
 ## Check and fix
 
@@ -55,14 +57,13 @@ theirs to act on: name them in your report.
 bonsai ladder --task <id> --json
 ```
 
-Read the climb's `next`; run each failing test alone by its `run` line; fix the code (never the test, the ladder or
-`bonsai.yaml` to get green); climb again. A green local result at HEAD is the proof the stop gate reads; a `--ci`
-result proves nothing. The gate also reads the task's run reports in your checkout as `bonsai check` does: one with a
-finding of check's (no `format:` line, a format-0 report the lock fixes changed since, a field out of its form such as a `started` with no time, a label off its
-kinds, an absolute path) keeps the session going (`stop-bad-run-report`, its `next` check's own); run `bonsai check`
-before you stop. A green gate proves the work at HEAD and a readable report, not a finished task. The proof that counts is made by the installed copy the hook lines name:
-`/usr/local/bin/bonsai` on Linux, `C:/Program Files/Bonsai/bonsai.exe` on Windows. On `ladder-busy`, run it again
-after the time it names.
+It climbs the checkout you run it in: from any other folder add `--root <your worktree>`. Read the climb's `next`; run
+each failing test alone by its `run` line; fix the code (never the test, the ladder or `bonsai.yaml` to get green);
+climb again. A green local result at HEAD is the proof the stop gate reads; a `--ci` result proves nothing. The gate
+also reads the task's run reports in your checkout as `bonsai check` does: one with a finding keeps the session going
+(`stop-bad-run-report`); run `bonsai check` before you stop. A green gate proves the work at HEAD and a readable report,
+not a finished task. The proof that counts is made by the installed copy the hook lines name: `/usr/local/bin/bonsai` on
+Linux, `C:/Program Files/Bonsai/bonsai.exe` on Windows. On `ladder-busy`, run it again after the time it names.
 
 ## Ask the person
 
@@ -77,11 +78,11 @@ is the person's (`answer-own-session`). The person may answer a Decide by an opt
 
 ## Bugs
 
-`bonsai bug` is the one way a bug's status changes; never edit a status line by hand (`status-line`). File one:
-`bonsai bug add --title "<what goes wrong>" --json`. Move one: `bonsai bug fix <id> --commit <sha>`,
-`bonsai bug wontfix <id> --why "<why>"`, `bonsai bug watch <id> --why "<why>"`, `bonsai bug reopen <id>`. Its text:
-`bonsai bug edit <id> --where "<file:line>"`. Read: `bonsai bug list --json`, `bonsai bug show <id> --json`. Writes
-land in the main checkout. More: `base:bug`.
+`bonsai bug` is the one way a bug's status changes; never edit a status line by hand (`status-line`). A line that files
+or moves one takes `--by`, your address, or it is refused. File one: `bonsai bug add --title "<what goes wrong>" --by
+<role>@<task> --json`. Move one: `bonsai bug fix <id> --commit <sha>`, `bonsai bug wontfix <id> --why "<why>"`, `bonsai
+bug watch <id> --why "<why>"`, `bonsai bug reopen <id>`. Its text: `bonsai bug edit <id> --where "<file:line>"`. Read:
+`bonsai bug list --json`, `bonsai bug show <id> --json`. Writes land in the main checkout. More: `base:bug`.
 
 ## Tasks
 
@@ -118,9 +119,8 @@ Fields and templates: `base:message`. An address is `<role>@<task>`; the person'
 ## Budgets and calls
 
 A refusal of the guard or a block of the stop gate says why first, then `next`, then `rule:` and its rule's word on a
-line of its own (the word its log record keeps, which `bonsai logs` shows; a block made before the project's
-`bonsai.yaml` is read, such as `no-project`, `bad-config` or an early `over-time`, or one whose record cannot be
-written, `log-failed`, keeps no record, and its word is printed only). Act on the rule by its word:
+line of its own (`bonsai logs` shows it too, but for a block that keeps no record, such as `no-project`, `bad-config`
+or `log-failed`). Act on the rule by its word:
 
 - `budget-spent` ("budget spent (minutes: 181 of 180) ..."): write your report now by the command its `next.do`
   names, exactly as written, as one shell call with nothing else on the line; then end the turn. It runs the
@@ -169,12 +169,12 @@ Each lets new code run on the person's machine, takes the guard out, or loosens 
 - person-only files under `command` mode;
 - Bless where a studio manages the project (elsewhere you raise a floor yourself, by the rule in
   `base:operating-setup`);
-- installing the `bonsai` program (root or admin): when `bonsai check` warns of a newer release (bonsai-newer),
-  hand the person both sides' lines from `bonsai status --full --json` (`bonsai_release.lines`, exactly as Bonsai
-  wrote them, run one at a time; the fourth prints `OK`, or `True` in PowerShell; the fifth prints
-  `Verification succeeded` and needs `gh` 2.97 or newer, logged in) with the release's notes link and Bonsai's
-  `docs/install.md` (https://github.com/LastStep/Bonsai/blob/main/docs/install.md: what each line proves, the way
-  out); never run them.
+- installing the `bonsai` program (root or admin), with no agent running (one at work may lose its grants: brief a new
+  one): when `bonsai check` warns of a newer release (bonsai-newer), hand the person both sides' lines from `bonsai
+  status --full --json` (`bonsai_release.lines`, exactly as Bonsai wrote them, run one at a time; the fourth prints
+  `OK`, or `True` in PowerShell; the fifth prints `Verification succeeded` and needs `gh` 2.97 or newer, logged in) with
+  the release's notes link and Bonsai's `docs/install.md` (https://github.com/LastStep/Bonsai/blob/main/docs/install.md:
+  what each line proves, the way out); never run them.
 
 ## Records
 
@@ -184,7 +184,7 @@ A fresh stamp (a task's, run report's, STATE's or memory note's date or time, se
 clock is refused (`time-not-now`): run the `bonsai now` its `next` names and write what it prints.
 Each prompt and each subagent's start brings a `Now: <UTC> UTC (local ...)` line; a long `-p` run with no new prompt runs `bonsai now`.
 
-`bonsai logs --json`; `bonsai agents --json` (each agent's recorded facts); an outside event with `bonsai log append --label <namespace>.<name>=<value>
---json`. `.bonsai/STATE.md` says where the project stands (add one from `base:state` if missing). The tables are
-rebuilt, never edited. How long things are kept: `base:generated-files`. The documents' templates: the base skills
-the block names.
+`bonsai logs --json`; `bonsai agents --json` (each agent's facts, its task among them); an outside event with `bonsai
+log append --label <namespace>.<name>=<value> --json`. `.bonsai/STATE.md` says where the project stands (add one from
+`base:state` if missing). The tables are rebuilt, never edited. How long things are kept: `base:generated-files`. The
+documents' templates: the base skills the block names.

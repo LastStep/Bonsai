@@ -96,6 +96,18 @@ names, fixed at its first call:
 
 Where no pack declares roles, no agent has a task of its own: with two `running` and none named, nothing is granted.
 
+**Side by side in one repository:** a branch and a git worktree for each task, made once the task file is committed, so
+the worktree holds it. A climb is of the checkout it runs in, so run it there, or name it:
+
+```sh
+git worktree add ../<project>-<task id> -b <the task's bonsai.branch> <the base branch>
+bonsai ladder --task <task id> --root ../<project>-<task id> --json
+```
+
+Climbs go one at a time on a machine: a second waits, and is refused `ladder-busy` if the first outlasts its budget. While
+several tasks run, `bonsai status --active --json` names none (`"id": null`) and `bonsai check` warns of it: both are
+expected.
+
 No agent writes a task file by a shell line, in any checkout: use the edit tools, and `bonsai task` for its status and
 lane.
 
@@ -104,7 +116,8 @@ lane.
 `bonsai task move <id> <status>` and `bonsai task lane <id> <lane|none>` are the one way a task's status and lane
 change, with or without a studio. Without `--yes` each prints its preview (the move, whose it is, what it needs, each
 field before and after, a fingerprint) and writes nothing; `--yes` writes the main checkout's file, wherever it runs,
-and logs who made it. It never commits: commit the file after. `bonsai task move --help` lists every flag, and
+and logs who made it. It never commits: commit the file after. The ladder's guard rung is red on a branch that changed
+either line by hand. `bonsai task move --help` lists every flag, and
 `bonsai status --json` every move (`moves`).
 
 ```sh
