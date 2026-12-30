@@ -27,8 +27,7 @@ stays on your machine.
 ## Install
 
 You need `gh` 2.97 or newer, logged in. The script downloads the newest release, checks its SHA-256 and that GitHub
-built
-it from Bonsai's own workflow, and only then runs its installer. Fetch it, read it, run it:
+built it from Bonsai's own workflow, and only then runs its installer. Fetch it, read it, run it:
 
 ```sh
 # Linux and WSL, as yourself (not under sudo)
@@ -111,9 +110,6 @@ dashboards, notifications and deploys are its users' to build.
   [`LastStep/bonsai-workflow`](https://github.com/LastStep/bonsai-workflow).
 - **Platforms.** Linux (and WSL) and Windows, where CI runs the tests. Releases are also built for macOS, untested
   and with no installer.
-- **The old product, 0.4.3**, gets no further releases. Its source is at tag
-  [`v0.4.3`](https://github.com/LastStep/Bonsai/tree/v0.4.3), and `brew install LastStep/tap/bonsai` still installs
-  it; this Bonsai refuses a workspace 0.4.3 made (`old-workspace`, exit 4) and leaves it as it is.
 - **The design:** what Bonsai is for, [`design/one-pager.md`](design/one-pager.md); what it is exactly,
   [`design/bonsai-spec.md`](design/bonsai-spec.md); the formats, [`design/contract.md`](design/contract.md) and
   [`formats/`](formats/); every list the code holds, [`docs/reference/lists.md`](docs/reference/lists.md); what
