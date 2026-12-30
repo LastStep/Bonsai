@@ -136,8 +136,8 @@ ladder:                               # the rungs, cheapest first; each command 
     tests: null                       # it prints no tests
     base_setup: null                  # nothing to set up on the base
 ratchets:                             # the floors: counts that may only rise, from the first green climb after the link
-  go_tests: 5456                      # rung 3's tests that passed, at 32714c0f by the installed 1.2.0 (22 Dec, T-6048)
-  go_tests_tagged: 2565               # rung 4's tests that passed, its 7 packages, at 32714c0f by the installed 1.2.0 (22 Dec, T-6048)
+  go_tests: 5602                      # rung 3's tests that passed, at 2075dfab by the installed 1.3.0 (30 Dec, T-6063)
+  go_tests_tagged: 2679               # rung 4's tests that passed, its 7 packages, at 2075dfab by the installed 1.3.0 (30 Dec, T-6063)
 ci_marked_tests: []                   # no test may skip in CI
 generated:                            # how long generated files are kept, per kind (skill base:generated-files)
   log:                                # the log, in .bonsai/local/log/
