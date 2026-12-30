@@ -51,9 +51,9 @@ permissions:                                 # what the job's token may do
 env:                                         # the pins the job reads
   # BONSAI_VERSION, BONSAI_FILE and BONSAI_SHA256: the Bonsai release the project uses, its Linux archive's name and
   # that file's SHA-256 line in the release's checksums.txt (64 lower-case hex characters). Move all three together.
-  BONSAI_VERSION: "1.2.0"
-  BONSAI_FILE: "bonsai_1.2.0_linux_amd64.tar.gz"
-  BONSAI_SHA256: "263e7eb48b3add6f9c9e62cc33e05b7e11d1f878fac09b73586df2e3b0f62acf"
+  BONSAI_VERSION: "1.3.0"
+  BONSAI_FILE: "bonsai_1.3.0_linux_amd64.tar.gz"
+  BONSAI_SHA256: "265ee3531d99c34cb2c1045f44bbd81eb9d89e214bf04d02686dd7deb6317396"
 
 jobs:                                        # one job
   check:                                     # bonsai check, on Linux
