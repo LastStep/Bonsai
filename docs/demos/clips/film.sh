@@ -6,7 +6,7 @@
 #
 # The out folder defaults to ~/bonsai-clips (made if missing). When it ends, the last line says which folder to send back.
 #
-# With no clip names it films all eleven in order; with names (the tapes' names without .tape, e.g. 04-ladder) only
+# With no clip names it films them all in order; with names (the tapes' names without .tape, e.g. 04-ladder) only
 # those. Every clip's project, Bonsai home and plugin folder are made new under a scratch folder (WORK, below), never
 # the real ~/.bonsai or this repository. The scratch folder is /tmp/bonsai-film.XXXXXX by default, because Bonsai and
 # Claude Code print the project's path on screen and that path must not hold a user name. Claude Code itself still
@@ -20,7 +20,7 @@ PACK_SOURCE=${PACK_SOURCE:-https://github.com/LastStep/Bonsai}   # where `bonsai
 WORK=${WORK:-}                            # the scratch folder, shown on screen: keep its path free of a user name
 
 CLIPS=$(cd "$(dirname "$0")" && pwd)
-ALL="01-link 02-check-status 03-rung 04-ladder 05-log 06-guard-edit 07-guard-update 08-guard-delete 09-stop-gate 10-ask-answer 11-status-line"
+ALL="01-link 02-check-status 03-rung 04-ladder 05-log 06-guard-edit 07-guard-update 08-guard-delete 09-stop-gate 10-ask-answer 11-status-line 12-refused 13-not-done 14-two-tasks 15-stop 16-task-and-bug"
 
 die() { echo "film.sh: $1" >&2; echo "next: $2" >&2; exit 2; }
 
@@ -66,7 +66,7 @@ for c in $CLIP_LIST; do
   echo "== $c"
   root="$WORK/$c"
   rm -rf "$root"; mkdir -p "$root"
-  export CLIP_PROJECT="$root/project" BONSAI_HOME="$root/home" CLIP_PERSON=""
+  export CLIP_PROJECT="$root/project" BONSAI_HOME="$root/home" CLIP_PERSON="" CLIP_LAYOUT=view
   log="$OUT/logs/$c.log"
   : > "$log"
   case "$c" in
@@ -75,6 +75,10 @@ for c in $CLIP_LIST; do
     03-rung)          mk_base "$CLIP_PROJECT" 0 && mk_prep "$CLIP_PROJECT" && mk_update "$CLIP_PROJECT" ;;
     04-ladder|05-log) mk_base "$CLIP_PROJECT" 1 && mk_update "$CLIP_PROJECT" ;;
     10-ask-answer)    CLIP_PERSON=1; export CLIP_PERSON; mk_claude "$CLIP_PROJECT" ;;
+    12-refused|13-not-done) CLIP_LAYOUT=one; mk_claude "$CLIP_PROJECT" mk_shop ;;
+    14-two-tasks)     CLIP_LAYOUT=pair; mk_claude "$CLIP_PROJECT" mk_two ;;
+    15-stop)          CLIP_LAYOUT=under; mk_claude "$CLIP_PROJECT" mk_two ;;
+    16-task-and-bug)  mk_base "$CLIP_PROJECT" 1 && mk_two "$CLIP_PROJECT" todo && mk_update "$CLIP_PROJECT" ;;
     *)                mk_claude "$CLIP_PROJECT" ;;
   esac >> "$log" 2>&1
   if [ $? -ne 0 ]; then echo "   setup failed (see $log)"; failed="$failed $c"; continue; fi

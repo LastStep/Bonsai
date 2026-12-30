@@ -105,13 +105,58 @@ mk_prep() {
   ( cd "$1" && vhs -o "$1/../prep.mp4" "$CLIPS/prep.tape" ) >/dev/null 2>&1
 }
 
-# mk_claude DIR: the project a Claude Code clip starts in: linked, the packs' plugin installed, rules, a red climb.
+# mk_protect DIR GLOB...: adds paths to the project's protected list.
+mk_protect() {
+  cd "$1" || return 1
+  shift
+  python3 -I - "$@" <<'PY'
+import re, sys
+s = open("bonsai.yaml").read()
+n, k = re.subn(r"(?m)^(protected: \[[^\]]*)\]", lambda m: m[1] + "".join(f', "{g}"' for g in sys.argv[1:]) + "]", s)
+if k != 1:
+    sys.exit("bonsai.yaml: no one-line protected list to add to")
+open("bonsai.yaml", "w").write(n)
+PY
+}
+
+# mk_shop DIR: a payments/ folder, on the protected list. Committed.
+mk_shop() {
+  mk_protect "$1" "payments/**" || return 1
+  mkdir -p payments
+  printf '%s\n' 'def total(prices):' '    return sum(prices)' > payments/checkout.py
+  git add -A && git commit -qm "payments, protected"
+}
+
+# mk_two DIR [STATUS]: docs/ and src/, both protected, and two tasks (running, or STATUS), each allowed one of them.
+# T-0001 and its report go, so the two are the only tasks. Committed.
+mk_two() {
+  st=${2:-running}
+  mk_protect "$1" "docs/**" "src/**" || return 1
+  mkdir -p docs src
+  printf '%s\n' '# Usage' '' 'Open the settings page.' > docs/usage.md
+  printf '%s\n' 'LIGHT = "#ffffff"' > src/theme.py
+  git rm -q work/tasks/T-0001-count-words.md work/runs/R-*-T-0001-count-words.md
+  mkdir -p work/tasks
+  mk_task T-0002 "Write up dark mode" docs "$st"
+  mk_task T-0003 "Build dark mode" src "$st"
+  git add -A && git commit -qm "two tasks"
+}
+
+# mk_task ID TITLE FOLDER STATUS: one task file, allowed FOLDER/**. For mk_two, in the project's folder.
+mk_task() {
+  day=$(date -u +%Y-%m-%d); from=$day; [ "$4" = running ] || from=
+  printf '%s\n' '---' 'format: bonsai.task/1' "id: $1" "title: \"$2\"" "status: $4" 'lane:' 'done_when:' '  - "the ladder is green"' 'depends_on: []' 'blocked_by:' "created: $day" "started: $from" 'finished:' 'labels:' "  bonsai.allows: [\"$3/**\"]" '---' '' "# $2" > "work/tasks/$1-$3.md"
+}
+
+# mk_claude DIR [EXTRA]: the project a Claude Code clip starts in: linked, the packs' plugin installed, rules, a red climb.
+# EXTRA is one more step on the project (mk_shop, mk_two) before Claude Code first starts in it.
 mk_claude() {
   d=$1
   mk_base "$d" 1 || return 1
+  if [ -n "${2:-}" ]; then "$2" "$d" || return 1; fi
   mk_prep "$d"
   mk_update "$d" || return 1
   mk_local "$d" || return 1
-  mk_red "$d"
+  [ "${2:-}" = mk_two ] || mk_red "$d"
   cd "$d" && git status --short
 }

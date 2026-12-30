@@ -1,6 +1,6 @@
 # The clip set
 
-Eleven short screen recordings of Bonsai, one a moment, filmed by the person in their own terminal on the installed
+Sixteen short screen recordings of Bonsai, one a moment, filmed by the person in their own terminal on the installed
 `bonsai`. They are raw material: the README's pictures and the showcase video are edited from them (piece T-5723),
 side by side where it helps. Each is a vhs tape (`NN-name.tape`); one script, `film.sh`, makes each clip's project and
 films them all.
@@ -64,6 +64,13 @@ folder with `CLIPS`, `CLIP_BIN`, `CLIP_PROJECT`, `CLIP_REF` and `BONSAI_HOME` se
 | `09-stop-gate` | Claude Code fixes the tests and tries to stop; the stop gate refuses (`stop-red`) and says what to do; Claude commits and climbs; the gate lets it end (`stop-proven`) | about 205 s, the moment 30 s | split screen |
 | `10-ask-answer` | Claude Code files a question with `bonsai ask`; the person answers it with `bonsai answer` in their own pane; Claude reads the answer. The status line shows `asks:1` while it is open | about 88 s | split screen, three panes |
 | `11-status-line` | Bonsai's status line in Claude Code's own bar (task, ladder), beside the same line in the live view | about 46 s | bottom of the left pane, or whole frame |
+| `12-refused` | Claude Code is asked for a change in a protected folder; the guard refuses its edit, with why and the next step | about 60 s | Claude Code's header out |
+| `13-not-done` | Claude Code says it is done with the tests red; the stop gate sends it back; it climbs, green, and may end | about 215 s | Claude Code's header out |
+| `14-two-tasks` | Two sessions on two running tasks get the same request; each changes its own files and is refused the other's | about 70 s | the headers out |
+| `15-stop` | The person stops a task in the lower pane; its session's next step is refused | about 60 s | the header out |
+| `16-task-and-bug` | A task moved and a bug filed, one command each | about 14 s | stills |
+
+Clips 12 to 16 are the README's own: larger text, one idea each, cut to 6 to 10 seconds.
 
 The 22 Oct take of `10-ask-answer` stalled on a Claude Code permission question before Claude read the answer, so the
 showcase leaves it out; a later take should fix that (the tape asks Claude to wait in a shell loop, which Claude Code
@@ -95,10 +102,10 @@ Crops, in pixels of the 1600 x 900 frame:
 | File | What it is |
 |---|---|
 | `film.sh` | films the clips; the one thing the person runs |
-| `lib.sh` | the steps that make a clip's project (`mk_base`, `mk_prep`, `mk_update`, `mk_local`, `mk_red`, `mk_claude`) |
+| `lib.sh` | the steps that make a clip's project (`mk_base`, `mk_prep`, `mk_update`, `mk_local`, `mk_red`, `mk_claude`, and `mk_shop`, `mk_two` for clips 12 to 16) |
 | `NN-name.tape` | one clip each; its top comment says what it shows and its crop |
 | `prep.tape` | not a clip: starts Claude Code twice off camera so the folder-trust question is answered and the plugin installs |
-| `layout.sh`, `tmux.conf`, `view.sh` | the split screen of clips 06 to 11 |
+| `layout.sh`, `tmux.conf`, `view.sh` | the split screen of clips 06 to 11, and the panes of 12 to 15 |
 
 The project every clip but the first starts from is a word counter with a bug (`words.py`, `test_words.py`: two of
 three tests fail), linked to Bonsai's base pack, with task `T-0001` running and the tests as the ladder's rung 1.
