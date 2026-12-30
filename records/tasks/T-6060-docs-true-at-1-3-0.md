@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6060
 title: "The public docs true and useful at Bonsai 1.3.0: README, install, features and the rest"
-status: running
+status: done
 lane: null
 done_when:
   - "every command and output README.md, docs/install.md and docs/features.md show was run with the published 1.3.0, or the run report says why it could not be"
@@ -14,7 +14,7 @@ depends_on: []
 blocked_by: null
 created: 2026-12-30
 started: 2026-12-30
-finished: null
+finished: 2026-12-30
 labels:
   bonsai.ladder: []
   bonsai.allows: []
