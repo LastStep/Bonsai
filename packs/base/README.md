@@ -29,18 +29,37 @@ by Bonsai's CI on every commit: `bonsai check --pack`, `claude plugin validate`,
 
 ## How a project takes base
 
-`bonsai init` links a project to a pack by its repository, its folder there and a ref (a tag, or a 40-character
-commit before base's first release):
+`bonsai init`, run in the project's checkout, links it to a pack by its repository, its folder there and a ref (a
+release tag, or a 40-character commit):
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref <tag or commit> --json
+bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0
 ```
 
 Without `--yes` that is a preview: it lists every line it would write (the walls among them, each with its sentence)
 and writes nothing. Since base runs no code, nothing appears under "Runs code", and `--yes` alone links it; no
-`--allow-exec` is needed. Moving base to a newer release is a person's step, as for any pack: change its ref in
-`bonsai.yaml`, then run `bonsai update`, whose preview says what changes. Base's releases are tagged `base-vX.Y.Z`
-(`bonsai/pack.yaml`'s `version` after `base-v`), never a bare `v` tag, which is Bonsai's own.
+`--allow-exec` is needed. Base's releases are tagged `base-vX.Y.Z` (`bonsai/pack.yaml`'s `version` after `base-v`),
+never a bare `v` tag, which is Bonsai's own.
+
+To link the workflow pack (roles, lanes and protocols) in the same step, give each flag once per pack, in order:
+
+```sh
+bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0 --source https://github.com/LastStep/bonsai-workflow --path "" --ref v1.4.0
+```
+
+**Moving base to a newer release** is the person's choice, as for any pack. Install the Bonsai it needs first (above),
+with no agent running, then see what is behind, preview the move, and write it:
+
+```sh
+bonsai pack outdated --changes
+bonsai pack set base@base-v1.5.0
+bonsai pack set base@base-v1.5.0 --yes
+```
+
+`bonsai pack set --all` moves every pack behind in one step. Commit with the two lines it prints, open Claude Code in the
+project once, then run `bonsai update`, which installs the plugin at its new version. A move back to an older release
+takes `--downgrade`. In an agent's session the move needs a task that grants `bonsai.yaml` and `.bonsai/lock.json`
+(`base:operating-setup`).
 
 ## The folder
 

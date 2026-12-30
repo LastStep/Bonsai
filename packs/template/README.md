@@ -23,8 +23,9 @@ Claude Code's plugin cache.
    `checksums.txt`).
 5. Run the checks locally (below), commit and push: the pack's CI runs them on Linux and Windows.
 
-A project then links the pack by its repository and a tag or commit, for example `bonsai init --name demo --source
-https://github.com/<owner>/<repo> --ref v0.1.0 --yes`.
+A project then links the pack by its repository and a tag or commit: a project with no Bonsai yet by `bonsai init
+--name demo --source https://github.com/<owner>/<repo> --ref v0.1.0`, one already linked by `bonsai pack add --source
+https://github.com/<owner>/<repo> --ref v0.1.0`. Each is a preview; `--yes` writes it.
 
 ## The folder
 
@@ -112,8 +113,8 @@ in `plugin.json` or beside it are code (below).
   uploaded, since a pack is fetched by commit. To release: raise `version`, commit, push, then tag that commit
   `v<version>` and push the tag. The CI checks everything again, checks that the tag equals the version, and makes the
   GitHub release with its notes.
-- **Adopting a release is a person's step** in each project: change the tag in `bonsai.yaml` and run `bonsai update`,
-  whose preview says what changes.
+- **Adopting a release is a person's step** in each project: `bonsai pack set <id>@v0.2.0` previews what changes and the
+  pack's commit titles since the last one, and `--yes` writes it. `bonsai pack outdated` lists the packs behind.
 
 ## What makes a pack run code
 
@@ -172,8 +173,10 @@ under the pack's entry in its `bonsai.yaml`.
   backstop, about four times the default actions: Bonsai's guard enforces the limits, and `maxTurns` only stops an
   agent where the guard does not run.
 - A pack that declares roles brings Bonsai's two guard lines for them into a project. A first link writes them with
-  `--yes`; adding the pack to a project already linked changes Bonsai's own guard, so it needs `--allow-exec`, a
-  person's.
+  `--yes`; adding the first pack with roles to a project already linked changes Bonsai's own guard, so it needs
+  `--allow-exec`, a person's.
+- With roles, several tasks may run at once: a subagent's task is the one its brief names, and only that task's
+  `bonsai.allows` counts for it (`base:task`, "Several tasks at once").
 
 ## Deny rules
 
