@@ -11,7 +11,7 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
 
 ## 30 Dec: Bonsai 1.3.0 released (several tasks at once)
 
-- **`T-6053`** (approved; `records/plans/P-T-6053.md`; run report `R-2026-12-26-T-6053-plan`): each agent's grants, hours and log
+- **`T-6053`** (done; `records/plans/P-T-6053.md`; run report `R-2026-12-26-T-6053-plan`): each agent's grants, hours and log
   lines follow its own brief's task, so several tasks can read `running` together. Stages `T-6054` to `T-6057` and `T-6059` (BUG-165)
   are done, on `main` at `cbd8b158`, CI green with both Windows jobs, PASS from the end verifier. The live run of two real
   builders passed every step (`~/bonsai-checks/t6058/kept/2/`).
@@ -19,10 +19,10 @@ Rewritten, never appended (`base:state`). Last rewritten 30 Dec 2026 (the direct
   install, features and both packs read whole against 1.3.0, on `main` at `bd2240f0`; the workflow pack's main at `2fa5a02`.
 - **The packs:** `base-v1.5.0` at `bd2240f0` and workflow `v1.4.0` at `2fa5a02`, tagged by the director 30 Dec. **This repo is on both**
   (`T-6063`, done; plugins loaded), `CLAUDE.md` says several tasks may run, and the floors are go_tests **5602**, go_tests_tagged **2679**.
-- **Next:** `T-6053` closed on the director's word (all its stages are done, `T-6058` the last). ZEN and the studio are on the new
+- `T-6053` done on the director's word (30 Dec), with all its stages. ZEN and the studio are on the new
   packs; ZenGarden-AI-API and LinkSink are not yet (the director's lines, `bonsai pack set --all`).
 - **Installed in WSL (30 Dec);** Windows still 1.2.0, the director's. Several tasks may run here.
-- **Next piece, the director reminded 30 Dec:** new GIFs, images and demo videos, for the README and their portfolio website (`T-6062`).
+- **Running, `T-6062`:** the demo video first, in motion graphics (`R-2026-12-30-T-6062-demo-video`); then new GIFs, images and demo videos, for the README and their portfolio website (`T-6062`).
 - **Decided by the director (26 and 28 Dec):** only their own session changes a task's `bonsai.allows`; other agents' readable
   shell writes to task files are refused; roundabout ones are written-down limits, and fixing each agent's grants at its start
   may come in a later release.

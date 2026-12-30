@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6062
 title: "New GIFs, images and demo videos of today's Bonsai, for the README and the director's portfolio website"
-status: todo
+status: running
 lane: null
 done_when:
   - "the README's GIFs, images and showcase video show the current release: a task moved, two tasks at once, a stop and a bug among them"
@@ -11,7 +11,7 @@ done_when:
 depends_on: [T-6058, T-6060, T-6061]
 blocked_by: null
 created: 2026-12-30
-started: null
+started: 2026-12-30
 finished: null
 labels:
   bonsai.ladder: []
@@ -37,6 +37,8 @@ closes.** Today's media were filmed on 1.0.0-rc.1: `docs/demos/` (the clip set a
 The website itself.
 
 ## Notes
+
+- **The demo video first** (the director, 30 Dec): it shows the whole of Bonsai in motion graphics, not a filmed terminal.
 
 - The person films in their own terminal; an agent writes the script of the clips and cuts them. Ask first what the website
   needs (length, sizes, sound, captions).
