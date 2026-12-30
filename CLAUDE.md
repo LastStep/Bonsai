@@ -54,9 +54,9 @@ reports through `bonsai message`, the lanes and their pipelines, the lenses and 
 - **Builders** are `workflow:builder` subagents of the orchestrator's session, unnamed (the director, 12 Oct), each in a
   plain git worktree beside the clone (`git -C ~/Servers/Bonsai worktree add ~/Servers/Bonsai-<part> -b <part> main`,
   from `main` at or after the link commit), never the Agent tool's isolation worktrees, removed only with `git worktree
-  remove`. They commit; they never push; they never edit a task file. A subagent shares its session's environment and
-  carries no task of its own: the guard grants by the one task reading `running`, the ladder is named by `--task`, and
-  the landing rule below is their gate. **A named session** (`claude -p --agent workflow:builder` in its worktree, with
+  remove`. They commit; they never push; they never edit a task file. A subagent's task is the one its brief names, fixed
+  at its first call (Bonsai 1.3.0): the guard grants by that task alone while it reads `running`, the ladder is named by
+  `--task`, and the landing rule below is their gate. **A named session** (`claude -p --agent workflow:builder` in its worktree, with
   `BONSAI_TASK=<id>` and `BONSAI_ROLE=builder`, through the launcher `~/bonsai-checks/scripts/T-5708/run.sh`;
   `claude-here` runs in scratch only) has its task and run report committed on `main` before its worktree is made, so
   the guard grants by its task and the stop gate holds it until its result is green.
@@ -68,8 +68,12 @@ reports through `bonsai message`, the lanes and their pipelines, the lenses and 
   branch or no line. **The orchestrator alone writes and moves task files**, in the main checkout: `todo` when a part's
   section is approved, `running` when the piece's builder starts, `verify` when its result is green, `done` once it has
   landed with CI green, or `cut`. The moves stay uncommitted until the records commit after the landing, with the run
-  report, `.bonsai/STATE.md` and the tables from `bonsai check --write`. Every file in `records/tasks/` is a task. Two
-  tasks reading `running` make none active; a task whose `bonsai.allows` is not empty runs with no other `running`.
+  report, `.bonsai/STATE.md` and the tables from `bonsai check --write`. Every file in `records/tasks/` is a task.
+- **Several tasks may read `running` at once** (from 1.3.0, installed 30 Dec): one brief, one task, one builder, one branch
+  and worktree each, side by side only where neither builds on the other's code (`workflow:orchestrate`, `workflow:plan`).
+  The orchestrator's own session has no task then and gets no protected file: a change of its own to one (`bonsai.yaml`,
+  the lock, this file) waits until its task alone reads `running`. A branch stacked on another task's lists that one's
+  protected paths in its own `bonsai.allows`, and the stack lands as one batch.
 - **Every plan is reviewed by a fresh Opus agent** before it reaches the director. **A fresh verifier** (Opus) for big or
   risky work only (the director's rule): part 0, the reader, guards and hooks, CI and release, security, and the end of
   each plan step; other parts close on green tests and CI plus the orchestrator's read of the diff, which the run report
@@ -240,7 +244,7 @@ pre-release on, the one they had is kept in `~/bonsai-checks/prerelease/previous
   you finish. Never kill what you did not start: another agent's run looks the same.
 
 <!-- bonsai:block start: written by bonsai init and update from bonsai.yaml and each pack's bonsai/block.md (its docs); edit those, not this block. -->
-This project is linked to Bonsai as workspace bonsai; its packs: base 1.4.0, workflow 1.3.0.
+This project is linked to Bonsai as workspace bonsai; its packs: base 1.5.0, workflow 1.4.0.
 Always-on protocols, read in full: @records/protocols/session-start.md
 Project memory, an index of notes kept in records/memory: @records/memory/INDEX.md
 Labels a document may carry under its labels: field (name: the value it takes; the documents it goes on; who sets it):

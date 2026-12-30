@@ -1,13 +1,13 @@
 {
   "format": "bonsai.lock/1",
-  "written_by": "1.2.0",
+  "written_by": "1.3.0",
   "packs": [
     {
       "id": "base",
       "source": "https://github.com/LastStep/Bonsai.git",
-      "version": "1.4.0",
-      "commit": "cf9f28e57e3b52486c103e56c06c17676aac6fba",
-      "sha256": "c76cd5b3d3054e6ee780859fb28be9b5c999d6cbcaa9b7aa90f1e647086a2026",
+      "version": "1.5.0",
+      "commit": "bd2240f09984ced7535932865b336474e5a6c92e",
+      "sha256": "d48b86668bc8004ed9a02cf73296babc425349979853aebd359095fa379d3ed1",
       "declares": {
         "labels": {
           "namespace": "bonsai",
@@ -701,9 +701,9 @@
     {
       "id": "workflow",
       "source": "https://github.com/LastStep/bonsai-workflow.git",
-      "version": "1.3.0",
-      "commit": "81007ed227afbff4f679cdcccf6ab07e279b2987",
-      "sha256": "84f8ee8265a1bfb6ab07c7ad7ce9590dc1e0085d71632662ab59af009089eab9",
+      "version": "1.4.0",
+      "commit": "2fa5a02704fd79905874db5c4928563d6411db49",
+      "sha256": "42c8a6556911e9af7d0b47bf531608283861b3a8a1443b852ef2410ee16235b3",
       "declares": {
         "lanes": [
           {
@@ -1137,17 +1137,17 @@
     ".claude/settings.json": {
       "kind": "keys",
       "pack": "base",
-      "sha256": "bf1cd9e1b1a0b2ea3b17180a84a7b8cee14b19f18594163715130ae957b9fd07"
+      "sha256": "ee0ff206a29b233a531d633c0fd0d72cf58311adf47abe54a1ff536114ca446b"
     },
     "CLAUDE.md": {
       "kind": "block",
       "pack": "base",
-      "sha256": "8661332e98c2b900600f57aa7db06942840d7c5a43c9c25c0db61e3048149ac8"
+      "sha256": "6b666a47bf1c7b18cfacd9b07dd52d38cc51885ad17a7a747284415d0b5f0e35"
     },
     "records/protocols/session-start.md": {
       "kind": "pack",
       "pack": "workflow",
-      "sha256": "ddda21fd19ccb05ec1bc0982827c85be33239f97adb7e35a61b1589dc9f098d2"
+      "sha256": "d9df74721d5d8d3fd9112056d25abf77da80e95eea8c8b5619ff1d12d32c1693"
     }
   },
   "format0": {}
