@@ -14,6 +14,10 @@ edits you never allowed, logs what each agent does, and holds a session on a tas
 [Install](#install) · [Start](#start) · [Everyday use](docs/everyday.md) · [Everything it does](docs/features.md) ·
 [For agents](#if-you-are-an-agent)
 
+![Claude Code says a fix is done. Bonsai sends it back, because the last run of the tests is red. The agent commits, runs the checks, and they turn green.](docs/demos/not-done.gif)
+
+*The agent says it is done. The tests are red, so Bonsai sends it back until they are green.*
+
 ## How it works
 
 <picture>
@@ -60,9 +64,11 @@ agents must leave alone to the `protected` list in `bonsai.yaml`, and commit it.
 protected: [".claude/**", "bonsai.yaml", ".bonsai/lock.json", "payments/**"]
 ```
 
-From then on an agent's edit there is refused, unless its running task allows it. [A first
-project](docs/first-project.md)
-walks from an empty folder to a task and its first proof.
+From then on an agent's edit there is refused, unless its running task allows it:
+
+![Asked to add a card fee in payments/checkout.py, Claude Code tries the edit. Bonsai refuses it: the file is on the protected list, and the running task does not allow it.](docs/demos/refused.gif)
+
+[A first project](docs/first-project.md) walks from an empty folder to a task and its first proof.
 
 ## What you type
 
@@ -76,9 +82,17 @@ walks from an empty folder to a task and its first proof.
 | `bonsai asks` | Show the questions agents have for you |
 | `bonsai bug add --title "..."` | File a bug, as one file in the project |
 
-In Claude Code you can ask for most of these in plain words. [Everyday use](docs/everyday.md) shows each one, and how
-to run
-several agents at once.
+In Claude Code you can ask for most of these in plain words. [Everyday use](docs/everyday.md) shows each one.
+
+**Stop an agent mid-work.** Its next step is refused, with your reason:
+
+![An agent writes one file after another. In the terminal below, a person runs bonsai stop with a reason. The agent's next file is refused, and the refusal quotes that reason.](docs/demos/stop.gif)
+
+**Run several at once.** Two agents get the same request here, and each may change only its own task's files:
+
+![Two Claude Code sessions side by side, one on a docs task and one on a code task, get the same request. Each changes its own file and is refused the other's.](docs/demos/two-tasks.gif)
+
+*The clips are real sessions: waits are shortened, and Claude Code's header is covered.*
 
 ## If you are an agent
 

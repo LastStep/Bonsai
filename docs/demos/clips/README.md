@@ -1,8 +1,7 @@
 # The clip set
 
 Sixteen short screen recordings of Bonsai, one a moment, filmed by the person in their own terminal on the installed
-`bonsai`. They are raw material: the README's pictures and the showcase video are edited from them (piece T-5723),
-side by side where it helps. Each is a vhs tape (`NN-name.tape`); one script, `film.sh`, makes each clip's project and
+`bonsai`. They are raw material: `cut.py` cuts the README's four clips from 12 to 15. Each is a vhs tape (`NN-name.tape`); one script, `film.sh`, makes each clip's project and
 films them all.
 
 Nothing in a tape is scripted but the typed lines. Every command shown is run, and Claude Code's replies are its own,
@@ -70,10 +69,18 @@ folder with `CLIPS`, `CLIP_BIN`, `CLIP_PROJECT`, `CLIP_REF` and `BONSAI_HOME` se
 | `15-stop` | The person stops a task in the lower pane; its session's next step is refused | about 60 s | the header out |
 | `16-task-and-bug` | A task moved and a bug filed, one command each | about 14 s | stills |
 
-Clips 12 to 16 are the README's own: larger text, one idea each, cut to 6 to 10 seconds.
+Clips 12 to 15 are the README's own: larger text, one idea each, cut to 8 to 12 seconds by `cut.py` (it needs `ffmpeg` and
+Python's `numpy`), whose top comment says how:
 
-The 22 Oct take of `10-ask-answer` stalled on a Claude Code permission question before Claude read the answer, so the
-showcase leaves it out; a later take should fix that (the tape asks Claude to wait in a shell loop, which Claude Code
+```bash
+python3 docs/demos/clips/cut.py ~/bonsai-clips docs/demos
+```
+
+Its times are the last take's, so read them off the new take first. It covers Claude Code's header and the line of a
+`/buddy` pet. Look at every frame of a new cut: a commit command on screen can show a session's link.
+
+The 22 Oct take of `10-ask-answer` stalled on a Claude Code permission question before Claude read the answer, and is
+not used; a later take should fix that (the tape asks Claude to wait in a shell loop, which Claude Code
 asks about).
 
 "Raw length" is what the tape records (the lengths of the last practice takes), idle waits included (the tapes wait a fixed time for Claude); the edit cuts them
@@ -102,6 +109,7 @@ Crops, in pixels of the 1600 x 900 frame:
 | File | What it is |
 |---|---|
 | `film.sh` | films the clips; the one thing the person runs |
+| `cut.py` | cuts the README's GIFs from clips 12 to 15 |
 | `lib.sh` | the steps that make a clip's project (`mk_base`, `mk_prep`, `mk_update`, `mk_local`, `mk_red`, `mk_claude`, and `mk_shop`, `mk_two` for clips 12 to 16) |
 | `NN-name.tape` | one clip each; its top comment says what it shows and its crop |
 | `prep.tape` | not a clip: starts Claude Code twice off camera so the folder-trust question is answered and the plugin installs |
