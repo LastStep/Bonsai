@@ -31,7 +31,7 @@ yet is written `null` or `[]`, never left out.
 | `blocked_by` | What blocks the task, in one sentence, while its status is `blocked`: a move to `blocked` fills it from `--why`, a move out empties it | text, or `null` otherwise | `null` |
 | `created` | The day the task was written, the UTC day from `bonsai now --day` | a date, `YYYY-MM-DD` | `2026-10-15` |
 | `started` | The day work started, the UTC day: a move into `running` or `verify` sets it when it is empty | a date, or `null` before | `null` |
-| `finished` | The day the task reached `done` or `cut`, the UTC day: that move sets it | a date, or `null` before | `null` |
+| `finished` | The day the task reached `done` or `cut`, the UTC day: that move sets it, and bringing a cut task back empties it | a date, or `null` otherwise | `null` |
 | `labels` | Everything else, by label name: Bonsai's five below, and any label a linked pack defines (the block in `CLAUDE.md` lists each with its kind) | a mapping of label names to values; `{}` for none | as in the template |
 | `labels.bonsai.branch` | The branch the task is built on, one per task: rung 0 is red on a branch that another open task names and this one does not | text matching `^[A-Za-z0-9._/-]{1,100}$`; leave the label out to build on the base branch (an empty or null value is a check finding) | `t0042-dark-mode` |
 | `labels.bonsai.priority` | What matters most on this task. `now`: what matters most; `next`: after `now`; `later`: the rest; `parked`: the person paused it on purpose (it is not blocked and not idle, and nothing should ask the person about it). Leaving it out reads as `later`. Agents may set it; no check holds a `running` task off `parked` | one of `now`, `next`, `later`, `parked`; leave the label out for `later` (an empty or null value is a check finding) | `next` |
@@ -132,12 +132,15 @@ session names none.
 
 - **An agent's moves:** any move between the open statuses (`todo`, `plan`, `approved`, `running`, `verify`, `blocked`)
   but into `approved`, to `done` in a lane an agent closes or with no lane, and to a stricter lane.
-- **A person's moves:** to `approved`, to `done` in a lane a person closes, to `cut`, and to a looser or equally strict
-  lane (none is the loosest). `bonsai task` refuses them in an agent's session (`person-only`), where it prints the
-  preview and fingerprint: hand the person the line.
-- **Refused for everyone:** a move out of `done` or `cut` (`transition`); `blocked` with no `--why` (`why-needed`); in a
-  lane that needs approval first, `running`, `verify` or `done` for a task not `approved` since it last read `todo` or
-  `plan` (`approve-first`, judged from git history, so commit each move).
+- **A person's moves:** to `approved`, to `done` in a lane a person closes, to `cut`, from `cut` back to `todo` or
+  `plan` (it empties `finished`), and to a looser or equally strict lane (none is the loosest). `bonsai task` refuses
+  them in an agent's session (`person-only`), where it prints the preview and fingerprint: hand the person the line.
+- **Refused for everyone:** a move out of `done`, or out of `cut` to anything but `todo` and `plan` (`transition`);
+  `blocked` with no `--why` (`why-needed`); in a lane that needs approval first, `running`, `verify` or `done` for a
+  task not `approved` since it last read `todo`, `plan` or `cut` (`approve-first`, judged from git history).
+- **Commit each move on its own.** `bonsai task` refuses (`commit-first`) to bring a task back from a cut not yet
+  committed, and to move one on from `todo` or `plan` while the step back to it is not: commit the task file, then run
+  the command again.
 - **A move the person gave in chat** is for the session they talk to alone (with a
   team of roles, the orchestrator):
   `bonsai task move <id> <status> --via chat --words "<their words>" --yes`, their words as they said them, logged with

@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.4.0] - 2026-12-31
 
-> A bug says when to fix it and how bad it is. Formats set 17 adds two optional fields to `bonsai.bug/1` and two
-> columns to the bugs page; every bug file written before reads as it is. base 1.6.0 has the text that explains the
-> words, and needs this release.
+> A bug says when to fix it and how bad it is, and a cut task can come back. Formats set 17 adds two optional fields to
+> `bonsai.bug/1` and two columns to the bugs page; set 18 adds two moves out of `cut`. Every bug and task file written
+> before reads as it is. base 1.6.0 has the text that explains both, and needs this release.
 
 ### What a person can now do
 - **Give a bug a priority and a severity.** Priority is when to fix it: `urgent` (now, before other work), `high` (next,
@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a default level.
 - **See and filter by them.** `bonsai bug list` shows both and keeps some with `--priority` and `--severity`, where `none`
   finds the bugs not judged yet; the bugs page has a column for each.
+- **Bring a cut task back,** to `todo` or to `plan`, in every lane: `bonsai task move <id> todo`. Only a person may, in
+  their terminal, through the studio, or in chat with their words. It empties the finish date and keeps the rest. In a
+  lane that asks for approval first the task needs a new one: an approval from before the cut never counts. Nothing
+  moves out of `done`.
+
+### Fixed
+- **An old approval no longer restarts a task** (BUG-167). A task sent back to `todo` or `plan` could run again on the
+  approval it had before, if the moves between were never committed. `bonsai task` now refuses the next move until the
+  step back is committed.
 
 ### What changes when you install it, in every linked project
 - **Move every machine and the project's CI to this release before you rebuild the bugs page** (`bonsai check --write`).
@@ -30,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   columns, and following that error's advice rebuilds the page without them. The bug files lose nothing.
 - **A page 1.3.0 wrote is out of date, not broken:** `bonsai check` warns (`tables`) until the page is rebuilt.
 - **No bug file needs a change.** The first `bonsai bug` write to an old one adds the two lines as `null`.
+- **Move every machine and the project's CI to this release before the first cut task is brought back.** `bonsai check` in
+  1.3.0 reports one as an error (`task-moved-out`) for as long as the task is open.
+- **`bonsai task move` asks for a commit at two points, in every lane** (`commit-first`, exit 4, naming the file): the
+  cut, before the task comes back; and a step back to `todo` or `plan`, before the next move. A program that moves tasks
+  should commit each move on its own.
+- **No task file needs a change.**
 - Tasks keep `bonsai.priority` with its own words: `now`, `next`, `later`, `parked`.
 - **No hook line changes,** so `--allow-exec` is not needed. Move each project's base to 1.6.0 with `bonsai pack set`; the
   workflow pack stays at 1.4.0.
@@ -38,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Install 1.3.0 again (`sh get-bonsai.sh 1.3.0`; on Windows `-Version 1.3.0` after `.\get-bonsai.ps1`), set each project's base
 back to 1.5.0 with `bonsai pack set`, and run `bonsai check --write` with it, which rebuilds the bugs page without the two
 columns. 1.3.0 was tried on bug files 1.4.0 wrote: it lists, shows and edits them, and keeps every level set.
+A task brought back from `cut` is an error to 1.3.0's `bonsai check` (`task-moved-out`) while it is open. The task file
+is not damaged and 1.3.0 still moves it; the error ends once the task is `done` or `cut` again.
 
 ## [1.3.0] - 2026-12-28
 
