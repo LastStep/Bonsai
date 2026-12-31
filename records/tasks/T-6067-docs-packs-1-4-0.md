@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6067
 title: "What names a published version, at Bonsai 1.4.0 and base 1.6.0: the install page, features, base's README, base:ci, the pack template"
-status: todo
+status: running
 lane: light
 done_when:
   - "docs/install.md, base:ci and packs/template's pack.yml name 1.4.0, their hashes the published checksums.txt's; internal/selfcheck's install test holds the lines"
@@ -12,7 +12,7 @@ done_when:
 depends_on: [T-6065, T-6066]
 blocked_by: null
 created: 2026-12-31
-started: null
+started: 2026-12-31
 finished: null
 labels:
   bonsai.branch: t-6067-docs-packs-1-4-0

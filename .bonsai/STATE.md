@@ -15,13 +15,13 @@ Rewritten, never appended (`base:state`). Last rewritten 31 Dec 2026 (the direct
   `R-2026-12-31-T-6064-plan`): two optional fields of `bonsai.bug/1` (formats set 17), not labels. `priority`: urgent, high,
   medium, low. `severity`: critical, high, medium, low. The director chose both sets. Null or no line is not judged. On
   `main` at `3253ca59`, CI green with both Windows jobs, a fresh verifier's PASS. The studio has the names.
-- **`T-6066`** (at `verify`: built, verified, landed at `11dca5e5`; waits on the director's word for `done`): a cut task can go back to
-  todo or plan (a person's move), and BUG-167 is fixed. 
+- **`T-6066`** (done, 31 Dec; on `main` at `11dca5e5`): a cut task can go back to todo or plan (a person's move), and BUG-167 is fixed.
 - **Released:** tag `v1.4.0` at `11dca5e5`, published 31 Dec 11:43 UTC, read back (`T-6065`, done). A tag waits for `main`'s own CI:
   the first release run failed because it was still going.
-- **Next, `T-6067`,** once 1.4.0 is installed in WSL: what names a published version; then the director tags `base-v1.6.0`, and this
-  repository moves to both.
-- **Do not rebuild `records/bugs.md` before every machine and CI are on 1.4.0:** 1.3.0 does not read the page with the new columns.
+- **Installed (31 Dec):** WSL and Windows both on 1.4.0.
+- **Running, `T-6067`:** what names a published version; then the director tags `base-v1.6.0`, and this repository moves to both.
+- **`records/bugs.md` is rebuilt with the new columns** (31 Dec: both machines on 1.4.0, CI builds from source). Another linked project
+  waits until its own CI is on 1.4.0 too.
 - BUG-166 turned `main`'s CI red on 31 Dec (`fb2bdb18`), the Windows test it names; green since.
 
 ## 30 Dec: Bonsai 1.3.0 released (several tasks at once)

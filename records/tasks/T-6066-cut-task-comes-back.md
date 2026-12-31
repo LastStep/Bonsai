@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6066
 title: "A cut task can come back (cut to todo, cut to plan, a person's moves), and an old approval never restarts a task (BUG-167), for Bonsai 1.4.0"
-status: verify
+status: done
 lane: full
 done_when:
   - "the plan records/plans/P-T-6066.md reviewed by a fresh Opus agent and approved by the director"
@@ -19,7 +19,7 @@ depends_on: [T-6064, T-6065]
 blocked_by: null
 created: 2026-12-31
 started: 2026-12-31
-finished: null
+finished: 2026-12-31
 labels:
   bonsai.branch: t-6066-cut-comes-back
   bonsai.priority: now
