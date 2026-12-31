@@ -7,7 +7,7 @@ model: opus
 started: "2026-12-30 18:46"
 finished: null
 outcome: null
-commits: ["5ce02b778d6fb3f0c18c8343eceb41c81c0e722e"]
+commits: ["5ce02b778d6fb3f0c18c8343eceb41c81c0e722e", "401257dc", "dcbc601e", "8e7cf8ee", "d10c8a17", "6c41fc63"]
 labels: {}
 ---
 
@@ -57,6 +57,26 @@ labels: {}
 - 2026-12-30 20:04: **the logo landed.** CI on `5ce02b77` green, nine jobs of nine; `main` fast-forwarded to it and pushed, the remote branch deleted. Its result: `git.sha`
   `5ce02b778d6fb3f0c18c8343eceb41c81c0e722e`, sha256 `1db28bbf4bad5f670219809271f4cebad694dd0fb2fdd867262752ab390f79bc`, green, local, clean. Light work: closed on the
   climb, CI and the orchestrator's read of the diff (15 files, `docs/` and the README). Five new clip scenes (12 to 16) written on `t6062-readme` for the director to film.
+- 2026-12-30 20:08: `t6062-readme` (three commits on `bdae2aea`) climbed: green, local, clean, `git.sha` `8e7cf8eef066b1ed155feca30a0ce76889f7594d`, the result's sha256
+  `1cd9cff6559bd57669053cb60bc12ac1b0bb7a5eead7d9e4a8cce93ebfeef5de`, rungs 0 to 5 (5602 and 2679 tests, 184.1 s). The director, asked whether to push it and land it once CI
+  is green: "yes push it". Pushed; `main` waits for CI on it. The director has the line that films scenes 12 to 16.
+- 2026-12-30 20:30: the director filmed scenes 12 to 16; every clip viewed as frames. 15 (stop) and 16 (task and bug) show what they should. 12, 13 and 14 do not: each
+  session stopped at a Claude Code permission question no one answered, and in 12 the base pack was still `waiting` (Claude Code had not registered it). Changed on a new
+  local branch `t6062-clips` (`d10c8a17`, on `8e7cf8ee`): sessions run in `dontAsk` with file tools allowed in the project, 12 and 14 without the shell tool, and the setup
+  prepares once more when the pack is `waiting`. Syntax and the written settings checked; no scene filmed with it yet. CI on `8e7cf8ee`: 7 of 9 green, both windows jobs running.
+- 2026-12-30 20:37: landed `8e7cf8eef066b1ed155feca30a0ce76889f7594d` on `main`: CI 9 of 9 green on it, both windows jobs among them; the ladder's record in the log names
+  `/usr/local/bin/bonsai` with the sha256 above; fast-forwarded, pushed, the branch deleted on GitHub. The worktree stays: the director is filming 12, 13 and 14 again from it
+  (branch `t6062-clips`).
+- 2026-12-30 21:07: the director filmed 12, 13 and 14 again; viewed as frames, all three show their scene. Four clips cut (`~/bonsai-checks/t6062/clips/cut.py`): refused,
+  not-done, two-tasks, stop, 8 to 12 s, 0.3 to 1.3 MB. Waits are sped up and the key frame is held; Claude Code's header (the plan's name) and the pet's line are painted over;
+  the frames showing a session link are cut out. Shown to the director; none in the README yet.
+- 2026-12-30 21:15: the director on the clips and on deleting the old GIFs and showcase: "yes add them to the readme and delete the old ones", then "and push". Branch `t6062-clips`:
+  `d10c8a17`, `6c41fc63` (four clips in the README, `cut.py` in; the two old GIFs, the showcase, its story and `edit.sh` out). Every distinct frame viewed; the pet's line,
+  found in two frames of two-tasks, trimmed out. Climbed: green, local, clean, `git.sha` `6c41fc6310b6943b8a92663525ec9b56c5b873e7`, sha256
+  `fdac4cdf9c3a2f792ac6d355961bbb21b571f71110837e904236724cb6586e16`, rungs 0 to 5 (5602 and 2679 tests, 244.9 s). Pushed; `main` waits for CI on it.
+- 2026-12-31 06:29: landed `6c41fc6310b6943b8a92663525ec9b56c5b873e7` on `main`: CI 9 of 9 green on it, both windows jobs among them; the ladder's record in the log names
+  `/usr/local/bin/bonsai` with the sha256 above; pushed, the branch deleted on GitHub, the worktree removed. CI on `main` at `8e7cf8ee` green. Left: the portfolio page's set
+  (the director was asked what it should hold).
 
 ## Processes left running
 
