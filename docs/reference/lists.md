@@ -1032,7 +1032,7 @@ Values, in order: `SubagentHandback`.
 - Printed in a project by: `bonsai check --schema bonsai.lanes`.
 - The two rules Bonsai understands (contract section 6); everything else a lane says is for agents to read.
 
-- `approve_first`: `true`, `false` (a move to running, verify or done needs the task to have read approved since it last read todo or plan).
+- `approve_first`: `true`, `false` (a move to running, verify or done needs the task to have read approved since it last read todo, plan or cut).
 - `close`: `person`, `agent` (who may move the task to done).
 
 ## Task statuses

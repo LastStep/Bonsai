@@ -36,8 +36,8 @@ const (
 
 // What a move needs before it is made (status --json's moves[].needs), a closed list.
 const (
-	// NeedApprovedFirst: in an approve_first lane, the task read approved since it last read todo or plan (contract
-	// §6), judged from git history.
+	// NeedApprovedFirst: in an approve_first lane, the task read approved since it last read todo, plan or cut
+	// (contract §6), judged from git history.
 	NeedApprovedFirst = "approved-first"
 	// NeedWhy: words saying why (a task's move to blocked fills blocked_by with them; a bug's wontfix and watch).
 	NeedWhy = "why"

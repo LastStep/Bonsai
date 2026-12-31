@@ -553,7 +553,7 @@ func (p *page) schemaLists() {
 	}
 	p.section("Lane rules", "closed", "formats/schemas/lanes.schema.json (`lanes[].approve_first`, `lanes[].close`)", "`bonsai check --schema bonsai.lanes`",
 		"The two rules Bonsai understands (contract section 6); everything else a lane says is for agents to read.")
-	p.line("- `approve_first`: `true`, `false` (a move to running, verify or done needs the task to have read approved since it last read todo or plan).")
+	p.line("- `approve_first`: `true`, `false` (a move to running, verify or done needs the task to have read approved since it last read todo, plan or cut).")
 	p.line("- `close`: %s (who may move the task to done).", strings.Join(closeValues, ", "))
 	for _, f := range format.All {
 		for _, e := range enums(f.Name, f.Schema()) {

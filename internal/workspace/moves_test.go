@@ -159,7 +159,7 @@ func TestLaneChange(t *testing.T) {
 		{"plan", "full", "rocket", ByAgent},  // to the strictest
 		{"plan", "rocket", "full", ByPerson}, // from it
 		{"plan", "light", "light", ""},       // no change
-		{"done", NoLane, "full", ""},         // nothing moves on a closed task
+		{"done", NoLane, "full", ""},         // a closed task keeps its lane
 		{"cut", "full", "light", ""},
 	} {
 		m, ok := LaneChange(workflowLanes, c.status, c.from, c.to)

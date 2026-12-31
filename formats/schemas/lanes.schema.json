@@ -46,7 +46,7 @@
             "type": "string"
           },
           "approve_first": {
-            "description": "A rule base understands (contract §6, a closed list of two): when true, a move to running, verify or done needs the task to have read approved since it last read todo or plan.",
+            "description": "A rule base understands (contract §6, a closed list of two): when true, a move to running, verify or done needs the task to have read approved since it last read todo, plan or cut (cut from set 18).",
             "examples": [
               false,
               true

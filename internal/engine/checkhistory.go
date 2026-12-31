@@ -1,7 +1,7 @@
 package engine
 
 // approve_first from git history (contract §6): "a move to running, verify or done needs the task to have read
-// approved since it last read todo or plan", and bonsai check checks it in every workspace from git history; "in a
+// approved since it last read todo, plan or cut", and bonsai check checks it in every workspace from git history; "in a
 // checkout without full history (a shallow CI clone) bonsai check says 'history not available' for that rule, never
 // 'passed'".
 //

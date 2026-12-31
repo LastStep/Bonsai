@@ -356,7 +356,7 @@
     },
     {
       "path": "examples/lanes.yaml",
-      "sha256": "bc8066506fdf009f19bcd3729e1fa2caf73b7d8e99148364c1c0ae9bff6bc11a"
+      "sha256": "21c55f1013c79b94de01c085517eada8e2a99de359cd8ef8dbf43c434ece4d2e"
     },
     {
       "path": "examples/line.json",
@@ -536,7 +536,7 @@
     },
     {
       "path": "schemas/lanes.schema.json",
-      "sha256": "e1dfd605800242e855aacc432e5006c88dc91d04c1ffc45ef98ca98356acd11b"
+      "sha256": "d9d8bf325baf0a061cbc452e2a3c8d26243c3db7fd58fb40512842ad76627f45"
     },
     {
       "path": "schemas/line.schema.json",

@@ -8,7 +8,7 @@
 #   lanes   one entry per lane, each with every field below:
 #     name           the lane's name, as a task's lane field writes it, e.g. light.
 #     approve_first  true: a move to running, verify or done needs the task to have read approved since it
-#                    last read todo or plan. false: no such gate.
+#                    last read todo, plan or cut. false: no such gate.
 #     close          person: done is a person's move. agent: an agent may make it.
 #     description    what agents read about the lane: everything the two rules do not say.
 format: bonsai.lanes/1
