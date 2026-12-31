@@ -16,9 +16,11 @@ Rewritten, never appended (`base:state`). Last rewritten 31 Dec 2026 (the direct
   medium, low. `severity`: critical, high, medium, low. The director chose both sets. Null or no line is not judged. On
   `main` at `3253ca59`, CI green with both Windows jobs, a fresh verifier's PASS. The studio has the names.
 - **`T-6066`** (at `verify`: built, verified, landed at `11dca5e5`; waits on the director's word for `done`): a cut task can go back to
-  todo or plan (a person's move), and BUG-167 is fixed. **1.4.0 is ready for the director's tag, on `11dca5e5`.**
-- **`T-6065`** (at `verify`): 1.4.0's changelog is on `main`; the director tags. After the
-  tag: what names a published version (`base:ci`, the install page, base's README), the tag `base-v1.6.0`, this repository on both.
+  todo or plan (a person's move), and BUG-167 is fixed. 
+- **Released:** tag `v1.4.0` at `11dca5e5`, published 31 Dec 11:43 UTC, read back (`T-6065`, done). A tag waits for `main`'s own CI:
+  the first release run failed because it was still going.
+- **Next, `T-6067`,** once 1.4.0 is installed in WSL: what names a published version; then the director tags `base-v1.6.0`, and this
+  repository moves to both.
 - **Do not rebuild `records/bugs.md` before every machine and CI are on 1.4.0:** 1.3.0 does not read the page with the new columns.
 - BUG-166 turned `main`'s CI red on 31 Dec (`fb2bdb18`), the Windows test it names; green since.
 

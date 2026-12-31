@@ -5,8 +5,9 @@ Active task when none is named: T-6062
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6067 | What names a published version, at Bonsai 1.4.0 and base 1.6.0: the install page, features, base's README, base:ci, the pack template | todo | light | | |
 | T-6066 | A cut task can come back (cut to todo, cut to plan, a person's moves), and an old approval never restarts a task (BUG-167), for Bonsai 1.4.0 | verify | full | 2026-12-31 | |
-| T-6065 | Bonsai 1.4.0 ready for the director's tag: its changelog section, dated, with the way back | verify | light | 2026-12-31 | |
+| T-6065 | Bonsai 1.4.0 ready for the director's tag: its changelog section, dated, with the way back | done | light | 2026-12-31 | 2026-12-31 |
 | T-6064 | A bug's priority and severity: two optional fields, set, listed and filtered by bonsai bug, for Bonsai 1.4.0 | done | full | 2026-12-31 | 2026-12-31 |
 | T-6063 | Bonsai's own repo on base 1.5.0 and workflow 1.4.0, and the floors at 1.3.0's counts | done | light | 2026-12-30 | 2026-12-30 |
 | T-6062 | New GIFs, images and demo videos of today's Bonsai, for the README and the director's portfolio website | running | | 2026-12-30 | |
