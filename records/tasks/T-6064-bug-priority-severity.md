@@ -6,8 +6,8 @@ status: plan
 lane: full
 done_when:
   - "the plan records/plans/P-T-6064.md reviewed by a fresh Opus agent and approved by the director"
-  - "bonsai bug add and edit set, change and clear priority (now, next, later, parked) and severity (critical, major, minor, trivial); any other word is refused and nothing is written"
-  - "a bug without them is valid and reads as not judged: null in --json, never later or trivial"
+  - "bonsai bug add and edit set, change and clear priority (P0, P1, P2, P3, P4) and severity (critical, high, medium, low); any other word is refused and nothing is written"
+  - "a bug without them is valid and reads as not judged: null in --json, never a default level"
   - "bonsai bug list shows both, in --json too, and filters by each; the generated bugs page shows both"
   - "every existing bug file is valid unchanged, and a bugs page written by 1.3.0 is at most the warning tables"
   - "base:bug explains every word and asks whoever files a bug to suggest both; the contract, features page, reference lists and changelog say the same"
@@ -31,7 +31,7 @@ labels:
 ## Context
 
 The director's ask of 30 Dec, for the studio's Bugs tab: nobody can sort bugs by what matters. Labels or fields was left
-to us; the plan says why fields.
+to us; the plan says why fields. On 31 Dec the director asked for official levels in place of the ask's own words.
 
 ## Scope
 
