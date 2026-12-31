@@ -6,7 +6,7 @@ status: plan
 lane: full
 done_when:
   - "the plan records/plans/P-T-6064.md reviewed by a fresh Opus agent and approved by the director"
-  - "bonsai bug add and edit set, change and clear priority (P0, P1, P2, P3, P4) and severity (critical, high, medium, low); any other word is refused and nothing is written"
+  - "bonsai bug add and edit set, change and clear priority (urgent, high, medium, low) and severity (critical, high, medium, low); any other word is refused and nothing is written"
   - "a bug without them is valid and reads as not judged: null in --json, never a default level"
   - "bonsai bug list shows both, in --json too, and filters by each; the generated bugs page shows both"
   - "every existing bug file is valid unchanged, and a bugs page written by 1.3.0 is at most the warning tables"
