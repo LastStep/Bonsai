@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6065
 title: "Bonsai 1.4.0 ready for the director's tag: its changelog section, dated, with the way back"
-status: running
+status: verify
 lane: light
 done_when:
   - "CHANGELOG.md has a section 1.4.0 with its date, what changes on install and the way back to 1.3.0, each line true of the code"

@@ -2,7 +2,7 @@
 format: bonsai.task/1   # fields: bonsai check --schema bonsai.task; how to fill: skill base:task
 id: T-6064
 title: "A bug's priority and severity: two optional fields, set, listed and filtered by bonsai bug, for Bonsai 1.4.0"
-status: verify
+status: done
 lane: full
 done_when:
   - "the plan records/plans/P-T-6064.md reviewed by a fresh Opus agent and approved by the director"
@@ -16,7 +16,7 @@ depends_on: []
 blocked_by: null
 created: 2026-12-31
 started: 2026-12-31
-finished: null
+finished: 2026-12-31
 labels:
   bonsai.branch: t-6064-bug-priority
   bonsai.priority: now

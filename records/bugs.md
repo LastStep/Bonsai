@@ -9,6 +9,7 @@ Generated from the bug files; never edit by hand. To file a bug or move one: bon
 
 | Bug | Title | Area | Where | Found by | Fixed in | Task | Closed | Why |
 |---|---|---|---|---|---|---|---|---|
+| BUG-167 | In a lane that needs approval first, an approval from before a task went back to todo or plan still lets it run, when the moves between were not committed (approved, todo, blocked, running) | tasks | internal/taskmove/taskmove.go:214 (Prepare; reproduced) | verifier@T-6066 M-2026-12-31-bd0afd74 | | T-6066 | | |
 | BUG-166 | Windows CI, a slow runner: of an agent's first calls made side by side, one is refused its own task's files as if the task were unclear (it is not written down yet), with a next step that sends it for a new brief instead of saying to try the call again | guard | internal/guard/agenttask_test.go:595 | | | | | |
 | BUG-164 | In command mode rung 0 says the status command makes a change it does not make: a task's body edit on a branch, a file that fails its format | rung0 | | | | | | |
 | BUG-163 | Parallel first calls that beat a brief's tie are judged by the role's default budget, and can mark the new window spent | guard | | | | | | |
