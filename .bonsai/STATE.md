@@ -11,12 +11,14 @@ Rewritten, never appended (`base:state`). Last rewritten 31 Dec 2026 (the direct
 
 ## 31 Dec: a bug's priority and severity, for Bonsai 1.4.0
 
-- **`T-6064`** (at `verify`: built, landed, waiting on the director's word for `done`; plan `records/plans/P-T-6064.md`, run report
+- **`T-6064`** (done, 31 Dec; plan `records/plans/P-T-6064.md`, run report
   `R-2026-12-31-T-6064-plan`): two optional fields of `bonsai.bug/1` (formats set 17), not labels. `priority`: urgent, high,
   medium, low. `severity`: critical, high, medium, low. The director chose both sets. Null or no line is not judged. On
   `main` at `3253ca59`, CI green with both Windows jobs, a fresh verifier's PASS. The studio has the names.
-- **Next, `T-6065`:** 1.4.0's changelog, then the director's tag `v1.4.0`; after it, what names a published version (`base:ci`, the
-  install page, base's README), the tag `base-v1.6.0`, and this repository on both.
+- **Running, `T-6066`** (plan `records/plans/P-T-6066.md`, approved 31 Dec): a cut task can go back to todo or plan (a person's move),
+  and BUG-167's fix, both for 1.4.0 by the director's word. **The tag `v1.4.0` waits for it.**
+- **`T-6065`** (at `verify`): 1.4.0's changelog is on `main` (`ae8c0458`); T-6066 adds to it, then the director tags. After the
+  tag: what names a published version (`base:ci`, the install page, base's README), the tag `base-v1.6.0`, this repository on both.
 - **Do not rebuild `records/bugs.md` before every machine and CI are on 1.4.0:** 1.3.0 does not read the page with the new columns.
 - BUG-166 turned `main`'s CI red on 31 Dec (`fb2bdb18`), the Windows test it names; green since.
 
