@@ -7,7 +7,7 @@
 
 Every capability Bonsai has, by area: what it does for you, how you use it, and where it stops. Each area ends at its
 limits, with the bugs that touch it (all of them: [`records/bugs.md`](../records/bugs.md)); the page closes with what
-Bonsai does not do at all. It describes Bonsai 1.3.0; *from 1.2.0* means that release or later has it.
+Bonsai does not do at all. It describes Bonsai 1.4.0; *from 1.2.0* means that release or later has it.
 To start, read the [README](../README.md); to upgrade, [`install.md`](install.md#upgrading).
 
 Where a capability rests on a list (rule words, check words, secret kinds), this page names it and links the list in

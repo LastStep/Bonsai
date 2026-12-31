@@ -13,7 +13,7 @@ the pack needs). On a new machine, give git your name first: `git config --globa
 2. Link it to Bonsai's own pack, `base`, at its newest release tag:
 
    ```bash
-   bonsai init --name demo --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0
+   bonsai init --name demo --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.6.0
    ```
 
    It shows every file and setting it would write, and asks; answer `y`. With no terminal (a script, an agent) it

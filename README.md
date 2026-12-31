@@ -53,7 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\get-bonsai.ps1
 In a project of yours, in a terminal of your own. `init` shows every file and setting it would write, then asks:
 
 ```bash
-bonsai init --name my-project --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0
+bonsai init --name my-project --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.6.0
 git add -A && git commit -m "link Bonsai"
 ```
 
