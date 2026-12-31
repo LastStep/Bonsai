@@ -1,6 +1,6 @@
 ---
 name: bug
-description: "Bugs, Bonsai's own documents from Bonsai 1.1.0: the bug file template (bonsai.bug/1), every field and every bonsai bug subcommand, the generated bugs page, and how a project moves an old hand-kept register to bug files. Use it to file a bug, move or change one, read the list, or move a register kept by hand."
+description: "Bugs, Bonsai's own documents from Bonsai 1.1.0: the bug file template (bonsai.bug/1), every field and every bonsai bug subcommand, how to choose its priority and severity, the generated bugs page, and how a project moves an old hand-kept register to bug files. Use it to file a bug, move or change one, read the list, or move a register kept by hand."
 ---
 
 # Bugs
@@ -8,7 +8,7 @@ description: "Bugs, Bonsai's own documents from Bonsai 1.1.0: the bug file templ
 A bug is one defect someone has **seen or proven**: what goes wrong as a person sees it, where, who found it and where it
 stands. Each bug is **its own file** in the format `bonsai.bug/1`, named after its id (`BUG-012.md`), in the project's
 bug folder. A page that lists them all, `bugs.md`, is generated from the files and never edited by hand. Bugs need
-Bonsai 1.1.0 (`bonsai --version`).
+Bonsai 1.1.0 (`bonsai --version`), and `priority` and `severity` Bonsai 1.4.0.
 
 **When to use this skill.** To file a bug, to mark one fixed, wontfix or watched, to reopen one, to change its text, to
 list or read them, or to move an old register that a project kept by hand (the last section). The same fields and values
@@ -45,6 +45,8 @@ there is a task that grants it).
 | `created` | The day the bug was filed: the UTC day, from `bonsai now --day`. A bug carried over keeps the day its old row named, else the day of the move | a date, `YYYY-MM-DD` | `2026-10-09` |
 | `closed` | The day it was fixed or set `wontfix` (a move writes it): the UTC day. A fixed or wontfix bug with no day is allowed only with `was` set (an old row that named none): `bonsai check` holds that | a date, `YYYY-MM-DD`; `null` while it is open or watched | `2026-10-10` |
 | `labels` | Everything else, as a map of label name to value | a mapping of label names to values; `{}` for none | `{}` |
+| `priority` | When to fix it ("Priority and severity", below, says what each word means). `null`, or no line, is not judged, never a level | `urgent`, `high`, `medium`, `low`; `null` for not judged | `high` |
+| `severity` | How bad it is when it happens (the same section). `null`, or no line, is not judged, never a level | `critical`, `high`, `medium`, `low`; `null` for not judged | `medium` |
 
 A bug file as `bonsai bug` writes it: every field, in this order, `null` where it does not apply, then a free body (how
 to repeat it, what was seen, notes). Never write one by hand; the guard refuses a new file that starts at another status
@@ -68,10 +70,38 @@ why: null
 created: <YYYY-MM-DD>
 closed: null
 labels: {}
+priority: <when to fix it: a level, or null for not judged>
+severity: <how bad it is: a level, or null for not judged>
 ---
 
 <How to repeat it, and what was seen.>
 ```
+
+## Priority and severity
+
+Two questions with two answers: a wrong word on a screen everyone sees may be `low` in severity and `high` in priority.
+
+| Priority | When to fix it |
+|---|---|
+| `urgent` | Now, before other work |
+| `high` | Next, once nothing urgent is left |
+| `medium` | In its turn, after the high ones |
+| `low` | When there is time |
+
+| Severity | How bad it is when it happens |
+|---|---|
+| `critical` | Data, a secret or a guard is lost or open |
+| `high` | Something the person or an agent uses does not work |
+| `medium` | It works, with an annoyance |
+| `low` | Looks or wording |
+
+- **Whoever files a bug suggests both**, from what they saw: `--priority` and `--severity` on `bonsai bug add`. The
+  person may change either later, with `bonsai bug edit`.
+- **Leave out what you cannot judge, and never guess.** A bug with no level reads as not judged, which someone can find
+  (`bonsai bug list --priority none`); a guess reads as a judgement.
+- **Say which one you mean.** `high`, `medium` and `low` are in both lists: write `priority high`, never `high` alone.
+- A bug put off is `low`; one not to be fixed is a move, `bonsai bug wontfix`. No move changes either level.
+- A task's priority is another thing with other words: the label `bonsai.priority` (`base:task`).
 
 ## The commands
 
@@ -82,21 +112,22 @@ flag.
 
 | To | Command |
 |---|---|
-| File a bug (next free id, status `open`, created today) | `bonsai bug add --title "<what goes wrong>" --area "<part>" --where "<file:line>" --found-by "<who or what>" --by <role>@<task>` |
+| File a bug (next free id, status `open`, created today) | `bonsai bug add --title "<what goes wrong>" --area "<part>" --where "<file:line>" --found-by "<who or what>" --priority <level> --severity <level> --by <role>@<task>` |
+| Judge it, or change or clear a level | `bonsai bug edit <id> --priority high --severity medium`; `""` clears one to not judged |
 | Give its body | `--body "<text>"`, `--body -` (from standard input) or `--body-file <path>`, on `add` or `edit` |
 | Mark it fixed | `bonsai bug fix <id> --commit <sha> --how "<a few words>" --task <task> --by <role>@<task>`; `--commit` again for more; a commit the repository lacks is refused |
 | Mark it wontfix | `bonsai bug wontfix <id> --why "<why>" --by <role>@<task>` |
 | Mark it watched | `bonsai bug watch <id> --why "<why>" --by <role>@<task>` |
 | Reopen it (it came back, or watching is over) | `bonsai bug reopen <id> --why "<why>" --by <role>@<task>`; clears `fixed_by`, `fixed_in` and `closed` |
 | Change its text (never its status) | `bonsai bug edit <id> --where "<file:line>"`; any of `--title`, `--area`, `--where`, `--found-by`, `--task`, `--why`, `--body`; `""` sets a field to none. **`--body` replaces the whole body**: read it with `show` first to add to it |
-| List them, oldest id first | `bonsai bug list --json`; `--status open` (again for more) keeps some |
+| List them, oldest id first | `bonsai bug list --json`; `--status open` (again for more) keeps some, and so do `--priority` and `--severity`, where `none` is not judged; different flags all hold |
 | Read one | `bonsai bug show <id> --json`; the id may be its old id (`was`) |
 
 Plain words first in a title; a source someone can open in `found_by`; where the line was read, name the function too
 (code moves). The next id is the highest number in the folder plus one, never one a file holds.
 
 **The page.** `bonsai check --write` builds the bugs page (`bonsai.bugs/1`) from the files: a table per status, Open,
-Watched, Fixed and Won't fix, newest id first. It writes the page **only** when it is missing or carries its generated
+Watched, Fixed and Won't fix, newest id first, with a column for each level. It writes the page **only** when it is missing or carries its generated
 marker (its `format: bonsai.bugs/1` line); a hand-kept register has no marker, is never touched, and `bonsai check`
 names it with the warning `bugs-not-moved` until it is moved (below). The page lags between moves by design (the warning
 `tables`); `bonsai check --write` brings it up to date. Commit the bug files and the page together.

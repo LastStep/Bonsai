@@ -11,7 +11,9 @@
       "fixed_in": null,
       "task": null,
       "closed": null,
-      "why": null
+      "why": null,
+      "priority": "medium",
+      "severity": "low"
     },
     {
       "id": "BUG-013",
@@ -23,7 +25,9 @@
       "fixed_in": null,
       "task": null,
       "closed": null,
-      "why": "Passed in every later run; fix it if it repeats"
+      "why": "Passed in every later run; fix it if it repeats",
+      "priority": null,
+      "severity": null
     },
     {
       "id": "BUG-012",
@@ -35,7 +39,9 @@
       "fixed_in": "0a1b2c3d (the switch is saved before the page closes)",
       "task": "T-0904",
       "closed": "2026-10-10",
-      "why": null
+      "why": null,
+      "priority": "high",
+      "severity": "medium"
     }
   ]
 }

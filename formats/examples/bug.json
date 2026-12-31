@@ -14,5 +14,7 @@
   "why": null,
   "created": "2026-10-09",
   "closed": "2026-10-10",
-  "labels": {}
+  "labels": {},
+  "priority": "high",
+  "severity": "medium"
 }

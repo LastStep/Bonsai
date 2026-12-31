@@ -29,7 +29,9 @@
             "fixed_in": null,
             "task": null,
             "closed": null,
-            "why": null
+            "why": null,
+            "priority": "medium",
+            "severity": "low"
           }
         ],
         []
@@ -47,7 +49,9 @@
           "fixed_in",
           "task",
           "closed",
-          "why"
+          "why",
+          "priority",
+          "severity"
         ],
         "properties": {
           "id": {
@@ -144,6 +148,28 @@
             "description": "Why it is wontfix or watched, or null.",
             "examples": [
               "A deliberate fail-closed over-refusal",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "description": "When to fix it (set 17): bonsai.bug/1's closed list (its one home, bug.schema.json), or null for not judged, as in every row of a page written before set 17.",
+            "examples": [
+              "high",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "description": "How bad it is when it happens (set 17): bonsai.bug/1's closed list (its one home, bug.schema.json), or null for not judged, as in every row of a page written before set 17.",
+            "examples": [
+              "medium",
               null
             ],
             "type": [

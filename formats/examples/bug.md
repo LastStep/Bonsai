@@ -15,6 +15,8 @@ why: null
 created: 2026-10-09
 closed: 2026-10-10
 labels: {}
+priority: high
+severity: medium
 ---
 
 A made-up bug: the example for `bonsai.bug/1`. Its frontmatter is what `bug.json` holds, as a reader returns it.

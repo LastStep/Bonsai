@@ -155,7 +155,8 @@ func bugsPageOf(docs []bugDoc) ([]byte, error) {
 		}
 		rows = append(rows, row{sec: section[b.Status], n: bugNumber(b.ID), p: d.path, row: format.BugRow{
 			ID: b.ID, Title: oneLineCell(b.Title), Status: b.Status, Area: cell(b.Area), Where: cell(b.Where),
-			FoundBy: cell(b.FoundBy), FixedIn: cell(b.FixedIn), Task: cell(b.Task), Closed: cell(b.Closed), Why: cell(b.Why)}})
+			FoundBy: cell(b.FoundBy), FixedIn: cell(b.FixedIn), Task: cell(b.Task), Closed: cell(b.Closed), Why: cell(b.Why),
+			Priority: cell(b.Priority), Severity: cell(b.Severity)}})
 	}
 	sort.SliceStable(rows, func(i, j int) bool {
 		if rows[i].sec != rows[j].sec {

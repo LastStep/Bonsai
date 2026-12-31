@@ -93,3 +93,58 @@ func TestBugsPageRoundTrip(t *testing.T) {
 		t.Error("a row whose status has no section was written")
 	}
 }
+
+// The two levels read back in their own columns, and a page written before set 17 reads with both null.
+func TestBugsPageLevels(t *testing.T) {
+	s := func(v string) *string { return &v }
+	p := &Bugs{Bugs: []BugRow{
+		{ID: "BUG-002", Title: "Two", Status: "open", Area: s("settings"), Why: s("w"), Priority: s("high"), Severity: s("low")},
+		{ID: "BUG-001", Title: "One", Status: "fixed", Severity: s("critical")},
+	}}
+	out, err := p.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), "| Bug | Title | Priority | Severity | Area | Where | Found by | Fixed in | Task | Closed | Why |\n") ||
+		!strings.Contains(string(out), "| BUG-002 | Two | high | low | settings | | | | | | w |\n") ||
+		!strings.Contains(string(out), "| BUG-001 | One | | critical | | | | | | | |\n") {
+		t.Errorf("the page:\n%s", out)
+	}
+	back, err := ReadBugs(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if two, one := back.Bugs[0], back.Bugs[1]; *two.Priority != "high" || *two.Severity != "low" || *two.Area != "settings" || *two.Why != "w" ||
+		one.Priority != nil || *one.Severity != "critical" {
+		t.Errorf("read back as %+v", back.Bugs)
+	}
+
+	old := strings.NewReplacer(" | Priority | Severity | Area", " | Area", "|---|---|---|---|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|---|---|---|",
+		"| Two | high | low |", "| Two |", "| One | | critical |", "| One |").Replace(string(out))
+	back, err = ReadBugs([]byte(old))
+	if err != nil {
+		t.Fatalf("a nine-column page does not read: %v\n%s", err, old)
+	}
+	if two := back.Bugs[0]; len(back.Bugs) != 2 || two.Priority != nil || two.Severity != nil || *two.Area != "settings" || *two.Why != "w" {
+		t.Errorf("the nine-column page read as %+v", back.Bugs)
+	}
+	mixed := strings.Replace(string(out), " | Priority | Severity | Area", " | Area", 1)
+	if _, err := ReadBugs([]byte(mixed)); err == nil {
+		t.Error("a page with nine columns named over rows of eleven was read")
+	}
+}
+
+// A bug file written before set 17 has neither line: both read as null, no level put in their place.
+func TestABugFileWithoutLevels(t *testing.T) {
+	raw := "---\nformat: bonsai.bug/1\nid: BUG-001\ntitle: One\nstatus: open\narea: null\nwhere: null\nfound_by: null\nfiled_by: null\n" +
+		"fixed_by: null\nfixed_in: null\ntask: null\nwas: null\nwhy: null\ncreated: 2026-11-01\nclosed: null\nlabels: {}\n---\n"
+	b, err := ReadBug([]byte(raw))
+	if err != nil || b.Priority != nil || b.Severity != nil {
+		t.Fatalf("a file with neither line: %v %+v", err, b)
+	}
+	for _, bad := range []string{"priority: critical\n", "priority: later\n", "severity: urgent\n", "severity: High\n"} {
+		if _, err := ReadBug([]byte(strings.Replace(raw, "labels: {}\n", "labels: {}\n"+bad, 1))); err == nil {
+			t.Errorf("read a bug with %s", strings.TrimSpace(bad))
+		}
+	}
+}

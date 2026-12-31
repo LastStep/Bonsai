@@ -103,6 +103,8 @@ error words.
 - packs: packs[].newer.state
 - packs: error.next.who
 - bug: status
+- bug: priority
+- bug: severity
 - buglist: error.next.who
 - taskmove: command
 - taskmove: move.field
@@ -1407,6 +1409,22 @@ Values: `agent`, `person`.
 - Printed in a project by: `bonsai check --schema bonsai.bug`.
 
 Values: `open`, `fixed`, `wontfix`, `watched`.
+
+## bug: priority
+
+- Closed list.
+- Defined in: formats/schemas/bug.schema.json (`priority`).
+- Printed in a project by: `bonsai check --schema bonsai.bug`.
+
+Values: `urgent`, `high`, `medium`, `low`, `null`.
+
+## bug: severity
+
+- Closed list.
+- Defined in: formats/schemas/bug.schema.json (`severity`).
+- Printed in a project by: `bonsai check --schema bonsai.bug`.
+
+Values: `critical`, `high`, `medium`, `low`, `null`.
 
 ## buglist: error.next.who
 

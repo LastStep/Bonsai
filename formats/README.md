@@ -65,7 +65,8 @@ and `line` (`bonsai.line/1`, the `--json` of `bonsai status --line`: the statusl
 from set 11, `now` (`bonsai.now/1`, the `--json` of `bonsai now`: the time now in every form a document or a record
 takes, contract §23); and, from set 13, `packs` (`bonsai.packs/1`, the `--json` of `bonsai pack outdated` and `bonsai
 pack show`: each locked pack, what it brings and whether a newer release exists); and, from set 14, `bug`
-(`bonsai.bug/1`, a bug file: one known defect, its status and who found, filed and fixed it, one markdown file per
+(`bonsai.bug/1`, a bug file: one known defect, its status, who found, filed and fixed it and, from set 17, its
+priority and severity where someone judged them, one markdown file per
 bug in the folder `bonsai.yaml` names under `documents.bug`) and `bugs` (`bonsai.bugs/1`, the bugs page `bonsai check
 --write` builds from the bug files at `documents.bugs`'s place, only while the page is missing or carries its format
 line, the generated marker), and `buglist` (`bonsai.buglist/1`, the `--json` of `bonsai bug`: the bugs it
@@ -418,9 +419,10 @@ that a file made from a template carries, and the tables a line saying they are 
 - `bugs.md` (set 14): after the frontmatter, the line `# Bugs`, a blank line, the line `Generated from the bug files;
   never edit by hand. To file a bug or move one: bonsai bug (skill base:bug).`, a blank line; then four sections, the
   open ones first, each always written: `## Open`, `## Watched`, `## Fixed` and `## Won't fix`, each
-  followed by a blank line, the table `| Bug | Title | Area | Where | Found by | Fixed in | Task | Closed | Why |`, its
-  `|---|` line and one row per bug of that status, newest id first, and (but after the last) a blank line. A row's
-  status is its section's.
+  followed by a blank line, the table `| Bug | Title | Priority | Severity | Area | Where | Found by | Fixed in | Task |
+  Closed | Why |` (from set 17; before it, the same without `Priority` and `Severity`, which a reader still reads, both
+  `null` in every row), its `|---|` line and one row per bug of that status, newest id first, and (but after the last)
+  a blank line. A row's status is its section's.
 - In all three, a `null` is an empty cell, a `|` inside a cell is written `\|`, and nothing else is escaped.
 - A task file that does not parse under its format gives no row in `tasks.md`: `bonsai check` reports it as a
   finding (spec §6), and the active line says none, naming it (contract §13: such a file makes the answer none).

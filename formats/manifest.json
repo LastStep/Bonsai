@@ -1,10 +1,10 @@
 {
   "about": "The formats set's manifest: the set version and the SHA-256 of every file's raw bytes in formats/, all but this file and the Go files, sorted by path. Every field is described in README.md.",
-  "set": 16,
+  "set": 17,
   "files": [
     {
       "path": "README.md",
-      "sha256": "e69579e8195890cff58e68dfe8dca67f58ed4f1e82c0bfe8f7a6104980c81d47"
+      "sha256": "8ff75de5280fef28fc79e987eefa8e270741e670b77a997ee5373d9020db6d18"
     },
     {
       "path": "active-task/agents.json",
@@ -300,23 +300,23 @@
     },
     {
       "path": "examples/bug.json",
-      "sha256": "fe5765a69e06bd1c97df46e6d1bef1193c3a3fa01d7fbe67ec87bbc22252bce0"
+      "sha256": "c2085e1df1bf5be1d5bd54f7b8d06091f3997acefefabaa9bf78e7444318b818"
     },
     {
       "path": "examples/bug.md",
-      "sha256": "613bed9a491a90a6f207e62f973b494b975e7d1bb408a8eb74e60b1a8790054a"
+      "sha256": "6e2eca71f7d52422c00c47991c64ac3d6c7a0a2566b77ccf0fff62a786fe2f5a"
     },
     {
       "path": "examples/buglist.json",
-      "sha256": "6d93a8ec27702f6f17cd28b613fd72cdf267016fb99accbd619e28266499abcb"
+      "sha256": "9e057bb1a06128c45ed700360023094776f8f8bc21fe07bd657545ae4abe1376"
     },
     {
       "path": "examples/bugs.json",
-      "sha256": "1d3612ff127c48ffee178ced4f16f32d40240d485dd62571979bc634e6611857"
+      "sha256": "65104a506dc69b1710259cb183ff937ec8a0f6aa36ec249554809f064aeb0827"
     },
     {
       "path": "examples/bugs.md",
-      "sha256": "165d285f588b6e64a341bc03ee1ef5cfed334b54cafb9e5bda980ccc107337f6"
+      "sha256": "eb169d27ceb96ff71ddb7b09b663e45874fe4fdd4cec65c1473e26da9b03026e"
     },
     {
       "path": "examples/changes.json",
@@ -476,7 +476,7 @@
     },
     {
       "path": "expect.json",
-      "sha256": "1278a553d0c11a5647648b4a3ff8809238af23624e2f8db05a04056412a15f78"
+      "sha256": "0d6bcaa63521888a52b7ed257ae2a1a07851b93ed81abdc51ad7e065ab9fd278"
     },
     {
       "path": "schemas/agents.schema.json",
@@ -496,15 +496,15 @@
     },
     {
       "path": "schemas/bug.schema.json",
-      "sha256": "cbfbf4d8f8de3d81b64da9725de9ad5962b22084588ee73f8ea930d08bb4d499"
+      "sha256": "22dcfd75504cc13d48382cf8aaaa2a648c6130c337dfac244d9bc0e4071eb1de"
     },
     {
       "path": "schemas/buglist.schema.json",
-      "sha256": "322627b0d35fa1a2e864894675d7972489bfbfefde18e1dee8462369a0cda1de"
+      "sha256": "81f0bd88d3922d8d8372917979992a4a6ce3f6db2df3221e13d726e5e1485e55"
     },
     {
       "path": "schemas/bugs.schema.json",
-      "sha256": "1fa9b9bd42caf8b8efd409ec639063b96ecb2c93e51a7bf44fbfc651f4d47903"
+      "sha256": "ea15ce6adae0266ad1c23d7b85a47b69ed9f30d028a282eb9262bcef81460f73"
     },
     {
       "path": "schemas/changes.schema.json",

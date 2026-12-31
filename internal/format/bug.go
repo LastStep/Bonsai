@@ -8,7 +8,7 @@ package format
 // The bugs page is a generated page like the two tables (table.go): its frontmatter holds only its format line, with
 // the comment saying it is generated, and its body is written and read as formats/README.md ("The two tables'
 // bodies") says: the line "# Bugs", a blank line, the generated line, a blank line, then the four sections Open,
-// Watched, Fixed and Won't fix, each always written, each a heading, a blank line and one table of the same nine
+// Watched, Fixed and Won't fix, each always written, each a heading, a blank line and one table of the same eleven
 // columns, a blank line between two sections. A row's status is its section's. The format line is the generated
 // marker (BugsMarked): bonsai check --write writes the page only while it is missing or carries it.
 
@@ -21,22 +21,24 @@ import (
 
 // Bug is a bug file's frontmatter.
 type Bug struct {
-	ID      string        `json:"id"`     // BUG- and 3 to 6 digits
-	Title   string        `json:"title"`  // one line
-	Status  string        `json:"status"` // the closed list: open, fixed, wontfix, watched
-	Area    *string       `json:"area"`
-	Where   *string       `json:"where"`
-	FoundBy *string       `json:"found_by"`
-	FiledBy *string       `json:"filed_by"`
-	FixedBy *string       `json:"fixed_by"`
-	FixedIn *string       `json:"fixed_in"`
-	Task    *string       `json:"task"`
-	Was     *string       `json:"was"`
-	Why     *string       `json:"why"`
-	Created string        `json:"created"` // YYYY-MM-DD, the UTC day
-	Closed  *string       `json:"closed"`  // YYYY-MM-DD, or null
-	Labels  schema.Object `json:"labels"`
-	Extra   schema.Object `json:"-"`
+	ID       string        `json:"id"`     // BUG- and 3 to 6 digits
+	Title    string        `json:"title"`  // one line
+	Status   string        `json:"status"` // the closed list: open, fixed, wontfix, watched
+	Area     *string       `json:"area"`
+	Where    *string       `json:"where"`
+	FoundBy  *string       `json:"found_by"`
+	FiledBy  *string       `json:"filed_by"`
+	FixedBy  *string       `json:"fixed_by"`
+	FixedIn  *string       `json:"fixed_in"`
+	Task     *string       `json:"task"`
+	Was      *string       `json:"was"`
+	Why      *string       `json:"why"`
+	Created  string        `json:"created"` // YYYY-MM-DD, the UTC day
+	Closed   *string       `json:"closed"`  // YYYY-MM-DD, or null
+	Labels   schema.Object `json:"labels"`
+	Priority *string       `json:"priority"` // null: not judged, never a level
+	Severity *string       `json:"severity"` // null: not judged, never a level
+	Extra    schema.Object `json:"-"`
 }
 
 // ReadBug reads a bug file's bytes (format 1 only).
@@ -56,17 +58,19 @@ type Bugs struct {
 
 // BugRow is one bug's row.
 type BugRow struct {
-	ID      string        `json:"id"`
-	Title   string        `json:"title"`
-	Status  string        `json:"status"`
-	Area    *string       `json:"area"`
-	Where   *string       `json:"where"`
-	FoundBy *string       `json:"found_by"`
-	FixedIn *string       `json:"fixed_in"`
-	Task    *string       `json:"task"`
-	Closed  *string       `json:"closed"`
-	Why     *string       `json:"why"`
-	Extra   schema.Object `json:"-"`
+	ID       string        `json:"id"`
+	Title    string        `json:"title"`
+	Status   string        `json:"status"`
+	Area     *string       `json:"area"`
+	Where    *string       `json:"where"`
+	FoundBy  *string       `json:"found_by"`
+	FixedIn  *string       `json:"fixed_in"`
+	Task     *string       `json:"task"`
+	Closed   *string       `json:"closed"`
+	Why      *string       `json:"why"`
+	Priority *string       `json:"priority"`
+	Severity *string       `json:"severity"`
+	Extra    schema.Object `json:"-"`
 }
 
 // BugSection is one section of the bugs page: its status and its heading.
@@ -87,8 +91,11 @@ const (
 )
 
 var (
-	bugsHeader = []string{"Bug", "Title", "Area", "Where", "Found by", "Fixed in", "Task", "Closed", "Why"}
-	bugKeys    = []string{"id", "title", "area", "where", "found_by", "fixed_in", "task", "closed", "why"}
+	bugsHeader = []string{"Bug", "Title", "Priority", "Severity", "Area", "Where", "Found by", "Fixed in", "Task", "Closed", "Why"}
+	bugKeys    = []string{"id", "title", "priority", "severity", "area", "where", "found_by", "fixed_in", "task", "closed", "why"}
+	// A page written before set 17 has these nine columns. ReadBugs still reads it, so an old page is stale and never broken.
+	bugsHeader9 = append(append([]string{}, bugsHeader[:2]...), bugsHeader[4:]...)
+	bugKeys9    = append(append([]string{}, bugKeys[:2]...), bugKeys[4:]...)
 )
 
 // Encode writes the bugs page, held to bonsai.bugs/1. Its rows are written in the section of their status, in the
@@ -144,24 +151,34 @@ func ReadBugs(raw []byte) (*Bugs, error) {
 			return nil, f.refuse(n, "bugs", "the line is not %s", quoteASCII(want))
 		}
 	}
+	header, keys := bugsHeader, bugKeys
 	all := []any{}
-	for _, s := range BugSections {
+	for i, s := range BugSections {
 		for _, want := range []string{"", "## " + s.Heading, ""} {
 			if l, n := tb.next(); l != want {
 				return nil, f.refuse(n, "bugs", "the line is not %s", quoteASCII(want))
 			}
 		}
-		rows, err := tb.table(bugsHeader, "bugs", bugKeys, map[string]bool{"area": true, "where": true, "found_by": true,
-			"fixed_in": true, "task": true, "closed": true, "why": true}, nil)
+		if i == 0 && tb.at < len(tb.lines) && equalCells(tb.lines[tb.at], bugsHeader9) {
+			header, keys = bugsHeader9, bugKeys9
+		}
+		rows, err := tb.table(header, "bugs", keys, map[string]bool{"priority": true, "severity": true, "area": true,
+			"where": true, "found_by": true, "fixed_in": true, "task": true, "closed": true, "why": true}, nil)
 		if err != nil {
 			return nil, err
 		}
 		for _, r := range rows {
 			o := r.(schema.Object)
-			// The status, read from the section, goes third, in the schema's order.
+			priority, _ := o.Get("priority")
+			severity, _ := o.Get("severity")
+			// The document is held to the schema's order, which is not the columns': status third, the two levels last.
 			row := append(schema.Object{}, o[:2]...)
 			row = append(row, schema.Member{Key: "status", Value: s.Status})
-			all = append(all, append(row, o[2:]...))
+			for _, k := range bugKeys9[2:] {
+				v, _ := o.Get(k)
+				row = append(row, schema.Member{Key: k, Value: v})
+			}
+			all = append(all, append(row, schema.Member{Key: "priority", Value: priority}, schema.Member{Key: "severity", Value: severity}))
 		}
 	}
 	if err := tb.end(); err != nil {

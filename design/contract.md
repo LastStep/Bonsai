@@ -654,7 +654,12 @@ and `sessions` (fixed files, no statuses, §7.5), and, from formats set 14 (the 
   statuses `open`, `fixed`, `wontfix`, `watched`, a new bug at `open`; every move an agent's (open to fixed, wontfix or
   watched; watched to open or fixed; fixed and wontfix to open); `stamp` `{"fixed": "closed", "wontfix": "closed"}`.
   `bonsai check` holds each file to its format and no two files to one id. `status --json` lists the kind, its place
-  and its statuses; it reads no bug.
+  and its statuses; it reads no bug. **Changed 31 Dec (plan P-T-6064, set 17):** two optional fields, last in the
+  frontmatter: `priority`, when to fix it (`urgent`, `high`, `medium`, `low`), and `severity`, how bad it is when it
+  happens (`critical`, `high`, `medium`, `low`); each word's meaning is in `bug.schema.json`, their one home. `null`, or
+  no line (every bug file before set 17), is **not judged, never a level**: a reader shows it so, and never as `low`.
+  Three words are in both lists, so whoever shows one names its field. They are fields and not labels because a task's
+  `bonsai.priority` has other words and reads as `later` without them, and a label definition is never redefined.
 - **`bugs`** (`bonsai.bugs/1`): the one page a person reads, generated from the bug files (§7.5), at `documents.bugs`'s
   place, the path the project's hand-kept register had.
 
@@ -696,8 +701,10 @@ Rohan, 7 Oct (format review 3.2 and 5.3, round 1): data gathered from many files
   table.
 - **The bugs page** (from set 14, §7.3): a generated page **outside `.bonsai/`**, at its declared place
   (`documents.bugs`), so the links to a project's old register keep working. Frontmatter `format: bonsai.bugs/1`, the
-  **generated marker**; then four sections, Open, Watched, Fixed and Won't fix, one row per bug file: id, title, area,
-  where, found by, fixed in, task, closed, why, newest id first. Built from the main checkout's bug files by `bonsai
+  **generated marker**; then four sections, Open, Watched, Fixed and Won't fix, one row per bug file: id, title,
+  priority, severity (both from set 17, an empty cell for not judged), area, where, found by, fixed in, task, closed,
+  why, newest id first. A page written before set 17 lacks those two columns: a reader still reads it, both null, and
+  it is stale, never broken; a Bonsai before 1.4.0 does not read a page that has them. Built from the main checkout's bug files by `bonsai
   check --write`, **only while the page carries the marker, or is missing while there are bug files**. An unmarked
   file there is a hand-kept register not moved yet: an ordinary file, edited and deleted as before, never overwritten,
   never a finding (a warning names base's bug skill). The guard refuses a hand edit or delete of the page, and rung 0
@@ -1013,8 +1020,8 @@ Bugs (from Bonsai 1.1.0): the bug kind's moves (§7.3), every one an agent's and
 through either door: `fix` (open or watched to `fixed`, with the commit that fixed it, one the repository holds),
 `wontfix` (open, with why), `watch` (open, with why), `reopen` (fixed, wontfix or watched back to `open`). Its effects:
 the status line, the `closed` stamp (set by fixed and wontfix, cleared by the others), and the move's own fields
-(`fixed_by`, `fixed_in`, `why`, `task`). `bonsai bug add` files a bug at `open`, and `edit` changes its text, never its
-status. A task's moves, from Bonsai 1.2.0, are `bonsai task`'s, as above: the studio decides and commits them.
+(`fixed_by`, `fixed_in`, `why`, `task`). `bonsai bug add` files a bug at `open`, and `edit` changes its text,
+its `priority` and its `severity` (§7.3; no move touches those two), never its status. A task's moves, from Bonsai 1.2.0, are `bonsai task`'s, as above: the studio decides and commits them.
 
 **Effects** (a closed list): the status line, written without a comment; the dates the kind stamps; `blocked_by`; the
 lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `moves[].effects` names them per move, in

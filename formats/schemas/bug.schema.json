@@ -19,7 +19,9 @@
     "why",
     "created",
     "closed",
-    "labels"
+    "labels",
+    "priority",
+    "severity"
   ],
   "properties": {
     "format": {
@@ -208,6 +210,34 @@
           ]
         }
       }
+    },
+    "priority": {
+      "description": "When to fix it (set 17), a closed list: urgent (now, before other work), high (next, once nothing urgent is left), medium (in its turn, after the high ones), low (when there is time). null, or no line at all, means not judged, never a level: a reader shows it as not judged and never as low. Three of the words are severity's too, so whoever shows one says which field it is. A task's priority is the label bonsai.priority, with words of its own. Set, changed and cleared by bonsai bug add and edit; no move changes it.",
+      "examples": [
+        "high",
+        null
+      ],
+      "enum": [
+        "urgent",
+        "high",
+        "medium",
+        "low",
+        null
+      ]
+    },
+    "severity": {
+      "description": "How bad it is when it happens (set 17), a closed list: critical (data, a secret or a guard is lost or open), high (something the person or an agent uses does not work), medium (it works, with an annoyance), low (looks or wording). null, or no line at all, means not judged, never a level. Set, changed and cleared by bonsai bug add and edit; no move changes it.",
+      "examples": [
+        "medium",
+        null
+      ],
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        null
+      ]
     }
   }
 }
