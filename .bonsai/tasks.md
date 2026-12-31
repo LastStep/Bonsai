@@ -5,6 +5,7 @@ Active task when none is named: T-6062
 
 | Task | Title | Status | Lane | Started | Finished |
 |---|---|---|---|---|---|
+| T-6064 | A bug's priority and severity: two optional fields, set, listed and filtered by bonsai bug, for Bonsai 1.4.0 | plan | full | | |
 | T-6063 | Bonsai's own repo on base 1.5.0 and workflow 1.4.0, and the floors at 1.3.0's counts | done | light | 2026-12-30 | 2026-12-30 |
 | T-6062 | New GIFs, images and demo videos of today's Bonsai, for the README and the director's portfolio website | running | | 2026-12-30 | |
 | T-6061 | The packs at the published Bonsai 1.3.0: their pins, READMEs and skills true and useful | done | | 2026-12-30 | 2026-12-30 |
