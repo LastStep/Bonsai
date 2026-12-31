@@ -5,7 +5,7 @@
 
 # Installing Bonsai
 
-<!-- docs/install.md: how a person installs Bonsai 1.3.0 on each side, what each line proves, what to do when one
+<!-- docs/install.md: how a person installs Bonsai 1.4.0 on each side, what each line proves, what to do when one
 fails, the way out, and how to check an installed copy. The two install blocks below are held byte for byte to the one
 table Bonsai writes its install lines from (internal/engine/release.go, releaseLines) by the test
 internal/selfcheck/install_test.go: change a line there and here in the same commit. For a newer release, Bonsai
@@ -55,7 +55,7 @@ curl.exe -fsSLO https://raw.githubusercontent.com/LastStep/Bonsai/main/install/g
 powershell -NoProfile -ExecutionPolicy Bypass -File .\get-bonsai.ps1
 ```
 
-For one release, put its version after the script: `sh get-bonsai.sh 1.2.0`, or `-Version 1.2.0` after
+For one release, put its version after the script: `sh get-bonsai.sh 1.3.0`, or `-Version 1.3.0` after
 `.\get-bonsai.ps1`; that is also the way back to the release you had. Each script works in a new temporary folder,
 prints its path and leaves it for you to read. A refusal is one sentence and its next step, and nothing is installed
 unless every check passed.
@@ -66,16 +66,16 @@ In a terminal, one line at a time:
 
 ```bash
 cd "$(mktemp -d)"
-curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.3.0/bonsai_1.3.0_linux_amd64.tar.gz
-curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.3.0/checksums.txt
+curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.4.0/bonsai_1.4.0_linux_amd64.tar.gz
+curl -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.4.0/checksums.txt
 sha256sum -c --ignore-missing checksums.txt
-gh attestation verify bonsai_1.3.0_linux_amd64.tar.gz -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.3.0 --deny-self-hosted-runners
-tar -xzf bonsai_1.3.0_linux_amd64.tar.gz
+gh attestation verify bonsai_1.4.0_linux_amd64.tar.gz -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.4.0 --deny-self-hosted-runners
+tar -xzf bonsai_1.4.0_linux_amd64.tar.gz
 sh install.sh
 ```
 
 The fourth line must print `OK`; the fifth, `Verification succeeded`. The last ends with Bonsai's fingerprint, the
-`bonsai` programs the PATH finds (`/usr/local/bin/bonsai` alone) and `bonsai 1.3.0 (commit ...)`. On an arm64
+`bonsai` programs the PATH finds (`/usr/local/bin/bonsai` alone) and `bonsai 1.4.0 (commit ...)`. On an arm64
 machine, write `arm64` for `amd64` in the archive's name, on every line that names it.
 
 ## Install on Windows
@@ -84,18 +84,18 @@ In a normal PowerShell (not as administrator), one line at a time:
 
 ```powershell
 cd (New-Item -ItemType Directory (Join-Path $env:TEMP ("bonsai-" + [guid]::NewGuid())))
-curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.3.0/bonsai_1.3.0_windows_amd64.zip
-curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.3.0/checksums.txt
-(Get-FileHash bonsai_1.3.0_windows_amd64.zip -Algorithm SHA256).Hash -eq ((Select-String -Path checksums.txt -SimpleMatch bonsai_1.3.0_windows_amd64.zip).Line -split ' ')[0]
-gh attestation verify bonsai_1.3.0_windows_amd64.zip -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.3.0 --deny-self-hosted-runners
-Expand-Archive bonsai_1.3.0_windows_amd64.zip -DestinationPath . -Force
+curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.4.0/bonsai_1.4.0_windows_amd64.zip
+curl.exe -fsSLO https://github.com/LastStep/Bonsai/releases/download/v1.4.0/checksums.txt
+(Get-FileHash bonsai_1.4.0_windows_amd64.zip -Algorithm SHA256).Hash -eq ((Select-String -Path checksums.txt -SimpleMatch bonsai_1.4.0_windows_amd64.zip).Line -split ' ')[0]
+gh attestation verify bonsai_1.4.0_windows_amd64.zip -R LastStep/Bonsai --signer-workflow LastStep/Bonsai/.github/workflows/release.yml --source-ref refs/tags/v1.4.0 --deny-self-hosted-runners
+Expand-Archive bonsai_1.4.0_windows_amd64.zip -DestinationPath . -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 The fourth line must print `True`; the fifth, `Verification succeeded` (PowerShell may show a stray character before
 it). The last line brings one Windows question, "Do you want to allow this app to make changes to your device?":
 choose Yes. It ends with the fingerprint, the `bonsai` programs Windows finds (`C:\Program Files\Bonsai\bonsai.exe`
-first) and `bonsai 1.3.0 (commit ...)`. On an arm64 machine, write `arm64` for `amd64` in the archive's name.
+first) and `bonsai 1.4.0 (commit ...)`. On an arm64 machine, write `arm64` for `amd64` in the archive's name.
 
 ## What each line proves
 
@@ -106,7 +106,7 @@ first) and `bonsai 1.3.0 (commit ...)`. On an arm64 machine, write `arm64` for `
 4. The archive is the one the release lists: its SHA-256 matches the line for it in `checksums.txt`. Alone, this
    proves the two files agree, not who made them.
 5. The archive was built by Bonsai's release workflow (`.github/workflows/release.yml`) in its repository,
-   `LastStep/Bonsai`, for this version's tag (`refs/tags/v1.3.0`), on GitHub's own machines (with
+   `LastStep/Bonsai`, for this version's tag (`refs/tags/v1.4.0`), on GitHub's own machines (with
    `--deny-self-hosted-runners`, a record made on anyone's own machine fails). It runs before unpacking because the
    installer is inside the archive and runs with administrator rights or your password: nothing from the archive runs
    before its origin is checked.
@@ -215,7 +215,7 @@ to use them.
 
    The first lists each pack's version beside its newest release. The second shows every change and asks; after your
    `y` it prints two commit lines to run. A pack set to a commit or a branch is left as it is and named: move it by its
-   tag, as `bonsai pack set base@base-v1.5.0`. If no pack was behind, `bonsai update` alone records the new Bonsai in
+   tag, as `bonsai pack set base@base-v1.6.0`. If no pack was behind, `bonsai update` alone records the new Bonsai in
    the project's lock: answer `y` if it asks, and commit.
 3. **The plugins,** in each project's main checkout, on each machine that has one:
 
@@ -230,13 +230,13 @@ to use them.
 4. **CI,** if the project has the workflow from the skill `base:ci`: move its three pins (`BONSAI_VERSION`,
    `BONSAI_FILE`, `BONSAI_SHA256`) together, the last from the release's `checksums.txt`.
 
-**Back to the release you had:** with no agent running and at most one task `running`, install it by its version, then
-set each pack back in each project, and commit:
+**Back to the release you had:** with no agent running, install it by its version, then in each project set base back,
+rebuild the bugs page without 1.4.0's two columns, and commit:
 
 ```bash
-sh get-bonsai.sh 1.2.0
-bonsai pack set base@base-v1.4.0 --downgrade
-bonsai pack set workflow@v1.3.0 --downgrade
+sh get-bonsai.sh 1.3.0
+bonsai pack set base@base-v1.5.0 --downgrade
+bonsai check --write
 ```
 
 From 1.2.0 on, a release's entry in the changelog has its own "The way back", with the versions to go back to.
