@@ -34,7 +34,7 @@ by Bonsai's CI on every commit: `bonsai check --pack`, `claude plugin validate`,
 release tag, or a 40-character commit):
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0
+bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.6.0
 ```
 
 Without `--yes` that is a preview: it lists every line it would write (the walls among them, each with its sentence)
@@ -45,7 +45,7 @@ never a bare `v` tag, which is Bonsai's own.
 To link the workflow pack (roles, lanes and protocols) in the same step, give each flag once per pack, in order:
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.5.0 --source https://github.com/LastStep/bonsai-workflow --path "" --ref v1.4.0
+bonsai init --name <project> --source https://github.com/LastStep/Bonsai --path packs/base --ref base-v1.6.0 --source https://github.com/LastStep/bonsai-workflow --path "" --ref v1.4.0
 ```
 
 **Moving base to a newer release** is the person's choice, as for any pack. Install the Bonsai it needs first (above),
@@ -53,8 +53,8 @@ with no agent running, then see what is behind, preview the move, and write it:
 
 ```sh
 bonsai pack outdated --changes
-bonsai pack set base@base-v1.5.0
-bonsai pack set base@base-v1.5.0 --yes
+bonsai pack set base@base-v1.6.0
+bonsai pack set base@base-v1.6.0 --yes
 ```
 
 `bonsai pack set --all` moves every pack behind in one step. Commit with the two lines it prints, open Claude Code in the
