@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
 > A bug says when to fix it and how bad it is. Formats set 17 adds two optional fields to `bonsai.bug/1` and two
 > columns to the bugs page; every bug file written before reads as it is. base 1.6.0 has the text that explains the
 > words, and needs this release.
@@ -29,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A page 1.3.0 wrote is out of date, not broken:** `bonsai check` warns (`tables`) until the page is rebuilt.
 - **No bug file needs a change.** The first `bonsai bug` write to an old one adds the two lines as `null`.
 - Tasks keep `bonsai.priority` with its own words: `now`, `next`, `later`, `parked`.
+- **No hook line changes,** so `--allow-exec` is not needed. Move each project's base to 1.6.0 with `bonsai pack set`; the
+  workflow pack stays at 1.4.0.
+
+### The way back
+Install 1.3.0 again (`sh get-bonsai.sh 1.3.0`; on Windows `-Version 1.3.0` after `.\get-bonsai.ps1`), set each project's base
+back to 1.5.0 with `bonsai pack set`, and run `bonsai check --write` with it, which rebuilds the bugs page without the two
+columns. 1.3.0 was tried on bug files 1.4.0 wrote: it lists, shows and edits them, and keeps every level set.
 
 ## [1.3.0] - 2026-12-28
 
