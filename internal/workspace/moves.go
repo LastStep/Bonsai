@@ -128,7 +128,7 @@ func Stricter(lanes []LaneDef, from, to string) bool {
 }
 
 // TaskStatuses are the task kind's statuses, bonsai.task/1's enum (their one home), todo first.
-func TaskStatuses() []string { return enumOf("task") }
+func TaskStatuses() []string { return enumOf("task", "status") }
 
 // TaskOpen reports a task status something may move out of: one of the kind's statuses, not done or cut.
 func TaskOpen(status string) bool {

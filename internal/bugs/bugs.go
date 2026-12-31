@@ -298,11 +298,26 @@ type Written struct {
 	Logged bool // its log record was written
 }
 
-// Fields are a bug's text fields as a command gives them: nil leaves one as it is (edit) or null (add); a pointer to
+// Fields are the fields a command gives a bug: nil leaves one as it is (edit) or null (add); a pointer to
 // "" sets a nullable one to null.
 type Fields struct {
 	Title, Area, Where, FoundBy, Task, Why *string
+	Priority, Severity                     *string
 	Body                                   *string
+}
+
+func (f Fields) refuseUnknownLevels() *Error {
+	for _, l := range []struct {
+		field string
+		v     *string
+	}{{"priority", f.Priority}, {"severity", f.Severity}} {
+		words := workspace.BugLevels(l.field)
+		if v := opt(l.v); v != nil && !contains(words, *v) {
+			return refuse("bad-value", 2, "give --"+l.field+" one of "+strings.Join(words, ", ")+" (or \"\" for not judged)",
+				"--%s %s is not a bug's %s", l.field, strconv.QuoteToASCII(*v), l.field)
+		}
+	}
+	return nil
 }
 
 // AddInput is what add files. Was, Number, Status, Commit, Created and Closed are the carry-over's (a bug moved from
@@ -325,6 +340,9 @@ var dayPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`)
 func Add(p Place, in AddInput) (*Written, *Error) {
 	if in.Title == nil || strings.TrimSpace(*in.Title) == "" {
 		return nil, refuse("missing-value", 2, "give the bug a title: --title <what goes wrong, on one line>", "add needs --title")
+	}
+	if e := in.refuseUnknownLevels(); e != nil {
+		return nil, e
 	}
 	carried := in.Was != ""
 	if !carried && (in.Number != 0 || in.Status != "" || in.Commit != "" || in.Created != "" || in.Closed != "") {
@@ -398,6 +416,7 @@ func Add(p Place, in AddInput) (*Written, *Error) {
 	today := p.now().UTC().Format("2006-01-02")
 	b := &format.Bug{ID: ID(n), Title: oneLine(*in.Title), Status: status, Created: today, Labels: schema.Object{}}
 	b.Area, b.Where, b.FoundBy, b.Task, b.Why = opt(in.Area), opt(in.Where), opt(in.FoundBy), opt(in.Task), opt(in.Why)
+	b.Priority, b.Severity = opt(in.Priority), opt(in.Severity)
 	if e := taskValue(b.Task); e != nil {
 		return nil, e
 	}
@@ -531,6 +550,9 @@ func Edit(p Place, key string, in Fields) (*Written, *Error) {
 	if in.Title != nil && strings.TrimSpace(*in.Title) == "" {
 		return nil, refuse("bad-value", 2, "give --title the new title, on one line", "a bug's title cannot be empty")
 	}
+	if e := in.refuseUnknownLevels(); e != nil {
+		return nil, e
+	}
 	release, e := lock(p)
 	if e != nil {
 		return nil, e
@@ -565,6 +587,8 @@ func Edit(p Place, key string, in Fields) (*Written, *Error) {
 	set("found_by", &b.FoundBy, in.FoundBy)
 	set("task", &b.Task, in.Task)
 	set("why", &b.Why, in.Why)
+	set("priority", &b.Priority, in.Priority)
+	set("severity", &b.Severity, in.Severity)
 	if e := taskValue(b.Task); e != nil {
 		return nil, e
 	}
@@ -574,7 +598,7 @@ func Edit(p Place, key string, in Fields) (*Written, *Error) {
 		changed = append(changed, "body")
 	}
 	if len(changed) == 0 {
-		return nil, refuse("bad-flag", 2, "give edit the fields to change: --title, --area, --where, --found-by, --task, --why, --body",
+		return nil, refuse("bad-flag", 2, "give edit the fields to change: --title, --area, --where, --found-by, --task, --why, --priority, --severity, --body",
 			"edit changes nothing: every value given is the bug's already")
 	}
 	w, e := write(p, en.Path, &b, body, false)

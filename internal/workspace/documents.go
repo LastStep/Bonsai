@@ -204,7 +204,7 @@ func DocKinds(w *format.Workspace, lock *Lock) ([]DocKind, error) {
 			k.Format = format.MustLookup(b.Format).ID()
 		}
 		if b.Statuses {
-			k.Statuses = enumOf(b.Format)
+			k.Statuses = enumOf(b.Format, "status")
 		}
 		k.Agent, k.Stamp, k.TaskField = b.Agent, b.Stamp, b.TaskField
 		out = append(out, k)
@@ -247,22 +247,29 @@ func DocKinds(w *format.Workspace, lock *Lock) ([]DocKind, error) {
 	return out, nil
 }
 
-var statuses sync.Map // a format's short name -> its status enum, []string
+// BugLevels is the closed list a bug's priority or severity takes, from bonsai.bug/1's schema, its one home. A bug that
+// holds neither is not judged: null, which is no level and is not listed.
+func BugLevels(field string) []string { return enumOf("bug", field) }
 
-// enumOf is a kind's closed list of statuses, from its format's schema (its one home: bonsai.task/1's, bonsai.bug/1's),
-// read once a process.
-func enumOf(short string) []string {
-	if v, ok := statuses.Load(short); ok {
+var enums sync.Map // a format's short name and field -> the field's enum, []string
+
+// enumOf is the closed list of a format's text field, from its schema (the list's one home), null left out, read once
+// a process.
+func enumOf(short, field string) []string {
+	key := short + "." + field
+	if v, ok := enums.Load(key); ok {
 		return append([]string{}, v.([]string)...)
 	}
 	var out []string
 	props, _ := format.MustLookup(short).Schema().Get("properties")
-	st, _ := props.(schema.Object).Get("status")
+	st, _ := props.(schema.Object).Get(field)
 	enum, _ := st.(schema.Object).Get("enum")
 	for _, v := range enum.([]any) {
-		out = append(out, v.(string))
+		if word, ok := v.(string); ok {
+			out = append(out, word)
+		}
 	}
-	statuses.Store(short, out)
+	enums.Store(key, out)
 	return append([]string{}, out...)
 }
 

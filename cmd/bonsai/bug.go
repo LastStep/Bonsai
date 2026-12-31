@@ -57,15 +57,25 @@ var bugBy = Flag{Name: "--by", Value: "ADDRESS", Help: "who writes: your address
 
 var bugJSON = Flag{Name: "--json", Help: "print the bonsai.buglist/1 document (for programs) instead of plain text"}
 
-// bugTextFlags are the text flags add and edit take.
+// bugTextFlags are the flags both add and edit take.
 var bugTextFlags = []Flag{
 	{Name: "--area", Value: "TEXT", Help: "the part of the project it is in, a few words (\"\" for none)"},
 	{Name: "--where", Value: "TEXT", Help: "where it goes wrong: a file and line, a command, a screen (\"\" for none)"},
 	{Name: "--found-by", Value: "TEXT", Help: "who or what found it: a role and task, a message id, person, a CI run (\"\" for none)"},
 	{Name: "--task", Value: "ID", Help: "the task it is fixed under (\"\" for none)"},
 	{Name: "--why", Value: "TEXT", Help: "why, one sentence (\"\" for none)"},
+	{Name: "--priority", Value: "LEVEL", Help: "when to fix it: " + strings.Join(workspace.BugLevels("priority"), ", ") + " (\"\" for not judged)"},
+	{Name: "--severity", Value: "LEVEL", Help: "how bad it is when it happens: " + strings.Join(workspace.BugLevels("severity"), ", ") + "\n(\"\" for not judged)"},
 	{Name: "--body", Value: "TEXT", Help: "its body, markdown: how to repeat it, what was seen; - reads it from standard input"},
 	{Name: "--body-file", Value: "PATH", Help: "or its body from a file"},
+}
+
+// A filter's word only: in a bug file not judged is null, and add and edit refuse this word.
+const bugNotJudged = "none"
+
+func bugLevelFilter(field string) Flag {
+	return Flag{Name: "--" + field, Value: "LEVEL", Many: true, Help: "keep only the bugs at this " + field + ": " +
+		strings.Join(workspace.BugLevels(field), ", ") + ",\nor " + bugNotJudged + " for those not judged (again for more)"}
 }
 
 const bugWriteNotes = `Every write lands in the main checkout's bug folder, wherever the command runs (a worktree's copy is never
@@ -162,27 +172,28 @@ var bugReopenWord = &Word{
 
 var bugEditWord = &Word{
 	Name:     "bug edit",
-	Title:    "change a bug's text: its title, area, where, found_by, task, why or body, never its status",
-	Summary:  "change a bug's text fields or body",
+	Title:    "change a bug's text (title, area, where, found_by, task, why, body), priority or severity, never its status",
+	Summary:  "change a bug's text fields, priority, severity or body",
 	Args:     "<id> [flags]",
 	About:    "It changes the fields given (\"\" sets one to none) and leaves the rest as they are; a move is fix,\nwontfix, watch or reopen.\n",
 	Flags:    append(append([]Flag{{Name: "--title", Value: "TEXT", Help: "the new title, on one line"}}, bugTextFlags...), bugJSON),
 	Notes:    bugWriteNotes,
 	Exits:    bugExits,
-	Examples: []string{`bonsai bug edit BUG-012 --where "src/settings/store.ts:91 (pointed)"`},
+	Examples: []string{`bonsai bug edit BUG-012 --where "src/settings/store.ts:91 (pointed)"`, "bonsai bug edit BUG-012 --priority high --severity medium"},
 	Refused:  bugRefused,
 	Run:      runBugEdit,
 }
 
 var bugListWord = &Word{
-	Name:     "bug list",
-	Title:    "list the bugs: one line each, oldest id first",
-	Summary:  "list the project's bugs (--status to keep some)",
-	Args:     "[flags]",
-	About:    "It reads the main checkout's bug folder and prints each bug's id, status and title; a file that does not read is named.\n",
-	Flags:    []Flag{{Name: "--status", Value: "STATUS", Many: true, Help: "keep only the bugs at this status (again for more)"}, bugJSON},
+	Name:    "bug list",
+	Title:   "list the bugs: one line each, oldest id first",
+	Summary: "list the project's bugs (--status, --priority and --severity keep some)",
+	Args:    "[flags]",
+	About:   "It reads the main checkout's bug folder and prints each bug's id, status, priority, severity and title, - where\nit is not judged; a file that does not read is named. Filters of different flags all hold.\n",
+	Flags: []Flag{{Name: "--status", Value: "STATUS", Many: true, Help: "keep only the bugs at this status (again for more)"},
+		bugLevelFilter("priority"), bugLevelFilter("severity"), bugJSON},
 	Exits:    bugExits,
-	Examples: []string{"bonsai bug list --status open", "bonsai bug list --json"},
+	Examples: []string{"bonsai bug list --status open", "bonsai bug list --status open --priority urgent --priority high", "bonsai bug list --priority none", "bonsai bug list --json"},
 	Refused:  bugRefused,
 	Run:      runBugList,
 }
@@ -323,10 +334,11 @@ func (c *call) bugFlag(name string) *string {
 	return &v
 }
 
-// bugFields reads add's and edit's text flags.
+// bugFields reads the flags add and edit share.
 func (c *call) bugFields() (bugs.Fields, *engine.Error) {
 	f := bugs.Fields{Title: c.bugFlag("--title"), Area: c.bugFlag("--area"), Where: c.bugFlag("--where"),
-		FoundBy: c.bugFlag("--found-by"), Task: c.bugFlag("--task"), Why: c.bugFlag("--why")}
+		FoundBy: c.bugFlag("--found-by"), Task: c.bugFlag("--task"), Why: c.bugFlag("--why"),
+		Priority: c.bugFlag("--priority"), Severity: c.bugFlag("--severity")}
 	if c.has("--body") && c.has("--body-file") {
 		e := c.flagError("%s takes --body or --body-file, not both", c.word.Name)
 		e.Next = "give the body once: --body <text>, --body - (standard input) or --body-file <path>"
@@ -459,6 +471,15 @@ func runBugList(c *call) int {
 				Next: "give --status one of " + strings.Join(k.Statuses, ", ")})
 		}
 	}
+	for _, field := range []string{"priority", "severity"} {
+		words := append(workspace.BugLevels(field), bugNotJudged)
+		for _, v := range c.all("--" + field) {
+			if !slices.Contains(words, v) {
+				return c.refuse(&engine.Error{Code: "bad-value", Exit: exitInput, What: "--" + field + " " + engine.ASCII(v) + " is not a bug's " + field,
+					Next: "give --" + field + " one of " + strings.Join(words, ", ") + " (" + bugNotJudged + " is not judged)"})
+			}
+		}
+	}
 	s, e := bugPlace()
 	if e != nil {
 		return c.fail(e)
@@ -470,7 +491,8 @@ func runBugList(c *call) int {
 	}
 	var kept []bugs.Entry
 	for _, en := range all {
-		if len(keep) == 0 || slices.Contains(keep, en.Bug.Status) {
+		if bugKept(keep, en.Bug.Status) && bugKept(c.all("--priority"), bugLevel(en.Bug.Priority, bugNotJudged)) &&
+			bugKept(c.all("--severity"), bugLevel(en.Bug.Severity, bugNotJudged)) {
 			kept = append(kept, en)
 		}
 	}
@@ -479,12 +501,22 @@ func runBugList(c *call) int {
 		b.WriteString("no bugs in " + s.place.Folder + "\n")
 	}
 	for _, en := range kept {
-		fmt.Fprintf(&b, "%s  %-7s  %s\n", en.Bug.ID, en.Bug.Status, engine.ASCII(en.Bug.Title))
+		fmt.Fprintf(&b, "%s  %-7s  priority %-6s  severity %-8s  %s\n", en.Bug.ID, en.Bug.Status,
+			bugLevel(en.Bug.Priority, "-"), bugLevel(en.Bug.Severity, "-"), engine.ASCII(en.Bug.Title))
 	}
 	for _, m := range bad {
 		fmt.Fprintf(&b, "%s does not read: %s (bonsai check names it)\n", engine.ASCII(m.Path), engine.ASCII(m.Reason))
 	}
 	return c.bugOut(s, kept, bad, false, b.String())
+}
+
+func bugKept(filter []string, v string) bool { return len(filter) == 0 || slices.Contains(filter, v) }
+
+func bugLevel(v *string, notJudged string) string {
+	if v == nil {
+		return notJudged
+	}
+	return *v
 }
 
 func runBugShow(c *call) int {

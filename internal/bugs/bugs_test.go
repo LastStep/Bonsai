@@ -495,3 +495,56 @@ func TestMovesWriteWhatTheTableSays(t *testing.T) {
 		}
 	}
 }
+
+// Each level is set by add and by edit, "" clears it, no move touches it, and a word of neither list, or of the other
+// field's, is refused with nothing written.
+func TestLevels(t *testing.T) {
+	p := place(t)
+	file := filepath.Join(p.Main, "work", "bugs", "BUG-001.md")
+	w := add(t, p, "One")
+	if w.Entry.Bug.Priority != nil || w.Entry.Bug.Severity != nil {
+		t.Fatalf("a bug filed with neither: %+v", w.Entry.Bug)
+	}
+	for _, v := range []string{"urgent", "high", "medium", "low"} {
+		w, e := Edit(p, "BUG-001", Fields{Priority: s(v)})
+		if e != nil || show(w.Entry.Bug.Priority) != v || w.Entry.Bug.Severity != nil || w.Reason != "edited priority" {
+			t.Errorf("--priority %s: %v %+v", v, e, w)
+		}
+	}
+	for _, v := range []string{"critical", "high", "medium", "low"} {
+		w, e := Edit(p, "BUG-001", Fields{Severity: s(v)})
+		if e != nil || show(w.Entry.Bug.Severity) != v || show(w.Entry.Bug.Priority) != "low" || w.Reason != "edited severity" {
+			t.Errorf("--severity %s: %v %+v", v, e, w)
+		}
+	}
+	for _, m := range []struct{ sub, to string }{{"watch", "watched"}, {"reopen", "open"}, {"wontfix", "wontfix"}} {
+		w, e := Move(p, m.sub, "BUG-001", m.to, MoveInput{By: "person", Why: s("a reason")})
+		if e != nil || show(w.Entry.Bug.Priority) != "low" || show(w.Entry.Bug.Severity) != "low" {
+			t.Errorf("%s changed a level: %v %+v", m.sub, e, w)
+		}
+	}
+	before, _ := os.ReadFile(file)
+	for _, bad := range []Fields{{Priority: s("critical")}, {Priority: s("later")}, {Priority: s("High")}, {Priority: s("none")},
+		{Severity: s("urgent")}, {Severity: s("major")}} {
+		_, e := Edit(p, "BUG-001", bad)
+		if e == nil || e.Code != "bad-value" || e.Exit != 2 || !strings.Contains(e.Next, "high, medium, low") {
+			t.Errorf("edit took %+v: %v", bad, e)
+		}
+		bad.Title = s("Two")
+		if _, e := Add(p, AddInput{Fields: bad, By: "person"}); e == nil || e.Code != "bad-value" || e.Exit != 2 {
+			t.Errorf("add took %+v: %v", bad, e)
+		}
+	}
+	after, _ := os.ReadFile(file)
+	if files, _ := filepath.Glob(filepath.Join(p.Main, "work", "bugs", "*")); len(files) != 1 || string(after) != string(before) {
+		t.Errorf("a refusal wrote: %v\n%s", files, after)
+	}
+	w, e := Edit(p, "BUG-001", Fields{Priority: s(""), Severity: s("")})
+	if e != nil || w.Entry.Bug.Priority != nil || w.Entry.Bug.Severity != nil || w.Reason != "edited priority, severity" {
+		t.Errorf("clearing both: %v %+v", e, w)
+	}
+	w, e = Add(p, AddInput{Fields: Fields{Title: s("Two"), Priority: s("urgent"), Severity: s("critical")}, By: "person"})
+	if e != nil || show(w.Entry.Bug.Priority) != "urgent" || show(w.Entry.Bug.Severity) != "critical" {
+		t.Errorf("add with both: %v %+v", e, w)
+	}
+}

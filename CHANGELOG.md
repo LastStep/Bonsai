@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> A bug says when to fix it and how bad it is. Formats set 17 adds two optional fields to `bonsai.bug/1` and two
+> columns to the bugs page; every bug file written before reads as it is. base 1.6.0 has the text that explains the
+> words, and needs this release.
+
+### What a person can now do
+- **Give a bug a priority and a severity.** Priority is when to fix it: `urgent` (now, before other work), `high` (next,
+  once nothing urgent is left), `medium` (in its turn, after the high ones), `low` (when there is time). Severity is how
+  bad it is when it happens: `critical` (data, a secret or a guard is lost or open), `high` (something the person or an
+  agent uses does not work), `medium` (it works, with an annoyance), `low` (looks or wording). `bonsai bug add` and
+  `bonsai bug edit` take `--priority` and `--severity`, `""` clears one, and any other word is refused.
+- **Leave them out.** A bug with neither is valid and reads as not judged (`null` in the file and in `--json`), never as
+  a default level.
+- **See and filter by them.** `bonsai bug list` shows both and keeps some with `--priority` and `--severity`, where `none`
+  finds the bugs not judged yet; the bugs page has a column for each.
+
+### What changes when you install it, in every linked project
+- **Move every machine and the project's CI to this release before you rebuild the bugs page** (`bonsai check --write`).
+  Bonsai 1.3.0 reads bug files with the new lines, but `bonsai check` in it reports an error on a page with the new
+  columns, and following that error's advice rebuilds the page without them. The bug files lose nothing.
+- **A page 1.3.0 wrote is out of date, not broken:** `bonsai check` warns (`tables`) until the page is rebuilt.
+- **No bug file needs a change.** The first `bonsai bug` write to an old one adds the two lines as `null`.
+- Tasks keep `bonsai.priority` with its own words: `now`, `next`, `later`, `parked`.
+
 ## [1.3.0] - 2026-12-28
 
 > Several tasks run at once, each agent held to its own. Formats set 16 adds the active-task cases of an agent's own

@@ -86,7 +86,8 @@ func TestBugCommands(t *testing.T) {
 
 	// list and show.
 	code, out, _ = c.run("", "bug", "list")
-	if code != 0 || out != "BUG-001  open     The page forgets the dark mode switch\nBUG-002  open     Second\n" {
+	if code != 0 || out != "BUG-001  open     priority -       severity -         The page forgets the dark mode switch\n"+
+		"BUG-002  open     priority -       severity -         Second\n" {
 		t.Errorf("list: %d %q", code, out)
 	}
 	doc = c.bugDoc(0, "bug", "list", "--status", "fixed")
@@ -155,6 +156,93 @@ func TestBugCommands(t *testing.T) {
 	}
 }
 
+// Priority and severity through the command line: set, changed and cleared, always present in --json, and each filter
+// of list alone and together.
+func TestBugLevels(t *testing.T) {
+	c := newCLI(t)
+	t.Setenv(asks.SessionEnv, "")
+	t.Setenv("BONSAI_ROLE", "")
+	bugClockAt(t)
+	c.link()
+	c.commit("link")
+	level := func(doc schema.Object, i int, field string) any {
+		t.Helper()
+		v, there := bugOf(t, doc, i).Get(field)
+		if !there {
+			t.Errorf("no %s in %s", field, schema.Show(doc))
+		}
+		return v
+	}
+	doc := c.bugDoc(0, "bug", "add", "--title", "One", "--priority", "high", "--severity", "low")
+	if level(doc, 0, "priority") != "high" || level(doc, 0, "severity") != "low" {
+		t.Errorf("add: %s", schema.Show(doc))
+	}
+	if raw := c.read("work/bugs/BUG-001.md"); !strings.Contains(raw, "\nlabels: {}\npriority: high\nseverity: low\n---\n") {
+		t.Errorf("the file:\n%s", raw)
+	}
+	doc = c.bugDoc(0, "bug", "add", "--title", "Two")
+	if level(doc, 0, "priority") != nil || level(doc, 0, "severity") != nil {
+		t.Errorf("a bug with neither: %s", schema.Show(doc))
+	}
+	c.bugDoc(0, "bug", "add", "--title", "Three", "--priority", "urgent")
+	c.bugDoc(0, "bug", "edit", "BUG-003", "--severity", "critical")
+	c.bugDoc(0, "bug", "add", "--title", "Four", "--severity", "low")
+	c.bugDoc(0, "bug", "wontfix", "BUG-004", "--why", "by design")
+
+	// A file written before set 17, with neither line.
+	c.write("work/bugs/BUG-005.md", strings.Replace(strings.Replace(c.read("work/bugs/BUG-002.md"), "priority: null\nseverity: null\n", "", 1), "BUG-002", "BUG-005", 1))
+	doc = c.bugDoc(0, "bug", "show", "BUG-005")
+	if level(doc, 0, "priority") != nil || level(doc, 0, "severity") != nil {
+		t.Errorf("an old file: %s", schema.Show(doc))
+	}
+
+	_, out, _ := c.run("", "bug", "list")
+	want := "BUG-001  open     priority high    severity low       One\n" +
+		"BUG-002  open     priority -       severity -         Two\n" +
+		"BUG-003  open     priority urgent  severity critical  Three\n" +
+		"BUG-004  wontfix  priority -       severity low       Four\n" +
+		"BUG-005  open     priority -       severity -         Two\n"
+	if out != want {
+		t.Errorf("list:\n%s\nwant\n%s", out, want)
+	}
+	for _, f := range []struct{ args, want string }{
+		{"--priority high", "BUG-001"},
+		{"--priority high --priority urgent", "BUG-001 BUG-003"},
+		{"--priority none", "BUG-002 BUG-004 BUG-005"},
+		{"--priority none --priority high", "BUG-001 BUG-002 BUG-004 BUG-005"},
+		{"--severity low", "BUG-001 BUG-004"},
+		{"--severity none", "BUG-002 BUG-005"},
+		{"--priority none --severity low", "BUG-004"},
+		{"--severity low --status open", "BUG-001"},
+		{"--priority medium", ""},
+	} {
+		args := append([]string{"bug", "list"}, strings.Fields(f.args)...)
+		doc := c.bugDoc(0, args...)
+		list, _ := doc.Get("bugs")
+		var got []string
+		for i := range list.([]any) {
+			got = append(got, bugOf(t, doc, i).String("id"))
+		}
+		if strings.Join(got, " ") != f.want {
+			t.Errorf("list %s --json: %v, want %s", f.args, got, f.want)
+		}
+		_, text, _ := c.run("", args...)
+		if n := strings.Count(text, "BUG-"); n != len(got) {
+			t.Errorf("list %s prints %d bugs, --json %d:\n%s", f.args, n, len(got), text)
+		}
+	}
+
+	doc = c.bugDoc(0, "bug", "edit", "BUG-001", "--priority", "", "--severity", "medium")
+	if level(doc, 0, "priority") != nil || level(doc, 0, "severity") != "medium" {
+		t.Errorf("clear one, change the other: %s", schema.Show(doc))
+	}
+	head := strings.TrimSpace(testpack.Git(t, c.root, "rev-parse", "HEAD"))
+	doc = c.bugDoc(0, "bug", "fix", "BUG-003", "--commit", head[:10])
+	if level(doc, 0, "priority") != "urgent" || level(doc, 0, "severity") != "critical" {
+		t.Errorf("fix changed a level: %s", schema.Show(doc))
+	}
+}
+
 // From a worktree, bonsai bug writes and reads the main checkout's folder, never the worktree's.
 func TestBugFromAWorktree(t *testing.T) {
 	c := newCLI(t)
@@ -209,6 +297,13 @@ func TestBugRefusals(t *testing.T) {
 		{[]string{"bug", "edit", "BUG-001", "--title", "One"}, 2, "bad-flag"},
 		{[]string{"bug", "show"}, 2, "bad-flag"},
 		{[]string{"bug", "list", "--status", "closed"}, 2, "bad-value"},
+		{[]string{"bug", "add", "--title", "x", "--priority", "later"}, 2, "bad-value"},
+		{[]string{"bug", "add", "--title", "x", "--severity", "major"}, 2, "bad-value"},
+		{[]string{"bug", "edit", "BUG-001", "--priority", "critical"}, 2, "bad-value"},
+		{[]string{"bug", "edit", "BUG-001", "--severity", "urgent"}, 2, "bad-value"},
+		{[]string{"bug", "list", "--priority", "critical"}, 2, "bad-value"},
+		{[]string{"bug", "list", "--severity", "urgent"}, 2, "bad-value"},
+		{[]string{"bug", "list", "--severity", ""}, 2, "bad-value"},
 		{[]string{"bug", "nothing"}, 2, "bad-value"},
 	} {
 		code, out, errOut := c.run("", append(r.args, "--json")...)
