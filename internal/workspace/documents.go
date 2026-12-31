@@ -247,14 +247,10 @@ func DocKinds(w *format.Workspace, lock *Lock) ([]DocKind, error) {
 	return out, nil
 }
 
-// BugLevels is the closed list a bug's priority or severity takes, from bonsai.bug/1's schema, its one home. A bug that
-// holds neither is not judged: null, which is no level and is not listed.
 func BugLevels(field string) []string { return enumOf("bug", field) }
 
 var enums sync.Map // a format's short name and field -> the field's enum, []string
 
-// enumOf is the closed list of a format's text field, from its schema (the list's one home), null left out, read once
-// a process.
 func enumOf(short, field string) []string {
 	key := short + "." + field
 	if v, ok := enums.Load(key); ok {
@@ -265,6 +261,7 @@ func enumOf(short, field string) []string {
 	st, _ := props.(schema.Object).Get(field)
 	enum, _ := st.(schema.Object).Get("enum")
 	for _, v := range enum.([]any) {
+		// A nullable field's enum holds null too: a field left empty, never a word to choose.
 		if word, ok := v.(string); ok {
 			out = append(out, word)
 		}

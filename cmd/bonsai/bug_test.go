@@ -156,8 +156,6 @@ func TestBugCommands(t *testing.T) {
 	}
 }
 
-// Priority and severity through the command line: set, changed and cleared, always present in --json, and each filter
-// of list alone and together.
 func TestBugLevels(t *testing.T) {
 	c := newCLI(t)
 	t.Setenv(asks.SessionEnv, "")

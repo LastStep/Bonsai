@@ -94,7 +94,6 @@ func TestBugsPageRoundTrip(t *testing.T) {
 	}
 }
 
-// The two levels read back in their own columns, and a page written before set 17 reads with both null.
 func TestBugsPageLevels(t *testing.T) {
 	s := func(v string) *string { return &v }
 	p := &Bugs{Bugs: []BugRow{

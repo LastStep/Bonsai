@@ -57,7 +57,6 @@ var bugBy = Flag{Name: "--by", Value: "ADDRESS", Help: "who writes: your address
 
 var bugJSON = Flag{Name: "--json", Help: "print the bonsai.buglist/1 document (for programs) instead of plain text"}
 
-// bugTextFlags are the flags both add and edit take.
 var bugTextFlags = []Flag{
 	{Name: "--area", Value: "TEXT", Help: "the part of the project it is in, a few words (\"\" for none)"},
 	{Name: "--where", Value: "TEXT", Help: "where it goes wrong: a file and line, a command, a screen (\"\" for none)"},
@@ -334,7 +333,6 @@ func (c *call) bugFlag(name string) *string {
 	return &v
 }
 
-// bugFields reads the flags add and edit share.
 func (c *call) bugFields() (bugs.Fields, *engine.Error) {
 	f := bugs.Fields{Title: c.bugFlag("--title"), Area: c.bugFlag("--area"), Where: c.bugFlag("--where"),
 		FoundBy: c.bugFlag("--found-by"), Task: c.bugFlag("--task"), Why: c.bugFlag("--why"),

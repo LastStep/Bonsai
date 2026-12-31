@@ -496,8 +496,6 @@ func TestMovesWriteWhatTheTableSays(t *testing.T) {
 	}
 }
 
-// Each level is set by add and by edit, "" clears it, no move touches it, and a word of neither list, or of the other
-// field's, is refused with nothing written.
 func TestLevels(t *testing.T) {
 	p := place(t)
 	file := filepath.Join(p.Main, "work", "bugs", "BUG-001.md")
@@ -531,7 +529,7 @@ func TestLevels(t *testing.T) {
 			t.Errorf("edit took %+v: %v", bad, e)
 		}
 		bad.Title = s("Two")
-		if _, e := Add(p, AddInput{Fields: bad, By: "person"}); e == nil || e.Code != "bad-value" || e.Exit != 2 {
+		if _, e := Add(p, AddInput{Fields: bad, By: "person"}); e == nil || e.Code != "bad-value" || e.Exit != 2 || !strings.Contains(e.Next, "high, medium, low") {
 			t.Errorf("add took %+v: %v", bad, e)
 		}
 	}
