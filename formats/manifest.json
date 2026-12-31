@@ -1,10 +1,10 @@
 {
   "about": "The formats set's manifest: the set version and the SHA-256 of every file's raw bytes in formats/, all but this file and the Go files, sorted by path. Every field is described in README.md.",
-  "set": 17,
+  "set": 18,
   "files": [
     {
       "path": "README.md",
-      "sha256": "8ff75de5280fef28fc79e987eefa8e270741e670b77a997ee5373d9020db6d18"
+      "sha256": "ad83d2b040aa4c9ea52e2cffebbd0c78455caa4340533d0756b438edab746184"
     },
     {
       "path": "active-task/agents.json",
@@ -440,7 +440,7 @@
     },
     {
       "path": "examples/status.json",
-      "sha256": "06a4fa993a2db3451285f59355e83cf10ed726a99790a506e317cbfa022411c8"
+      "sha256": "43733eeaf66618a6012cf5e9ea7564dbf5400e954cef2421b158a91cef787795"
     },
     {
       "path": "examples/stop.json",
@@ -596,7 +596,7 @@
     },
     {
       "path": "schemas/status.schema.json",
-      "sha256": "ff255183b3c71659fc3fb54eea0e6cca9e317aa8c95534d62d2a05123d770e4a"
+      "sha256": "d6725cf86d24c087c87d461c3cd7a004203821225d3d9384bd793786ccbd91d4"
     },
     {
       "path": "schemas/stop.schema.json",
@@ -604,15 +604,15 @@
     },
     {
       "path": "schemas/task.schema.json",
-      "sha256": "b2e6ce89505f5c1e96deb7ebae70a591ff3832a9b0ca3c5a7a1ca5c1fe0a8286"
+      "sha256": "e17f8237c61b91ba2e93f87b0d62eaa3b783821927ebdc01ef6fdd6579b9cebd"
     },
     {
       "path": "schemas/taskmove.schema.json",
-      "sha256": "d12c677244dae3e3581ba39cbc426171b7be47a7c42740fe07215eb7511aa0c7"
+      "sha256": "aa73dfbd7224bbb32848cb9af18187cbb7fadaca0207cac10ab6a0ed6a899bdb"
     },
     {
       "path": "schemas/tasks.schema.json",
-      "sha256": "69bb8112bb9ba3ea9f67775f3c81d6771bb646667280ee2bc5d2e19800aa536d"
+      "sha256": "7fc3dc36dd16e046ba142005dabc948132e44b553669b05056757cfe0761a2e1"
     },
     {
       "path": "schemas/workspace.schema.json",

@@ -201,13 +201,17 @@ func TestClaudeCodeVersion(t *testing.T) {
 
 func TestApprovedFirst(t *testing.T) {
 	for seq, want := range map[string]bool{
-		"todo approved running":              true,
-		"todo running":                       false,
-		"running":                            false,
-		"approved running done":              true,
-		"todo approved running plan running": false,
-		"plan approved blocked running":      true,
-		"plan running approved running":      false,
+		"todo approved running":                                   true,
+		"todo running":                                            false,
+		"running":                                                 false,
+		"approved running done":                                   true,
+		"todo approved running plan running":                      false,
+		"plan approved blocked running":                           true,
+		"plan running approved running":                           false,
+		"approved cut running":                                    false,
+		"approved running cut verify":                             false,
+		"approved cut todo running":                               false,
+		"approved cut plan approved running":                      true,
 		"todo approved running plan approved running verify done": true,
 	} {
 		if got, _ := approvedFirst(strings.Fields(seq)); got != want {

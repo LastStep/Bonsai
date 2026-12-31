@@ -165,6 +165,8 @@ func TestTaskMovedOutBoundedAtTheLink(t *testing.T) {
 	c.taskWith("T-0901", "done", map[string]string{"started": "2026-12-01", "finished": "2026-12-02"})
 	c.taskWith("T-0902", "done", map[string]string{"started": "2026-12-01", "finished": "2026-12-02"})
 	c.taskWith("T-0903", "cut", map[string]string{"finished": "2026-12-02"})
+	c.taskWith("T-0904", "cut", map[string]string{"finished": "2026-12-02"})
+	c.taskWith("T-0905", "cut", map[string]string{"finished": "2026-12-02"})
 	c.commit("tasks before Bonsai")
 	c.taskWith("T-0901", "plan", nil)
 	c.commit("back to plan, before the link")
@@ -173,14 +175,17 @@ func TestTaskMovedOutBoundedAtTheLink(t *testing.T) {
 	if f, _ := c.checkWords(); len(with(f, "task-moved-out")) != 0 {
 		t.Fatalf("a move before the link counted: %v", f)
 	}
-	// After the link: T-0902 done to running, committed; T-0903 cut to todo in the working tree.
+	// After the link: T-0902 done to running, committed; T-0903 cut to running in the working tree.
+	// T-0904 and T-0905, cut to todo and to plan, are a person's moves: neither counts, in a commit or in the working tree.
 	c.taskWith("T-0902", "running", map[string]string{"started": "2026-12-01", "finished": "null"})
-	c.commit("out of done, after the link")
-	c.taskWith("T-0903", "todo", map[string]string{"finished": "null"})
+	c.taskWith("T-0905", "plan", map[string]string{"finished": "null"})
+	c.commit("out of done, and one back from cut, after the link")
+	c.taskWith("T-0903", "running", map[string]string{"started": "2026-12-01", "finished": "null"})
+	c.taskWith("T-0904", "todo", map[string]string{"finished": "null"})
 	f, _ := c.checkWords()
 	got := with(f, "task-moved-out")
 	if len(got) != 2 || !strings.Contains(got[0], "T-0902") || !strings.Contains(got[0], "done to running in commit") ||
-		!strings.Contains(got[1], "T-0903") || !strings.Contains(got[1], "cut to todo in the working tree") {
+		!strings.Contains(got[1], "T-0903") || !strings.Contains(got[1], "cut to running in the working tree") {
 		t.Fatalf("task-moved-out: %v", got)
 	}
 	// Moved back to done: the mistake is undone, so nothing is found.

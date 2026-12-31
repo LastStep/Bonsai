@@ -7,7 +7,7 @@ import (
 
 // The task kind's stamp, as status --json prints it under kinds, says what the move table writes (the stage 2
 // verifier's note (a), T-6043): every move into a status the stamp names writes that field among its effects, and no
-// move writes a stamp field the kind's stamp does not name for its status.
+// move writes a stamp field the kind's stamp does not name for its status, but for one: leaving cut empties finished.
 func TestTaskStampIsTheMovesStamp(t *testing.T) {
 	k, ok := BonsaiDocKind("task")
 	if !ok {
@@ -21,6 +21,9 @@ func TestTaskStampIsTheMovesStamp(t *testing.T) {
 		for _, from := range TaskStatuses() {
 			for _, m := range TaskMovesFrom(lanes, lane, from) {
 				want := k.Stamp.String(m.To)
+				if from == "cut" {
+					want = "finished"
+				}
 				for _, f := range []string{"started", "finished"} {
 					has := slices.Contains(m.Effects, f)
 					if has != (want == f) {

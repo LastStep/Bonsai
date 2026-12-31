@@ -74,13 +74,13 @@ func (m Move) Object() schema.Object {
 		{Key: "needs", Value: texts(m.Needs)}, {Key: "effects", Value: texts(m.Effects)}}
 }
 
-// taskMove is one row of taskMoves: the status moved to, whose (ByPerson, ByAgent, or byClose), whether
-// approve_first gates it, whether it needs why.
 type taskMove struct {
-	to    string
-	by    string
-	gated bool
-	why   bool
+	from   string // "" is every open status
+	to     string
+	by     string // byClose too
+	gated  bool   // needs approved-first in an approve_first lane
+	why    bool
+	clears string // a stamp it empties
 }
 
 // moveRule is what a move needs and the fields it writes besides its status (bugMoveRules).
@@ -130,21 +130,17 @@ func Stricter(lanes []LaneDef, from, to string) bool {
 // TaskStatuses are the task kind's statuses, bonsai.task/1's enum (their one home), todo first.
 func TaskStatuses() []string { return enumOf("task", "status") }
 
-// TaskOpen reports a task status something may move out of: one of the kind's statuses, not done or cut.
 func TaskOpen(status string) bool {
 	return contains(TaskStatuses(), status) && !contains(TaskClosed, status)
 }
 
-// TaskMove gives the rule for a task in lane moving from one status to another (contract §10.2): whose it is, what
-// it needs and what it writes. false when the move is not allowed (the transition refusal): out of done or cut, to
-// the same status, or from or to a status the kind does not have.
 func TaskMove(lanes []LaneDef, lane, from, to string) (Move, bool) {
-	if !TaskOpen(from) || from == to || !contains(TaskStatuses(), to) {
+	if from == to || !contains(TaskStatuses(), to) {
 		return Move{}, false
 	}
 	rule := LaneRuleOf(lanes, lane)
 	for _, tm := range taskMoves {
-		if tm.to != to {
+		if leaves := from == tm.from || tm.from == "" && TaskOpen(from); tm.to != to || !leaves {
 			continue
 		}
 		m := Move{Kind: "task", Field: FieldStatus, Lane: lane, From: from, To: to, By: tm.by, Needs: []string{},
@@ -161,6 +157,9 @@ func TaskMove(lanes []LaneDef, lane, from, to string) (Move, bool) {
 		if f := taskStamp.String(to); f != "" {
 			m.Effects = append(m.Effects, f) // started (only when empty) into running or verify; finished into done or cut
 		}
+		if tm.clears != "" {
+			m.Effects = append(m.Effects, tm.clears)
+		}
 		if to == "blocked" || from == "blocked" {
 			m.Effects = append(m.Effects, "blocked_by") // filled from why, or emptied on leaving blocked
 		}
@@ -169,8 +168,6 @@ func TaskMove(lanes []LaneDef, lane, from, to string) (Move, bool) {
 	return Move{}, false
 }
 
-// TaskMovesFrom lists the moves a task in lane may make from a status, in the kind's status order: none from done or
-// cut.
 func TaskMovesFrom(lanes []LaneDef, lane, from string) []Move {
 	var out []Move
 	for _, to := range TaskStatuses() {
@@ -181,9 +178,7 @@ func TaskMovesFrom(lanes []LaneDef, lane, from string) []Move {
 	return out
 }
 
-// LaneChange gives the rule for a task at status changing its lane from one to another (NoLane for none): an agent's
-// to a stricter lane, else a person's (Stricter); it writes the lane line alone. false when the lane does not change
-// or the task is done or cut (nothing moves on a closed task).
+// LaneChange leaves a cut task's lane alone too: a person brings the task back first.
 func LaneChange(lanes []LaneDef, status, from, to string) (Move, bool) {
 	if from == to || !TaskOpen(status) {
 		return Move{}, false

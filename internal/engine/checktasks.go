@@ -18,8 +18,9 @@ package engine
 //
 // From git history (bonsai check's default; status leaves it out, as approve-first), one git log over the task folder
 // and the lock, oldest first (taskHistory):
-//   - task-moved-out: a task that reads an open status now and moved out of done or cut in a commit after the first
-//     commit that added .bonsai/lock.json (the link), or in the working tree: moves before the link never count;
+//   - task-moved-out: a task that reads an open status now and moved out of done, or out of cut but to todo or plan,
+//     in a commit after the first commit that added .bonsai/lock.json (the link), or in the working tree: moves
+//     before the link never count;
 //   - task-stamp-missing: a format-1 task at running or verify with no started, or at done or cut with no finished (a
 //     format-0 file's dates may be named otherwise, and it changes only once it has a format: line), judged only
 //     if its status line changed in a commit after the first commit whose .bonsai/lock.json reads written_by 1.2.0 or
@@ -450,8 +451,15 @@ func taskIDs(docs []taskDoc) string {
 	return strings.Join(out, ", ")
 }
 
-// checkMovedOut finds a task that reads an open status and moved out of done or cut after the link, in a commit or in
-// the working tree: task-moved-out.
+func movedOut(from, to string) bool {
+	if from == to || !contains(workspace.TaskClosed, from) {
+		return false
+	}
+	// No lane decides which moves leave done or cut, only whose they are.
+	_, ok := workspace.TaskMove(nil, workspace.NoLane, from, to)
+	return !ok
+}
+
 func (r *CheckResult) checkMovedOut(d taskDoc, h *taskHistory) {
 	if h.link < 0 {
 		return // the lock was never committed: every move came before the link
@@ -460,20 +468,21 @@ func (r *CheckResult) checkMovedOut(d taskDoc, h *taskHistory) {
 	var moves []string
 	prev := ""
 	for _, e := range seq {
-		if contains(workspace.TaskClosed, prev) && e.status != prev && e.at > h.link {
+		if movedOut(prev, e.status) && e.at > h.link {
 			moves = append(moves, prev+" to "+e.status+" in commit "+short8(e.sha))
 		}
 		prev = e.status
 	}
-	if contains(workspace.TaskClosed, prev) && d.t.Status != prev {
+	if movedOut(prev, d.t.Status) {
 		moves = append(moves, prev+" to "+d.t.Status+" in the working tree")
 	}
 	if len(moves) == 0 {
 		return
 	}
 	r.add("task-moved-out", d.path, "", taskNamed(d)+" reads "+d.t.Status+", and moved out of done or cut after the project was linked ("+
-		strings.Join(moves, "; ")+"): nothing moves out of done or cut (contract section 10.2)",
-		"a person moves it back to where it was (done or cut), a commit of its own, and the work left goes in a new task")
+		strings.Join(moves, "; ")+"): nothing moves out of done, and a cut task moves only to todo or plan (contract section 10.2)",
+		"a person moves it back to where it was (done or cut), a commit of its own, and the work left goes in a new task "+
+			"(brought back from cut, this one would be found again)")
 }
 
 // lockVersion reads a Bonsai version as a lock's written_by holds it: X.Y.Z, a v before it allowed, with an optional

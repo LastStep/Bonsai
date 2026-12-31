@@ -564,7 +564,7 @@ lanes:
 
 **The rules base understands** (a closed list):
 - `approve_first: true`: a move to `running`, `verify` or `done` needs the task to have read `approved` since it last
-  read `todo` or `plan`.
+  read `todo`, `plan` or `cut` (`cut` from Bonsai 1.4.0, §10.2).
 - `close: person`: `done` is a person's move; `agent`: an agent may make it.
 - Everything else, including the director lane's "stop and write options", is the description agents read, as today
   (`studio/protocols/lanes.md`). The director lane has no gate before work, as `lanes.md` has it.
@@ -643,12 +643,12 @@ workspace holds is **declared**, by Bonsai for its core kinds and by packs for t
 | `stamp` | Fields set to the day's date when a document reaches a status (`{status: field}`) |
 | `task_field` | The field naming the task a document belongs to (a plan's `task:`). Of Bonsai's kinds, `run` and `bug` declare it, both `"task"` (the studio's ask of 14 Dec); a reader takes the link from here, never from its own table of formats |
 
-Bonsai declares `task` (its moves are the rules in §10.2; `stamp` `{"running": "started", "verify": "started",
-"done": "finished", "cut": "finished"}`, `started` only when empty: from Bonsai 1.2.0 a move into `verify` stamps it
-too, as the move table's effects say), `run`, `state` (the fixed file `.bonsai/STATE.md`), `answers` (the file for
-answers to asks that name no file; today `studio/answers.md`), `memory` (§7.4), the two generated tables `tasks`
-and `sessions` (fixed files, no statuses, §7.5), and, from formats set 14 (the director, 19 Nov: plan P-T-6023 and
-`OPT-0003`), the two bug kinds:
+Bonsai declares `task` (its moves are the rules in §10.2; `stamp` `{"running": "started", "verify": "started", "done":
+"finished", "cut": "finished"}`, `started` only when empty: from Bonsai 1.2.0 a move into `verify` stamps it too, as
+the move table's effects say; from Bonsai 1.4.0 a move out of `cut` empties `finished`, §10.2), `run`, `state` (the
+fixed file `.bonsai/STATE.md`), `answers` (the file for answers to asks that name no file; today `studio/answers.md`),
+`memory` (§7.4), the two generated tables `tasks` and `sessions` (fixed files, no statuses, §7.5), and, from formats
+set 14 (the director, 19 Nov: plan P-T-6023 and `OPT-0003`), the two bug kinds:
 - **`bug`** (`bonsai.bug/1`): one file per bug, `<id>.md` or `<id>-<slug>.md`, in the folder `bonsai.yaml` names under
   `documents.bug`; id `BUG-` and 3 to 6 digits in every project, never reused, an old register's id kept in `was`;
   statuses `open`, `fixed`, `wontfix`, `watched`, a new bug at `open`; every move an agent's (open to fixed, wontfix or
@@ -978,11 +978,27 @@ For tasks, with the lane rules of §6:
 - **A person's moves:** to `approved` (from any open status: from `todo` or `plan` it is the approval; from `running`,
   `verify` or `blocked` too, since an agent's move from `blocked` to `approved` would pass the approval it skipped,
   Bonsai 1.2.0); to `done` in a `close: person` lane (or a lane no pack defines, §6); to `cut`, from any open status;
-  a lane change to a looser lane, or to one as strict (§6). A person may also make any agent move.
+  a lane change to a looser lane, or to one as strict (§6); and, from Bonsai 1.4.0, bringing a cut task back: `cut` to
+  `todo` and `cut` to `plan`, in every lane and with none. A person may also make any agent move.
 - **Agents' moves:** every other move between the open statuses (`todo`, `plan`, `approved`, `running`, `verify`,
   `blocked`); to `done` in a `close: agent` lane; a lane change to a stricter lane. In an `approve_first` lane, a move
-  to `running`, `verify` or `done` needs the task to have read `approved` since it last read `todo` or `plan`.
-- **Never:** out of `done` or `cut` (`transition`).
+  to `running`, `verify` or `done` needs the task to have read `approved` since it last read `todo`, `plan` or `cut`.
+- **Never:** out of `done`, or out of `cut` to any status but `todo` and `plan` (`transition`).
+- **Changed 31 Dec (Bonsai 1.4.0, plan P-T-6066, formats set 18): a cut task can come back.** Until then nothing moved
+  out of `cut`. The two moves empty `finished` and change nothing else (`started` stays, the day work first began),
+  their `needs` is empty and their `effects` are `status` and `finished`. An approval from before the cut never counts.
+  They are a person's because the cut was: an agent could else restart work the person stopped. A Bonsai before 1.4.0
+  reports a task brought back as `task-moved-out`.
+- **Commit first** (the same change; BUG-167). Approval and `task-moved-out` are judged from git history, which holds
+  commits only, so `bonsai task move` refuses two moves (`commit-first`) until the main checkout's last commit (`HEAD`)
+  shows the one before them: a move **out of `cut`** unless the task's file reads `cut` there (no such file or no commit
+  is refused too); and a move **on from `todo` or `plan`** when the file reads there a status other than those two. So
+  the cut, and any step back to `todo` or `plan`, is a commit of its own, in every lane, since a lane made stricter later
+  is judged on the same history. Moves between `todo` and `plan`, and to `cut`, pass; so does a task whose file `HEAD`
+  does not hold (a new one) or holds in a form that does not read as a task. A lane change is not held.
+  `moves[].needs` does not name it: that list is closed inside a major.
+  **Its limits:** git is all Bonsai can judge by, so a commit of the step back that is amended or squashed away, or a
+  task file renamed by hand between the two moves, hides it.
 - Moving to `blocked` needs `--why`, which fills `blocked_by`; leaving `blocked` empties it (a `blocked_by` written as
   a list, which only a format 0 file can hold, is left as written).
 - A task with no lane has no lane rules (§6): an agent's close, no approval before running. A lane change is made
@@ -997,8 +1013,9 @@ For tasks, with the lane rules of §6:
 [--by ADDRESS] [--via chat --words TEXT] [--request ID] [--yes] [--expect FP] [--json]`, and `bonsai task lane <id>
 <lane|none>` with the same flags (`none` is no lane, a lane the packs in force do not define is `bad-value`). It reads
 the main checkout's task file and the lanes in force and judges the move by the table above: `transition` (a move the
-table does not hold, out of `done` or `cut` among them), `approve-first` (judged from git history as `bonsai check`
-does, the current file counting as the last status), `why-needed` (to `blocked` with no `--why`), `stale-status`
+table does not hold, out of `done` among them), `approve-first` (judged from git history as `bonsai check`
+does, the current file counting as the last status), `commit-first` (from Bonsai 1.4.0: the cut, or the step back to
+`todo` or `plan`, is not committed, above; exit 4), `why-needed` (to `blocked` with no `--why`), `stale-status`
 (`--from` not what the file reads), `person-only` (below, §10.6); then it previews: the move's row of `moves`, each
 change as field, before and after, and a fingerprint (SHA-256 over the format, the workspace, the subcommand, the id,
 the path, the move and the file's bytes before and after, read as LF; never who or how). With no `--yes` it writes
@@ -1026,7 +1043,8 @@ its `priority` and its `severity` (§7.3; no move touches those two), never its 
 **Effects** (a closed list): the status line, written without a comment; the dates the kind stamps; `blocked_by`; the
 lane line; for a grant, `bonsai.allows`. Nothing else in any file changes. `moves[].effects` names them per move, in
 that order: `status` (or `lane`), the stamp (`started` on a move into `running` or `verify`, set only when empty;
-`finished`), then `blocked_by`; a bug's `closed` (set or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
+`finished`, set on a move into `done` or `cut`, emptied on one out of `cut`), then `blocked_by`; a bug's `closed` (set
+or cleared), `fixed_by`, `fixed_in`, `why` and `task`.
 
 **What `bonsai check` finds on tasks** (Bonsai 1.2.0; every word, its kind and who fixes it: `bonsai check --schema
 bonsai.check`, and the reference page). On every task, format 0 too (whose next step gives it a format: line first,
@@ -1036,8 +1054,9 @@ warnings `task-depends-cut` (`depends_on` names a cut task), `tasks-running-many
 active for a session that names no task: each agent is held to its own brief's task, and a session with none gets no
 grant, §13) and `task-running-parked` (running with `bonsai.priority` parked, only where that label is in force). From
 git history, as `approve-first` (`status --json` leaves these out): `task-moved-out`, a task reading an open status
-that moved out of `done` or `cut` after the first commit that added `.bonsai/lock.json` (moves before the link never
-count; a move back clears it); `task-stamp-missing`, a format-1 task at `running` or `verify` with no `started`, or at `done` or
+that moved out of `done`, or out of `cut` to a status other than `todo` and `plan` (those two pass from Bonsai 1.4.0),
+after the first commit that added `.bonsai/lock.json` (moves before the link never count; a move back clears it while
+the task stays there); `task-stamp-missing`, a format-1 task at `running` or `verify` with no `started`, or at `done` or
 `cut` with no `finished`, judged only if its status line changed after the first commit whose lock reads `written_by`
 1.2.0 or later (a 1.2.0 pre-release counts), or in the working tree; a task untouched since is never judged (the
 director, 21 Dec: old missing dates stay). With no such commit yet, or no history (a shallow clone), the warnings

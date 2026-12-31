@@ -8,7 +8,7 @@ package engine
 // Which tasks: those in this checkout's task folder that read running, verify or done and are in a lane with
 // approve_first, or in a lane no pack defines (contract §6: an unknown lane counts as the strictest). A workspace whose
 // packs define no lane has no rule to check, so git is not asked at all. The rule is judged on each task's present
-// status: after the last time its file read todo or plan (or since it was first committed), the first status of
+// status: after the last time its file read todo, plan or cut (or since it was first committed), the first status of
 // running, verify or done must come after one of approved. A task moved on without approval stays found until a
 // person moves it back to plan and approves it, since history is never rewritten.
 //
@@ -99,12 +99,11 @@ func (r *CheckResult) checkHistory() {
 	}
 }
 
-// approvedFirst reports whether, after the last todo or plan in a task's statuses (oldest first), approved comes
-// before the first running, verify or done; since says from when, for a person.
 func approvedFirst(seq []string) (bool, string) {
 	start, since := 0, "since it was first committed"
 	for i, s := range seq {
-		if s == "todo" || s == "plan" {
+		// cut too: a history written by hand or squashed can lack the todo or plan a cut task came back by.
+		if s == "todo" || s == "plan" || s == "cut" {
 			start, since = i+1, "since it last read "+s
 		}
 	}

@@ -71,7 +71,8 @@ bug in the folder `bonsai.yaml` names under `documents.bug`) and `bugs` (`bonsai
 --write` builds from the bug files at `documents.bugs`'s place, only while the page is missing or carries its format
 line, the generated marker), and `buglist` (`bonsai.buglist/1`, the `--json` of `bonsai bug`: the bugs it
 listed or showed, or the one it wrote, each with its file); set 15 adds `taskmove` (`bonsai.taskmove/1`, the `--json` of
-`bonsai task move` and `bonsai task lane`: one task's move, previewed or written, its fingerprint and how it came)
+`bonsai task move` and `bonsai task lane`: one task's move, previewed or written, its fingerprint and how it came; from set 18 it
+and `status`'s `moves` hold two moves out of `cut`, to `todo` and to `plan`, a person's, which empty `finished`)
 and `stop` (`bonsai.stop/1`, the `--json` of `bonsai stop`: the stops a person set on a task's agents or one agent). Each documents itself: a top-level `description` (what the format is for, who writes and reads it,
 where it lives) and a `description` and `examples` on every property. Later steps add their commands' outputs
 the same way, each a new schema file: an addition.

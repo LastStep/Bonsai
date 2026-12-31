@@ -449,7 +449,7 @@ func TestStatusFromTheLockAndTheMachine(t *testing.T) {
 	// changes; the bug's; the pack's plan kind's declared moves.
 	mv, _ := doc.Get("moves")
 	count := map[string]int{}
-	var planMoves []string
+	var planMoves, cutMoves []string
 	for _, m := range mv.([]any) {
 		mo := m.(schema.Object)
 		lane, _ := mo.Get("lane")
@@ -457,11 +457,23 @@ func TestStatusFromTheLockAndTheMachine(t *testing.T) {
 		if mo.String("kind") == "plan" {
 			planMoves = append(planMoves, schema.Show(mo))
 		}
+		if mo.String("kind") == "task" && mo.String("field") == "status" && mo.String("from") == "cut" {
+			cutMoves = append(cutMoves, schema.Show(mo))
+		}
 	}
-	if count["task/status/null"] != 42 || count[`task/status/"light"`] != 42 || count[`task/status/"full"`] != 42 ||
+	if count["task/status/null"] != 44 || count[`task/status/"light"`] != 44 || count[`task/status/"full"`] != 44 ||
 		count["task/lane/null"] != 2 || count[`task/lane/"light"`] != 2 || count[`task/lane/"full"`] != 2 ||
 		count["bug/status/null"] != 7 {
 		t.Errorf("moves counted %v", count)
+	}
+	var back []string
+	for _, lane := range []string{"null", `"full"`, `"light"`} {
+		for _, to := range []string{"plan", "todo"} {
+			back = append(back, `{"kind":"task","field":"status","lane":`+lane+`,"from":"cut","to":"`+to+`","by":"person","needs":[],"effects":["status","finished"]}`)
+		}
+	}
+	if got := strings.Join(cutMoves, "\n"); got != strings.Join(back, "\n") {
+		t.Errorf("the moves out of cut:\n%s\nwant\n%s", got, strings.Join(back, "\n"))
 	}
 	if got := strings.Join(planMoves, " "); got != `{"kind":"plan","field":"status","lane":null,"from":"approved","to":"done","by":"agent","needs":[],"effects":["status"]} `+
 		`{"kind":"plan","field":"status","lane":null,"from":"draft","to":"approved","by":"person","needs":[],"effects":["status","approved"]}` {

@@ -51,9 +51,21 @@ func TestTaskMoveTable(t *testing.T) {
 		// A lane no pack defines: the strictest (approve_first, a person's close).
 		{"rocket", "verify", "done", "person needs=approved-first effects=status,finished"},
 		{"rocket", "approved", "running", "agent needs=approved-first effects=status,started"},
-		// Never: out of done or cut, to the same status, or a status the kind does not have.
+		// Back from cut: a person's, in every lane and with none, no approval asked for and none carried.
+		{"", "cut", "todo", "person needs= effects=status,finished"},
+		{"", "cut", "plan", "person needs= effects=status,finished"},
+		{"light", "cut", "todo", "person needs= effects=status,finished"},
+		{"light", "cut", "plan", "person needs= effects=status,finished"},
+		{"director", "cut", "todo", "person needs= effects=status,finished"},
+		{"director", "cut", "plan", "person needs= effects=status,finished"},
+		{"full", "cut", "todo", "person needs= effects=status,finished"},
+		{"full", "cut", "plan", "person needs= effects=status,finished"},
+		{"rocket", "cut", "todo", "person needs= effects=status,finished"},
+		{"rocket", "cut", "plan", "person needs= effects=status,finished"},
+		// Never: out of done, to the same status, or a status the kind does not have.
 		{"light", "done", "running", ""},
-		{"", "cut", "todo", ""},
+		{"", "done", "todo", ""},
+		{"", "cut", "cut", ""},
 		{"full", "running", "running", ""},
 		{"light", "todo", "shipped", ""},
 		{"light", "shipped", "todo", ""},
@@ -88,12 +100,20 @@ func TestTaskTableCoversTheStatuses(t *testing.T) {
 			t.Errorf("closed status %s", s)
 		}
 	}
-	// From an open status, every other status; from a closed one, none.
+	// From an open status, every other status; from done, none; from cut, todo and plan alone.
 	if got := len(TaskMovesFrom(workflowLanes, "light", "running")); got != len(TaskStatuses())-1 {
 		t.Errorf("moves from running: %d", got)
 	}
 	if got := TaskMovesFrom(workflowLanes, "light", "done"); len(got) != 0 {
 		t.Errorf("moves from done: %v", got)
+	}
+	for _, lane := range []string{NoLane, "light", "director", "full", "rocket"} {
+		if got := TaskMovesFrom(workflowLanes, lane, "cut"); len(got) != 2 || got[0].To != "todo" || got[1].To != "plan" {
+			t.Errorf("lane %q, moves from cut: %v", lane, got)
+		}
+		if got := TaskMovesFrom(workflowLanes, lane, "done"); len(got) != 0 {
+			t.Errorf("lane %q, moves from done: %v", lane, got)
+		}
 	}
 }
 
@@ -181,8 +201,8 @@ func TestMovesForStatus(t *testing.T) {
 			lines = append(lines, m.Kind+" "+m.From+">"+m.To+" "+moveText(m))
 		}
 	}
-	// Tasks: 4 lanes (none and three) of 6 open statuses times 7 targets; lane changes among 4 lanes, 4 times 3.
-	if count["task/status"] != 4*6*7 || count["task/lane"] != 12 || count["notes/status"] != 0 {
+	// Tasks: 4 lanes (none and three) of 6 open statuses times 7 targets and cut's 2; lane changes among 4 lanes, 4 times 3.
+	if count["task/status"] != 4*(6*7+2) || count["task/lane"] != 12 || count["notes/status"] != 0 {
 		t.Errorf("counts %v", count)
 	}
 	want := []string{
@@ -207,7 +227,7 @@ func TestMovesForStatus(t *testing.T) {
 		}
 	}
 	none := Moves(kinds[:1], nil)
-	if len(none) != 6*7 {
+	if len(none) != 6*7+2 {
 		t.Errorf("with no lanes: %d moves", len(none))
 	}
 	for _, m := range none {

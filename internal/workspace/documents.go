@@ -91,14 +91,8 @@ var bugMoveRules = map[string]moveRule{
 	"open":    {effects: []string{"closed", "fixed_by", "fixed_in", "why", "task"}},
 }
 
-// taskMoves are the task kind's status moves (contract §10.2), their one home, by the status moved to: each from
-// every open status but itself (never out of done or cut), whose it is, and what it needs. The lane in force decides
-// two things the table leaves to it (moves.go, TaskMove): a move to done is a person's in a close: person lane and an
-// agent's otherwise (byClose), and a move to running, verify or done needs approved-first in an approve_first lane
-// (gated). A move to approved is a person's from any open status, not only from todo or plan: an agent's move to
-// approved from blocked would let it skip the person's approval (todo, blocked, approved), so every approval is a
-// person's (the safe side; contract §10.2 says so). Its effects: the status, the kind's stamp (taskStamp), and
-// blocked_by on a move to or from blocked.
+// taskMoves are the one home of the task kind's moves (contract §10.2). Every approval is a person's, from blocked too:
+// an agent's would let it skip theirs (todo, blocked, approved). So is bringing back a task the person cut.
 var taskMoves = []taskMove{
 	{to: "todo", by: ByAgent},
 	{to: "plan", by: ByAgent},
@@ -108,9 +102,11 @@ var taskMoves = []taskMove{
 	{to: "blocked", by: ByAgent, why: true},
 	{to: "done", by: byClose, gated: true},
 	{to: "cut", by: ByPerson},
+	{from: "cut", to: "todo", by: ByPerson, clears: "finished"},
+	{from: "cut", to: "plan", by: ByPerson, clears: "finished"},
 }
 
-// TaskClosed are the task statuses nothing moves out of (contract §10.2: "never out of done or cut").
+// TaskClosed holds cut though a person can bring a cut task back: until they do, its lane does not change.
 var TaskClosed = []string{"done", "cut"}
 
 // bugStamp is the bug kind's stamp: closed is the day a bug was fixed or set wontfix.
@@ -123,10 +119,8 @@ const (
 	SessionsTableFile = ".bonsai/sessions.md"
 )
 
-// taskStamp is the task kind's stamp (contract §7.3: "started only when empty"): started on a move into running or
-// verify (a task with no lane may go from todo to verify, and bonsai check's task-stamp-missing finds a task at running
-// or verify with no started: plan P-T-6039, stage 2), finished on one into done or cut. The move table's effects
-// (TaskMove) and bonsai task move read it here, so status --json's kinds and its moves say the same.
+// taskStamp has verify too, since a task with no lane may go there straight from todo. A stamp cannot say that a move
+// empties a field: leaving cut empties finished by taskMoves' clears.
 var taskStamp = schema.Object{{Key: "running", Value: "started"}, {Key: "verify", Value: "started"}, {Key: "done", Value: "finished"},
 	{Key: "cut", Value: "finished"}}
 

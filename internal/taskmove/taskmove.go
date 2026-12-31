@@ -5,9 +5,11 @@
 // The rules are the move table's (internal/workspace's TaskMove and LaneChange, their one home, which bonsai status
 // --json prints as moves): a move the table does not allow is refused (transition); one that needs why (to blocked)
 // is refused without it (why-needed); one that needs approved-first (to running, verify or done in an approve_first
-// lane, or a lane no pack defines) is refused unless the task read approved since it last read todo or plan, judged
+// lane, or a lane no pack defines) is refused unless the task read approved since it last read todo, plan or cut, judged
 // on git history as bonsai check judges it (engine.TaskStatusHistory and ApprovedFirst) with the file as it stands as
-// the newest status (approve-first). --from refuses a task that no longer reads what the caller read (stale-status).
+// the newest status (approve-first). That history holds commits only, so a move out of cut, or on from todo or plan, is
+// refused until the cut, or the step back, is committed (commit-first). --from refuses a task that no longer reads what
+// the caller read (stale-status).
 // Whose the move is decides who may write it (Authority): an agent's move anyone; a person's move only outside an
 // agent's session, or as a chat move (the person's words, --via chat --words) in the session the person talks to.
 //
@@ -149,8 +151,7 @@ type Plan struct {
 	old, new    []byte
 }
 
-// Prepare reads the task and builds its move, or refuses: task-not-found, task-unreadable, stale-status, transition,
-// why-needed, approve-first. It writes nothing.
+// Prepare writes nothing: a preview and a write refuse alike.
 func Prepare(p Place, r Request) (*Plan, *Error) {
 	if r.Sub != SubMove && r.Sub != SubLane {
 		return nil, refuse("bad-value", 2, "run bonsai task move or bonsai task lane", "no subcommand %s", strconv.QuoteToASCII(r.Sub))
@@ -204,12 +205,18 @@ func Prepare(p Place, r Request) (*Plan, *Error) {
 			if pl.Lane != r.To {
 				what = "%s reads " + show(pl.Status) + ": a lane changes only while the task is open, and it is not (%s)"
 			}
-			return pl, refuse("transition", 4, "nothing moves on a done or cut task; for one still open, name a lane it is not in", what, r.ID, show(pl.Lane))
+			return pl, refuse("transition", 4, "a done task's lane never changes, and a cut one's only once a person brings it back to todo or plan; "+
+				"for one still open, name a lane it is not in", what, r.ID, show(pl.Lane))
 		}
 	}
 	pl.Move = &m
 	if slices.Contains(m.Needs, workspace.NeedWhy) && pl.Why == "" {
 		return pl, refuse("why-needed", 2, "say why, in one sentence: --why <text> (it fills blocked_by)", "a move to blocked needs --why")
+	}
+	if r.Sub == SubMove {
+		if e := commitFirst(p, pl, r.To); e != nil {
+			return pl, e
+		}
 	}
 	if slices.Contains(m.Needs, workspace.NeedApprovedFirst) && pl.Status != "approved" {
 		hist := p.History
@@ -238,6 +245,27 @@ func Prepare(p Place, r Request) (*Plan, *Error) {
 	return pl, nil
 }
 
+// commitFirst holds every lane, since a lane made stricter later is judged on the same history: approve-first and
+// task-moved-out read commits only, and would miss a cut or a step back to todo or plan that never was one.
+func commitFirst(p Place, pl *Plan, to string) *Error {
+	back := func(s string) bool { return s == "todo" || s == "plan" }
+	if pl.Status != "cut" && (!back(pl.Status) || back(to) || to == "cut") {
+		return nil
+	}
+	head, ok := engine.TaskStatusAtHead(p.Main, pl.Path)
+	// With no copy at HEAD, a task at todo or plan is a new one, with no step back to miss.
+	if pl.Status == "cut" && head == "cut" || pl.Status != "cut" && (!ok || back(head)) {
+		return nil
+	}
+	holds := "holds no copy of its file that reads as a task"
+	if ok {
+		holds = "reads " + show(head)
+	}
+	return refuse("commit-first", 4, "commit "+pl.Path+" on its own in the main checkout, then run the command again",
+		"%s reads %s, and that move is not committed (the last commit %s): git history must show it before the task moves to %s; nothing was written",
+		pl.ID, pl.Status, holds, show(to))
+}
+
 // build writes the move's effects into the file's bytes, in the move's order, and holds the result to its format.
 func (pl *Plan) build(p Place, t *format.Task) *Error {
 	today := p.now().UTC().Format("2006-01-02")
@@ -257,6 +285,9 @@ func (pl *Plan) build(p Place, t *format.Task) *Error {
 			}
 		case "finished":
 			before, after = t.Finished, str(today)
+			if pl.Move.From == "cut" {
+				after = nil
+			}
 		case "blocked_by":
 			before = t.BlockedBy
 			after = nil

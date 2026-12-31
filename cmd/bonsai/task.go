@@ -10,8 +10,8 @@ package main
 // the main checkout's task file, wherever it runs, under the lock .bonsai/local/task.lock, and appends one task record
 // to the log. It never commits.
 //
-// Who may write (taskmove.Authority): a person's move (to approved or cut, done in a close: person lane, a lane change
-// to a lane as loose or looser) is refused in an agent's session (an agent marker set, format.AgentMarkers), but for
+// Who may write (taskmove.Authority): a person's move (to approved or cut, out of cut, done in a close: person lane, a lane
+// change to a lane as loose or looser) is refused in an agent's session (an agent marker set, format.AgentMarkers), but for
 // the preview and its fingerprint (exit 4, a person's step), which a person, or the studio's bridge on a person's
 // request (--request), applies outside an agent's session; and but for a chat move, the person's words in the session
 // they talk to (--via chat --words), which the command refuses in a session started for a task (chat-in-task) and the
@@ -54,7 +54,7 @@ var taskExits = []Exit{
 	{Code: 0, Means: "written (the task, its file and each change are printed)"},
 	{Code: 2, Means: "bad input: a flag or value wrong or missing (to blocked with no --why: why-needed), a bonsai.yaml Bonsai\ndoes not read. Nothing was written"},
 	{Code: 3, Means: "the task folder, the file or the lock could not be read or written, or another bonsai task held the lock\n(task-busy). Nothing was written"},
-	{Code: 4, Means: "the preview with no --yes (needs-yes), or a person's move in an agent's session (person-only), each with\nits fingerprint; not in a git checkout or not linked; no task with that id (task-not-found) or one that does\nnot read (task-unreadable); a move the rules never make (transition); no approval first (approve-first); a\n--from the task no longer reads (stale-status); a fingerprint not --expect's (plan-changed); --via chat in a\nsession started for a task (chat-in-task); a worktree whose main checkout is not verified (main-not-verified).\nNothing was written"},
+	{Code: 4, Means: "the preview with no --yes (needs-yes), or a person's move in an agent's session (person-only), each with\nits fingerprint; not in a git checkout or not linked; no task with that id (task-not-found) or one that does\nnot read (task-unreadable); a move the rules never make (transition); no approval first (approve-first); a cut,\nor a step back to todo or plan, not committed yet (commit-first); a --from the task no longer reads\n(stale-status); a fingerprint not --expect's (plan-changed); --via chat in a session started for a task\n(chat-in-task); a worktree whose main checkout is not verified (main-not-verified). Nothing was written"},
 }
 
 // taskFlags are the flags move and lane take.
@@ -72,13 +72,13 @@ func taskFlags(why string) []Flag {
 	}
 }
 
-const taskNotes = `Who may write: an agent's move anyone. A person's move (to approved or cut, to done in a close: person lane or a
-lane no pack defines, a lane change to a lane as loose or looser) is refused in an agent's session (person-only):
-there the command prints the preview and its fingerprint (exit 4), and a person applies it in a terminal of their
-own (or the studio's bridge on their request, with --request), with --yes --expect <fingerprint>. In the session the
-person talks to, a move they gave in chat is written with --via chat --words "<their words>", logged with their
-words; it is refused in a session started for a task (BONSAI_TASK or BONSAI_ROLE set), and the guard refuses it
-from a subagent.
+const taskNotes = `Who may write: an agent's move anyone. A person's move (to approved or cut, out of cut, to done in a close: person
+lane or a lane no pack defines, a lane change to a lane as loose or looser) is refused in an agent's session
+(person-only): there the command prints the preview and its fingerprint (exit 4), and a person applies it in a
+terminal of their own (or the studio's bridge on their request, with --request), with --yes --expect <fingerprint>.
+In the session the person talks to, a move they gave in chat is written with --via chat --words "<their words>", logged
+with their words; it is refused in a session started for a task (BONSAI_TASK or BONSAI_ROLE set), and the guard
+refuses it from a subagent.
 Every write lands in the main checkout's task file, wherever the command runs, under the lock .bonsai/local/task.lock,
 changes only the move's lines (the status or lane, the stamp, blocked_by) and appends one task record to the log. It
 never commits: commit the file after.
@@ -90,10 +90,12 @@ var taskMoveWord = &Word{
 	Summary: "move a task to another status (previewed; --yes writes)",
 	Args:    "<id> <status> [flags]",
 	About: `It moves the task id to status, if the move rules allow it from where the task stands in its lane (bonsai status
---json, moves): never out of done or cut; to blocked with --why, which fills blocked_by (leaving blocked empties it);
-to running, verify or done in an approve_first lane only once the task read approved since it last read todo or plan
-(git history, each move a commit). It stamps started on a move into running or verify (only when empty) and finished
-on one into done or cut, the UTC day.
+--json, moves): never out of done; out of cut only to todo or plan (a person's move, which empties finished); to
+blocked with --why, which fills blocked_by (leaving blocked empties it); to running, verify or done in an
+approve_first lane only once the task read approved since it last read todo, plan or cut (git history, each move a
+commit). Commit a cut before the task comes back, and a step back to todo or plan before the next move: until then
+that move is refused (commit-first). It stamps started on a move into running or verify (only when empty) and
+finished on one into done or cut, the UTC day.
 `,
 	Flags:    taskFlags("why, one sentence: fills blocked_by on a move to blocked (needed there), and is logged"),
 	Notes:    taskNotes,

@@ -4,7 +4,11 @@ package engine
 // check judges it (checkhistory.go's approvedFirst, over the one git log readTaskHistory reads), so the command and
 // the check never disagree on whether a task read approved.
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/LastStep/Bonsai/internal/workspace"
+)
 
 // TaskStatusHistory gives the status: values the commits of the main checkout at root wrote to the task file path
 // (project-relative, forward slashes) in the task folder dir, oldest first, renames followed. why and next say why
@@ -22,6 +26,17 @@ func TaskStatusHistory(root, dir, path string) (seq []string, why, next string) 
 	return h.statuses()[path], "", ""
 }
 
-// ApprovedFirst reports whether, after the last todo or plan in a task's statuses (oldest first), approved comes
-// before the first running, verify or done (contract §6); since says from when, for a person.
+func TaskStatusAtHead(root, path string) (string, bool) {
+	// ./ reads the path from root, which may sit below the repository's top; cat-file runs no textconv filter.
+	raw, err := gitOut(root, "cat-file", "blob", "HEAD:./"+path)
+	if err != nil {
+		return "", false
+	}
+	t, err := workspace.ReadTask([]byte(raw))
+	if err != nil {
+		return "", false
+	}
+	return t.Status, true
+}
+
 func ApprovedFirst(seq []string) (bool, string) { return approvedFirst(seq) }

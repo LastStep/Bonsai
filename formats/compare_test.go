@@ -27,9 +27,9 @@ import (
 	"github.com/LastStep/Bonsai/internal/schema"
 )
 
-// schemaBase is the set's base: the commit of the set before this one (set 16), whose schemas this set may only add
+// schemaBase is the set's base: the commit of the set before this one (set 17), whose schemas this set may only add
 // to. Each set's commit moves it forward to the commit of the set before it.
-const schemaBase = "580a57f2eac92bc5607e5945a15b2a741c42100b"
+const schemaBase = "2c96e6d4e017d2ea32dfbd71d1a9e928ae277e76"
 
 // annotationKeys may change freely: they document, they do not constrain.
 var annotationKeys = map[string]bool{"description": true, "examples": true, "title": true}

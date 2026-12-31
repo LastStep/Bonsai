@@ -487,6 +487,32 @@
       "kind": "task",
       "field": "status",
       "lane": null,
+      "from": "cut",
+      "to": "plan",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
+      "from": "cut",
+      "to": "todo",
+      "by": "person",
+      "needs": [],
+      "effects": [
+        "status",
+        "finished"
+      ]
+    },
+    {
+      "kind": "task",
+      "field": "status",
+      "lane": null,
       "from": "plan",
       "to": "approved",
       "by": "person",

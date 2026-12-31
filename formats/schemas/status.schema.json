@@ -1808,7 +1808,7 @@
             ]
           },
           "from": {
-            "description": "The status moved from (never done or cut for a task), or the lane a lane change leaves (null: no lane).",
+            "description": "The status moved from (never done for a task; from set 18 a cut task moves to todo or plan alone), or the lane a lane change leaves (null: no lane).",
             "examples": [
               "approved",
               null
@@ -1830,7 +1830,7 @@
             ]
           },
           "by": {
-            "description": "Whose move it is, a closed list: person or agent. A person may also make any agent's move. A task: to approved, cut, done in a close: person lane (or a lane no pack defines), and a lane change to a lane as loose or looser are a person's; every other move an agent's. A lane's strictness is the count of approve_first true and close person, no lane the loosest.",
+            "description": "Whose move it is, a closed list: person or agent. A person may also make any agent's move. A task: to approved, cut, out of cut (to todo or plan, from set 18), done in a close: person lane (or a lane no pack defines), and a lane change to a lane as loose or looser are a person's; every other move an agent's. A lane's strictness is the count of approve_first true and close person, no lane the loosest.",
             "examples": [
               "agent",
               "person"
@@ -1841,7 +1841,7 @@
             ]
           },
           "needs": {
-            "description": "What the move needs before it is made, a closed list: approved-first (in an approve_first lane, the task read approved since it last read todo or plan, contract §6), why (words: a task's blocked_by, a bug's why), commit (a bug's fix names the commit that fixed it). [] for none.",
+            "description": "What the move needs before it is made, a closed list: approved-first (in an approve_first lane, the task read approved since it last read todo, plan or cut, contract §6), why (words: a task's blocked_by, a bug's why), commit (a bug's fix names the commit that fixed it). [] for none.",
             "examples": [
               [
                 "approved-first"
@@ -1858,7 +1858,7 @@
             }
           },
           "effects": {
-            "description": "The fields the move writes, and nothing else changes (contract §10.2): status or lane first, then the stamp its status sets (a task's started only when empty, finished; a bug's closed, set or cleared), then the rest (a task's blocked_by, filled on a move to blocked and emptied on leaving it; a bug's fixed_by, fixed_in, why and task).",
+            "description": "The fields the move writes, and nothing else changes (contract §10.2): status or lane first, then the stamp its status sets (a task's started only when empty, finished, emptied on leaving cut; a bug's closed, set or cleared), then the rest (a task's blocked_by, filled on a move to blocked and emptied on leaving it; a bug's fixed_by, fixed_in, why and task).",
             "examples": [
               [
                 "status",
